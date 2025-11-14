@@ -27,7 +27,6 @@ export function OTPDialog({
   const router = useRouter()
   const [otp, setOtp] = useState<string>('')
   const [error, setError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const { requestOtp, verifyOtp, isVerifyingOTP, clearError } = useAuth()
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -45,7 +44,7 @@ export function OTPDialog({
         onClose()
         router.push('/auth/login')
       },
-      onError: (err) => {
+      onError: () => {
         setOtp('')
       }
     }) 
@@ -116,17 +115,17 @@ export function OTPDialog({
               type="button"
               variant="outline"
               onClick={handleClose}
-              disabled={isSubmitting || isVerifyingOTP}
+              disabled={isVerifyingOTP}
               className="flex-1 bg-transparent"
             >
               Hủy
             </Button>
             <Button
               type="submit"
-              disabled={otp.length !== 6 || isSubmitting || isVerifyingOTP}
+              disabled={otp.length !== 6 || isVerifyingOTP}
               className="flex-1"
             >
-              {isSubmitting || isVerifyingOTP
+              {isVerifyingOTP
                 ? 'Đang xác thực...'
                 : 'Xác thực OTP'}
             </Button>

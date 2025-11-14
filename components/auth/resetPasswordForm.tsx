@@ -1,25 +1,18 @@
 'use client'
 import Image from 'next/image'
-import { Input } from '../ui/input'
 import { Button } from '../ui/button'
-import { Label } from '../ui/label'
 import { PasswordInput } from '../ui/password-input'
 import Link from 'next/link'
 import z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
-import { Alert } from '../ui/alert'
-import { ForgotPasswordDialog } from './forgotPasswordDialog'
 import { useEffect, useState } from 'react'
-import { OTPDialog } from './otpDialog'
 import { Field, FieldDescription, FieldLabel } from '../ui/field'
 import { PasswordRequirement, REGEX_PASSWORD } from './registerForm'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { verifyResetToken } from '@/lib/utils/encryption'
-
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const ResetSchema = z
   .object({
@@ -51,7 +44,6 @@ export default function ResetPasswordForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
-  const [isVerifying, setIsVerifying] = useState(true)
 
   const {
     register,
@@ -80,7 +72,6 @@ export default function ResetPasswordForm() {
     }
 
     setEmail(result.email)
-    setIsVerifying(false)
   }, [searchParams, router])
 
   const onSubmit = async (data: ResetFormData) => {
@@ -96,8 +87,8 @@ export default function ResetPasswordForm() {
         code: otp,
         newPassword: data.password,
       })
-    } catch (err: any) {
-      setError(err.message || 'Đã xảy ra lỗi. Vui lòng thử lại.')
+    } catch (err) {
+      console.error('Error resetting password:', err)
     }
   }
 

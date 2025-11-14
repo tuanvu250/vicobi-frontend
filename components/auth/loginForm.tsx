@@ -12,7 +12,6 @@ import { useAuth } from '@/hooks/useAuth'
 import { Alert } from '../ui/alert'
 import { ForgotPasswordDialog } from './forgotPasswordDialog'
 import { useState } from 'react'
-import { OTPDialog } from './otpDialog'
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
