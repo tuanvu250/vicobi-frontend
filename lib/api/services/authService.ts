@@ -1,0 +1,173 @@
+import {
+  CognitoUserPool,
+  CognitoUser,
+  AuthenticationDetails,
+  ICognitoUserAttributeData,
+  CognitoUserAttribute,
+  CognitoRefreshToken,
+} from 'amazon-cognito-identity-js'
+
+const poolData = {
+  UserPoolId: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID!,
+  ClientId: process.env.NEXT_PUBLIC_COGNITO_APP_CLIENT_ID!,
+}
+
+export const userPool = new CognitoUserPool(poolData)
+
+export const signUp = (
+  email: string,
+  password: string,
+  attributes: ICognitoUserAttributeData[],
+) => {
+  const defaultRoleAttribute = {
+    Name: 'custom:role',
+    Value: 'user',
+  }
+
+  const roleExists = attributes.some((attr) => attr.Name === 'custom:role')
+
+  const finalAttributes = [...attributes]
+
+  if (!roleExists) {
+    finalAttributes.push(defaultRoleAttribute)
+  }
+
+  // Convert plain attribute data to CognitoUserAttribute instances required by the SDK
+  const cognitoAttributes = finalAttributes.map(
+    (attr) => new CognitoUserAttribute(attr),
+  )
+
+  return new Promise((resolve, reject) => {
+    userPool.signUp(email, password, cognitoAttributes, [], (err, result) => {
+      if (err) {
+        return reject(err)
+      }
+      resolve(result)
+    })
+  })
+}
+
+export const confirmOTP = (email: string, code: string) => {
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.confirmRegistration(code, true, (err, result) => {
+      if (err) {
+        return reject(err)
+      }
+      resolve(result)
+    })
+  })
+}
+
+export const resendOTP = (email: string) => {
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.resendConfirmationCode((err, result) => {
+      if (err) {
+        return reject(err)
+      }
+      resolve(result)
+    })
+  })
+}
+
+export const authenticateUser = (email: string, password: string) => {
+  const authDetails = new AuthenticationDetails({
+    Username: email,
+    Password: password,
+  })
+
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.authenticateUser(authDetails, {
+      onSuccess: (session) => {
+        console.log('Authentication successful:', session)
+        resolve({
+          idToken: session.getIdToken().getJwtToken(),
+          accessToken: session.getAccessToken().getJwtToken(),
+          refreshToken: session.getRefreshToken().getToken(),
+        })
+      },
+      onFailure: (err) => {
+        reject(err)
+      },
+    })
+  })
+}
+
+export const confirmPassword = (
+  email: string,
+  code: string,
+  newPassword: string,
+) => {
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    // Gọi hàm SDK để xác nhận mật khẩu mới
+    cognitoUser.confirmPassword(code, newPassword, {
+      onSuccess: () => {
+        resolve('Password confirmed successfully')
+      },
+      onFailure: (err) => {
+        reject(err)
+      },
+    })
+  })
+}
+
+
+export const sendOTPForgotPassword = (email: string) => {
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.forgotPassword({
+      onSuccess: (result) => {
+        resolve(result) 
+      },
+      onFailure: (err) => {
+        reject(err) 
+      },
+    })
+  })
+}
+
+export const refreshToken = (email: string, refreshTokenString: string) => {
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  });
+
+  const refreshTokenObj = new CognitoRefreshToken({ RefreshToken: refreshTokenString });
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.refreshSession(refreshTokenObj, (err, session) => {
+      if (err) {
+        return reject(err); 
+      }
+
+      resolve({
+        idToken: session.getIdToken().getJwtToken(),
+        accessToken: session.getAccessToken().getJwtToken(),
+        refreshToken: session.getRefreshToken().getToken(),
+      });
+    });
+  });
+};

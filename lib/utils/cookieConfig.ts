@@ -25,8 +25,9 @@ export function getSecureCookieConfig(customOptions: Partial<CookieOptions> = {}
   };
 
   // In production, add domain if specified
-  if (isProduction && '.revoland.vn') {
-    defaultConfig.domain = '.revoland.vn';
+  const cookieDomain = process.env.NEXT_PUBLIC_COOKIE_DOMAIN; // Sửa lại đây
+  if (isProduction && cookieDomain) {
+    defaultConfig.domain = cookieDomain;
   }
 
   return { ...defaultConfig, ...customOptions };
@@ -46,13 +47,15 @@ export function getAuthCookieConfig(rememberMe: boolean = false): CookieOptions 
     ? 60 * 60 * 24 * 30 // 30 days if remember me is checked
     : 60 * 60 * 24 * 7; // 7 days if remember me is not checked
 
+  const cookieDomain = process.env.NEXT_PUBLIC_COOKIE_DOMAIN; // Sửa lại đây
+
   return {
     maxAge,
     httpOnly: false, // Allow JavaScript access for client-side state management
     path: '/',
     secure: isSecureEnvironment, // true for HTTPS, false for HTTP
     sameSite: 'lax', // Better for same-site applications than 'none'
-    domain: isProduction ? '.revoland.vn' : undefined, // Use undefined for localhost
+    domain: isProduction && cookieDomain ? cookieDomain : undefined, // Sửa lại đây
   };
 }
 

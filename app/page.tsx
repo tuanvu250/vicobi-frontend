@@ -6,11 +6,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAuth } from '@/hooks/useAuth'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 
 export default function Home() {
   const { setTheme } = useTheme()
+  const { user, isAuthenticated, logout } = useAuth()
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-24">
       <div>
@@ -35,7 +38,21 @@ export default function Home() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <Button className="mt-4">Test tiếng việt cơ ngưn nè</Button>
+      <div className="mt-8 flex flex-col gap-4">
+        {isAuthenticated ? (
+          <>
+            <p>Xin chào {user?.email}</p>
+            <Button onClick={logout}>Đăng xuất</Button>
+          </>
+        ) : (
+          <>
+            <p>Vui lòng đăng nhập</p>
+            <Button>
+              <a href="/auth/login">Đăng nhập</a>
+            </Button>
+          </>
+        )}
+      </div>
     </main>
   )
 }
