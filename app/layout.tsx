@@ -1,17 +1,26 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { Provider } from '@/lib/providers'
+import { Manrope, Roboto_Slab, Fira_Code } from 'next/font/google'
 
-// const geistSans = localFont({
-//   src: './fonts/GeistVF.woff',
-//   variable: '--font-geist-sans',
-//   weight: '100 900',
-// })
-// const geistMono = localFont({
-//   src: './fonts/GeistMonoVF.woff',
-//   variable: '--font-geist-mono',
-//   weight: '100 900',
-// })
+// Import fonts từ Google Fonts theo theme TweakCN
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+
+const robotoSlab = Roboto_Slab({
+  subsets: ['latin'],
+  variable: '--font-serif',
+  display: 'swap',
+})
+
+const firaCode = Fira_Code({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Vicobi',
@@ -24,11 +33,13 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="vi" suppressHydrationWarning>
-      <body className="antialiased">
-        <Provider>
-          {children}
-        </Provider>
+    <html
+      lang="vi"
+      suppressHydrationWarning
+      className={`${manrope.variable} ${robotoSlab.variable} ${firaCode.variable}`}
+    >
+      <body className="font-sans antialiased">
+        <Provider>{children}</Provider>
       </body>
     </html>
   )

@@ -10,7 +10,8 @@ export default function AuthLayout({
       {children}
       <div className="relative hidden bg-muted lg:block">
         <Image
-          src="/bg-auth.jpg"
+          //src="/Vicobi_Background.jpg"
+          src="/bg-auth.png"
           fill
           alt="Image"
           className="absolute inset-0 h-full w-full object-cover"

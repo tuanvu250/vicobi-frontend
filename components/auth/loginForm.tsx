@@ -32,7 +32,7 @@ export default function LoginPage() {
     loginError,
     clearError,
     forgotPassword,
-    isResendingOTP
+    isResendingOTP,
   } = useAuth()
   const [isForgotPass, setIsForgotPass] = useState(false)
 
@@ -54,7 +54,7 @@ export default function LoginPage() {
       forgotPassword({ email })
     } catch (error) {
       console.error('Error requesting OTP:', error)
-    }  
+    }
   }
 
   return (
@@ -86,7 +86,6 @@ export default function LoginPage() {
                 <Input
                   id="email"
                   type="text"
-                  className="border-border"
                   {...register('email')}
                 />
                 {errors.email && (
@@ -105,7 +104,6 @@ export default function LoginPage() {
                 </div>
                 <PasswordInput
                   id="password"
-                  className="border-border"
                   {...register('password')}
                 />
                 {errors.password && (
