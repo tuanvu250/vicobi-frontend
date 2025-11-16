@@ -1,5 +1,4 @@
 'use client'
-import Image from 'next/image'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
 import { Label } from '../ui/label'
@@ -11,9 +10,11 @@ import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
 import { Alert } from '../ui/alert'
 import { ForgotPasswordDialog } from './forgotPasswordDialog'
-import { useState } from 'react'
-
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { useEffect, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { useUserProfile } from '@/hooks/useUsers'
+import { useRouter } from 'next/navigation'
+import { REGEX_EMAIL } from '@/utils/const/regex'
 
 const LoginSchema = z.object({
   email: z
@@ -26,6 +27,9 @@ const LoginSchema = z.object({
 type LoginFormData = z.infer<typeof LoginSchema>
 
 export default function LoginPage() {
+  const router = useRouter()
+  const { data: UserProfileResponse, refetch } = useUserProfile()
+
   const {
     login,
     isLoggingIn,
@@ -44,9 +48,16 @@ export default function LoginPage() {
     resolver: zodResolver(LoginSchema),
   })
 
+  useEffect(() => {
+    if (UserProfileResponse?.isSuccess) {
+      router.push('/')
+    }
+  }, [UserProfileResponse, router])
+
   const onSubmit = async (data: LoginFormData) => {
     clearError()
     login({ email: data.email, password: data.password })
+    refetch()
   }
 
   const handleRequesOTP = async (email: string) => {
@@ -60,12 +71,10 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col gap-4 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <a href="/" className="flex items-center gap-2 font-medium">
-          <div className="flex size-6 items-center justify-center rounded-md text-primary-foreground">
-            <Image src="/logo.png" alt="Logo" width={24} height={24} />
-          </div>
-          Vicobi.
-        </a>
+        <Link href="/" className="flex items-center gap-2 hover:underline">
+          <ArrowLeft size={16} />
+          Quay lại trang chủ
+        </Link>
       </div>
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">
@@ -83,11 +92,7 @@ export default function LoginPage() {
             <div className="grid gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="text"
-                  {...register('email')}
-                />
+                <Input id="email" type="text" {...register('email')} />
                 {errors.email && (
                   <p className="text-sm text-red-500">{errors.email.message}</p>
                 )}
@@ -102,10 +107,7 @@ export default function LoginPage() {
                     Quên mật khẩu?
                   </a>
                 </div>
-                <PasswordInput
-                  id="password"
-                  {...register('password')}
-                />
+                <PasswordInput id="password" {...register('password')} />
                 {errors.password && (
                   <p className="text-sm text-red-500">
                     {errors.password.message}

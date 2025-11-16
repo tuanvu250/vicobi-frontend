@@ -1,9 +1,11 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
   authenticateUser,
+  changePassword,
   confirmOTP,
   confirmPassword,
+  logoutAWS,
   resendOTP,
   sendOTPForgotPassword,
   signUp,
@@ -14,6 +16,7 @@ import { useRouter } from 'next/navigation'
 import { ICognitoUserAttributeData } from 'amazon-cognito-identity-js'
 import { getAuthCookieConfig } from '@/lib/utils/cookieConfig'
 import { deleteCookie } from 'cookies-next'
+import { UserService } from '@/lib/api/services/fetchUsers'
 
 interface LoginCredentials {
   email: string
@@ -41,6 +44,11 @@ interface forgotPasswordCredentials {
   email: string
 }
 
+interface ChangePasswordCredentials {
+  oldPassword: string
+  newPassword: string
+}
+
 export function useLogin() {
   const { login: setLogin } = useAuthStore()
   const router = useRouter()
@@ -58,16 +66,14 @@ export function useLogin() {
       }
       return response
     },
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
       // Lưu token vào store
       setLogin(response.idToken, response.refreshToken)
 
       setError(null)
       toast.success('Đăng nhập thành công!')
-
-      router.push('/')
     },
-    onError: (error: any) => {
+    onError: (error) => {
       const errorMessage = getLoginErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)
@@ -333,6 +339,49 @@ function getForgotPasswordErrorMessage(code?: string): string {
   }
 }
 
+export function useChangePassword() {
+  const [error, setError] = useState<string | null>(null)
+
+  const { mutate: changePasswordAWS, isPending: isLoading } = useMutation({
+    mutationFn: async (credentials: ChangePasswordCredentials) => {
+      const response = await changePassword(
+        credentials.oldPassword,
+        credentials.newPassword,
+      )
+      return response
+    },
+    onSuccess: () => {
+      setError(null)
+      toast.success('Đổi mật khẩu thành công!')
+    },
+    onError: (error: any) => {
+      const errorMessage = getChangePasswordErrorMessage(error.code)
+      setError(errorMessage)
+      toast.error(errorMessage)
+      console.error('Change password error:', error)
+    },
+  })
+  return {
+    changePassword: changePasswordAWS,
+    isLoading,
+    error,
+    clearError: () => setError(null),
+  }
+}
+
+function getChangePasswordErrorMessage(code?: string): string {
+  switch (code) {
+    case 'NotAuthorizedException':
+      return 'Mật khẩu cũ không đúng'
+    case 'InvalidParameterException':
+      return 'Mật khẩu mới không hợp lệ'
+    case 'NetworkError':
+      return 'Lỗi kết nối. Vui lòng kiểm tra internet.'
+    default:
+      return 'Đổi mật khẩu thất bại. Vui lòng thử lại.'
+  }
+}
+
 export function useAuth() {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -345,12 +394,13 @@ export function useAuth() {
   const requestOtpHook = useResendOTP()
   const resetPasswordHook = useResetPassword()
   const forgotPasswordHook = useForgotPassword()
+  const changePasswordHook = useChangePassword()
 
   // Logout mutation
   const { mutate: logout, isPending: isLoggingOut } = useMutation({
     mutationFn: async () => {
       // Nếu có API logout thì gọi ở đây
-      // await logoutAPI()
+      await logoutAWS()
       return Promise.resolve()
     },
     onSuccess: () => {
@@ -413,7 +463,8 @@ export function useAuth() {
       verifyOtpHook.isLoading ||
       requestOtpHook.isLoading ||
       resetPasswordHook.isLoading ||
-      forgotPasswordHook.isLoading,
+      forgotPasswordHook.isLoading ||
+      changePasswordHook.isLoading,
 
     // Combined error state
     error:
@@ -422,7 +473,8 @@ export function useAuth() {
       verifyOtpHook.error ||
       requestOtpHook.error ||
       resetPasswordHook.error ||
-      forgotPasswordHook.error,
+      forgotPasswordHook.error ||
+      changePasswordHook.error,
 
     // Actions
     login: loginHook.login,
@@ -432,6 +484,7 @@ export function useAuth() {
     requestOtp: requestOtpHook.requestOtp,
     renewPassword: resetPasswordHook.renewPassword,
     forgotPassword: forgotPasswordHook.forgotPassword,
+    changePassword: changePasswordHook.changePassword,
 
     // Individual loading states
     isLoggingIn: loginHook.isLoading,
@@ -441,6 +494,7 @@ export function useAuth() {
     isResendingOTP: requestOtpHook.isLoading,
     isResettingPassword: resetPasswordHook.isLoading,
     isRequestingOTP: forgotPasswordHook.isLoading,
+    isChangingPassword: changePasswordHook.isLoading,
 
     // Individual error states
     loginError: loginHook.error,
@@ -449,6 +503,7 @@ export function useAuth() {
     resendOTPError: requestOtpHook.error,
     resetPasswordError: resetPasswordHook.error,
     forgotPasswordError: forgotPasswordHook.error,
+    changePasswordError: changePasswordHook.error,
 
     // Register specific states
     registerSuccess: registerHook.registerSuccess,
@@ -463,6 +518,7 @@ export function useAuth() {
       requestOtpHook.clearError()
       resetPasswordHook.clearError()
       forgotPasswordHook.clearError()
+      changePasswordHook.clearError()
     },
   }
 }

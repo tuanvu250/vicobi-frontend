@@ -1,5 +1,4 @@
 'use client'
-import Image from 'next/image'
 import { Button } from '../ui/button'
 import { PasswordInput } from '../ui/password-input'
 import Link from 'next/link'
@@ -9,10 +8,12 @@ import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
 import { useEffect, useState } from 'react'
 import { Field, FieldDescription, FieldLabel } from '../ui/field'
-import { PasswordRequirement, REGEX_PASSWORD } from './registerForm'
+import { PasswordRequirement } from './registerForm'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { verifyResetToken } from '@/lib/utils/encryption'
+import { ArrowLeft } from 'lucide-react'
+import { REGEX_PASSWORD } from '@/utils/const/regex'
 
 const ResetSchema = z
   .object({
@@ -95,12 +96,10 @@ export default function ResetPasswordForm() {
   return (
     <div className="flex flex-col gap-4 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <a href="/" className="flex items-center gap-2 font-medium">
-          <div className="flex size-6 items-center justify-center rounded-md text-primary-foreground">
-            <Image src="/logo.png" alt="Logo" width={24} height={24} />
-          </div>
-          Vicobi.
-        </a>
+        <Link href="/" className="flex items-center gap-2 hover:underline">
+          <ArrowLeft size={16} />
+          Quay lại trang chủ
+        </Link>
       </div>
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">

@@ -1,5 +1,4 @@
 'use client'
-import Image from 'next/image'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
@@ -11,9 +10,8 @@ import { OTPDialog } from './otpDialog'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
-
-export const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-export const REGEX_PASSWORD = /[~!@#$%^&*()_\-=+\\[{}\]\\|:;/?.,]/
+import { ArrowLeft } from 'lucide-react'
+import { REGEX_EMAIL, REGEX_PASSWORD } from '@/utils/const/regex'
 
 // Define the Zod schema for form validation
 const RegisterSchema = z
@@ -94,14 +92,12 @@ export default function RegisterPage() {
   return (
     <div className="flex flex-col gap-4 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <a href="/" className="flex items-center gap-2 font-medium">
-          <div className="flex size-6 items-center justify-center rounded-md text-primary-foreground">
-            <Image src="/logo.png" alt="Logo" width={24} height={24} />
-          </div>
-          Vicobi.
-        </a>
+        <Link href="/" className="flex items-center gap-2 hover:underline">
+          <ArrowLeft size={16} />
+          Quay lại trang chủ
+        </Link>
       </div>
-      
+
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">
           <form
@@ -149,7 +145,7 @@ export default function RegisterPage() {
                   disabled={isRegistering}
                   {...register('password')}
                 />
-                
+
                 {/* Password requirements checklist */}
                 <div className="mt-2 space-y-1 text-xs">
                   <PasswordRequirement
@@ -216,7 +212,13 @@ export default function RegisterPage() {
 }
 
 // Component hiển thị yêu cầu mật khẩu
-export function PasswordRequirement({ met, text }: { met: boolean; text: string }) {
+export function PasswordRequirement({
+  met,
+  text,
+}: {
+  met: boolean
+  text: string
+}) {
   return (
     <div className="flex items-center gap-2">
       <div

@@ -130,7 +130,6 @@ export const confirmPassword = (
   })
 }
 
-
 export const sendOTPForgotPassword = (email: string) => {
   const cognitoUser = new CognitoUser({
     Username: email,
@@ -140,10 +139,10 @@ export const sendOTPForgotPassword = (email: string) => {
   return new Promise((resolve, reject) => {
     cognitoUser.forgotPassword({
       onSuccess: (result) => {
-        resolve(result) 
+        resolve(result)
       },
       onFailure: (err) => {
-        reject(err) 
+        reject(err)
       },
     })
   })
@@ -153,21 +152,53 @@ export const refreshToken = (email: string, refreshTokenString: string) => {
   const cognitoUser = new CognitoUser({
     Username: email,
     Pool: userPool,
-  });
+  })
 
-  const refreshTokenObj = new CognitoRefreshToken({ RefreshToken: refreshTokenString });
+  const refreshTokenObj = new CognitoRefreshToken({
+    RefreshToken: refreshTokenString,
+  })
 
   return new Promise((resolve, reject) => {
     cognitoUser.refreshSession(refreshTokenObj, (err, session) => {
       if (err) {
-        return reject(err); 
+        return reject(err)
       }
 
       resolve({
         idToken: session.getIdToken().getJwtToken(),
         accessToken: session.getAccessToken().getJwtToken(),
         refreshToken: session.getRefreshToken().getToken(),
-      });
-    });
-  });
-};
+      })
+    })
+  })
+}
+
+export const changePassword = (oldPassword: string, newPassword: string) => {
+  return new Promise((resolve, reject) => {
+    const cognitoUser = userPool.getCurrentUser()
+
+    if (!cognitoUser) {
+      return reject(new Error('Không tìm thấy người dùng đang đăng nhập.'))
+    }
+
+    cognitoUser.getSession((err: any, session: any) => {
+      if (err) {
+        return reject(err)
+      }
+
+      cognitoUser.changePassword(oldPassword, newPassword, (err, result) => {
+        if (err) {
+          return reject(err)
+        }
+        resolve(result)
+      })
+    })
+  })
+}
+
+export const logoutAWS = () => {
+  const cognitoUser = userPool.getCurrentUser()
+  if (cognitoUser) {
+    cognitoUser.signOut()
+  }
+}
