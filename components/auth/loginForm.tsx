@@ -15,6 +15,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useUserProfile } from '@/hooks/useUsers'
 import { useRouter } from 'next/navigation'
 import { REGEX_EMAIL } from '@/utils/const/regex'
+import { FieldDescription } from '../ui/field'
 
 const LoginSchema = z.object({
   email: z
@@ -100,7 +101,9 @@ export default function LoginPage() {
                   {...register('email')}
                 />
                 {errors.email && (
-                  <p className="text-sm text-red-500">{errors.email.message}</p>
+                  <FieldDescription className="text-sm text-red-500">
+                    {errors.email.message}
+                  </FieldDescription>
                 )}
               </div>
               <div className="grid gap-2">

@@ -91,6 +91,19 @@ module.exports = {
         wider: 'var(--tracking-wider)',
         widest: 'var(--tracking-widest)',
       },
+      animation: {
+        'float': 'float 3s ease-in-out infinite',
+        'float-slow': 'float 5s ease-in-out infinite',
+        'float-delay': 'float 4s ease-in-out infinite',
+        'float-delay-2': 'float 3.5s ease-in-out infinite',
+        'float-delay-3': 'float 4.5s ease-in-out infinite',
+      },
+      keyframes: {
+        float: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-15px)' },
+        }
+      }
     },
   },
   plugins: [require('tailwindcss-animate')],

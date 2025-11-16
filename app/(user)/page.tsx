@@ -17,7 +17,7 @@ export default function Home() {
         {isAuthenticated ? (
           <>
             <p>Xin chào {user?.email}</p>
-            <Button className="btn-primary" onClick={logout}>
+            <Button className="btn-primary" onClick={() => logout()}>
               Đăng xuất
             </Button>
           </>

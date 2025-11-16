@@ -130,7 +130,7 @@ export default function RegisterPage() {
                   {...register('email')}
                 />
                 {errors.email && (
-                  <FieldDescription className="text-destructive">
+                  <FieldDescription className="text-sm text-red-500">
                     {errors.email.message}
                   </FieldDescription>
                 )}
