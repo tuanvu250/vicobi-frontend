@@ -73,8 +73,8 @@ export function ForgotPasswordDialog({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <Card className="w-full max-w-md border-border bg-card p-8 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent">
+      <Card className="w-full max-w-md border-border bg-zinc-50 p-8 shadow-lg">
         {/* Header */}
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-bold text-foreground">Quên mật khẩu</h2>

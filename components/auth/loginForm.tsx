@@ -69,7 +69,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6 md:p-10">
+    <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
         <Link href="/" className="flex items-center gap-2 hover:underline">
           <ArrowLeft size={16} />
@@ -79,20 +79,26 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">
           <form
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-8"
             onSubmit={handleSubmit(onSubmit)}
           >
             {loginError && <Alert variant="destructive">{loginError}</Alert>}
+            {/* Title */}
             <div className="flex flex-col items-center gap-2 text-center">
               <h1 className="text-2xl font-bold">Chào mừng trở lại</h1>
               <p className="text-balance text-sm text-muted-foreground">
                 Nhập email của bạn bên dưới để đăng nhập
               </p>
             </div>
+            {/* Email */}
             <div className="grid gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="text" {...register('email')} />
+                <Input
+                  id="email"
+                  type="text"
+                  {...register('email')}
+                />
                 {errors.email && (
                   <p className="text-sm text-red-500">{errors.email.message}</p>
                 )}
@@ -118,6 +124,7 @@ export default function LoginPage() {
                 {isLoggingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}
               </Button>
             </div>
+            {/* Button */}
             <div className="text-center text-sm">
               Không có tài khoản?{' '}
               <Link

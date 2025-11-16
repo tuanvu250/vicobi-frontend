@@ -101,10 +101,10 @@ export default function RegisterPage() {
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">
           <form
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-4"
             onSubmit={handleSubmit(onSubmit)}
           >
-            <FieldGroup>
+            <FieldGroup className="flex flex-col gap-2">
               <div className="flex flex-col items-center gap-1 text-center">
                 <h1 className="text-2xl font-bold">Tạo tài khoản</h1>
                 <p className="text-balance text-sm text-muted-foreground">
@@ -147,7 +147,7 @@ export default function RegisterPage() {
                 />
 
                 {/* Password requirements checklist */}
-                <div className="mt-2 space-y-1 text-xs">
+                <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
                   <PasswordRequirement
                     met={watch('password')?.length >= 8}
                     text="Ít nhất 8 ký tự"
@@ -168,7 +168,7 @@ export default function RegisterPage() {
               </Field>
 
               {/* Confirm Password */}
-              <Field>
+              <Field className="mb-4">
                 <FieldLabel htmlFor="confirm-password">
                   Xác nhận mật khẩu
                 </FieldLabel>

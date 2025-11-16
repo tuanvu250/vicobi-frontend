@@ -11,22 +11,22 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 35.6863%;
+    --foreground: 0 0% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 35.6863%;
+    --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 35.6863%;
+    --popover-foreground: 0 0% 10%;
     --primary: 328.9091 87.3016% 75.2941%;
     --primary-foreground: 0 0% 100%;
     --secondary: 183.1579 61.2903% 81.7647%;
     --secondary-foreground: 0 0% 20%;
     --muted: 190 85.7143% 97.2549%;
-    --muted-foreground: 0 0% 47.8431%;
+    --muted-foreground: 0 0% 30%;
     --accent: 37.5 100% 98.4314%;
     --accent-foreground: 0 0% 20%;
     --destructive: 359.2308 100% 84.7059%;
     --destructive-foreground: 0 0% 100%;
-    --border: 325.5224 80.7229% 67.451%;
+    --border: 325.5224 80.7229% 50%;
     --input: 0 0% 89.4118%;
     --ring: 330 98% 80.3922%;
     --chart-1: 330 98% 80.3922%;
