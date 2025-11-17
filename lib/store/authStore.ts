@@ -5,17 +5,20 @@ import apiService from '@/lib/api/core'
 import { getAuthCookieConfig } from '@/lib/utils/cookieConfig'
 
 export interface User {
-  id: string
-  fullName: string
+  at_hash?: string
+  sub: string
+  email_verified?: boolean
+  iss: string
+  'cognito:username': string
+  aud: string
+  event_id?: string
+  token_use?: string
+  auth_time?: number
+  exp: number
+  'custom:role'?: string
+  iat: number
+  jti?: string
   email: string
-  userName?: string
-  phoneNumber?: string
-  avatar?: string
-  status?: string
-  role?: string
-  about?: string
-  birthdate?: string
-  joinedAt?: string
 }
 
 // Helper function to decode JWT token
@@ -142,7 +145,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (state.token) {
         const decodedToken = decodeJWT(state.token)
         if (decodedToken && decodedToken.sub) {
-          userWithId.id = decodedToken.sub
+          userWithId.sub = decodedToken.sub
         }
       }
       set({ user: userWithId })
@@ -162,21 +165,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     apiService.setAuthToken(token)
 
     const decoded = decodeJWT(token)
-    let baseUser: User | null
+    let baseUser: User | null = null
 
     if (decoded && decoded.sub) {
       baseUser = {
-        id: decoded.sub,
-        userName: decoded.email || decoded['cognito:username'] || decoded.sub,
-        fullName: decoded.name || decoded.email || 'User',
+        sub: decoded.sub,
         email: decoded.email || '',
-        phoneNumber: decoded.phone_number || '',
-        avatar: decoded.picture || '',
-        status: 'Online',
-        role: decoded['custom:role'] || 'User',
-        about: '',
-        birthdate: decoded.birthdate || '',
-        joinedAt: new Date().toISOString(),
+        'cognito:username': decoded['cognito:username'] || decoded.sub,
+        at_hash: decoded.at_hash,
+        email_verified: decoded.email_verified,
+        iss: decoded.iss,
+        aud: decoded.aud,
+        event_id: decoded.event_id,
+        token_use: decoded.token_use,
+        auth_time: decoded.auth_time,
+        exp: decoded.exp,
+        'custom:role': decoded['custom:role'],
+        iat: decoded.iat,
+        jti: decoded.jti,
       } as User
     }
 
@@ -232,15 +238,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         get().logout()
         return false
       }
-      
-      if(!user) {
+
+      if (!user) {
         console.warn('No user information available for token refresh')
         get().logout()
         return false
       }
 
       // Call Cognito refresh token API
-      const response = await callRefreshToken(user.email, refreshToken) as {
+      const response = (await callRefreshToken(user.email, refreshToken)) as {
         idToken: string
         accessToken: string
         refreshToken?: string
@@ -340,18 +346,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const decoded = decodeJWT(cookieToken as string)
           if (decoded && decoded.sub) {
             userData = {
-              id: decoded.sub,
-              userName:
-                decoded.email || decoded['cognito:username'] || decoded.sub,
-              fullName: decoded.name || decoded.email || 'User',
+              sub: decoded.sub,
               email: decoded.email || '',
-              phoneNumber: decoded.phone_number || '',
-              avatar: decoded.picture || '',
-              status: 'Online',
-              role: decoded['custom:role'] || 'User',
-              about: '',
-              birthdate: decoded.birthdate || '',
-              joinedAt: new Date().toISOString(),
+              'cognito:username': decoded['cognito:username'] || decoded.sub,
+              at_hash: decoded.at_hash,
+              email_verified: decoded.email_verified,
+              iss: decoded.iss,
+              aud: decoded.aud,
+              event_id: decoded.event_id,
+              token_use: decoded.token_use,
+              auth_time: decoded.auth_time,
+              exp: decoded.exp,
+              'custom:role': decoded['custom:role'],
+              iat: decoded.iat,
+              jti: decoded.jti,
             } as User
           }
 
@@ -399,7 +407,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (state.token) {
       const decodedToken = decodeJWT(state.token)
       if (decodedToken && decodedToken.sub) {
-        userWithId.id = decodedToken.sub
+        userWithId.sub = decodedToken.sub
       }
     }
 
@@ -443,17 +451,20 @@ const initializeAuth = () => {
       const decoded = decodeJWT(cookieToken as string)
       if (decoded && decoded.sub) {
         const userData = {
-          id: decoded.sub,
-          userName: decoded.email || decoded['cognito:username'] || decoded.sub,
-          fullName: decoded.name || decoded.email || 'User',
+          sub: decoded.sub,
           email: decoded.email || '',
-          phoneNumber: decoded.phone_number || '',
-          avatar: decoded.picture || '',
-          status: 'Online',
-          role: decoded['custom:role'] || 'User',
-          about: '',
-          birthdate: decoded.birthdate || '',
-          joinedAt: new Date().toISOString(),
+          'cognito:username': decoded['cognito:username'] || decoded.sub,
+          at_hash: decoded.at_hash,
+          email_verified: decoded.email_verified,
+          iss: decoded.iss,
+          aud: decoded.aud,
+          event_id: decoded.event_id,
+          token_use: decoded.token_use,
+          auth_time: decoded.auth_time,
+          exp: decoded.exp,
+          'custom:role': decoded['custom:role'],
+          iat: decoded.iat,
+          jti: decoded.jti,
         } as User
         state.setUser(userData)
       }

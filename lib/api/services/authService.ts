@@ -12,6 +12,11 @@ const poolData = {
   ClientId: process.env.NEXT_PUBLIC_COGNITO_APP_CLIENT_ID!,
 }
 
+export interface CognitoError {
+  code: string
+  message: string
+}
+
 export const userPool = new CognitoUserPool(poolData)
 
 export const signUp = (
@@ -181,7 +186,7 @@ export const changePassword = (oldPassword: string, newPassword: string) => {
       return reject(new Error('Không tìm thấy người dùng đang đăng nhập.'))
     }
 
-    cognitoUser.getSession((err: any, session: any) => {
+    cognitoUser.getSession((err: unknown) => {
       if (err) {
         return reject(err)
       }

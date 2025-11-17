@@ -1,8 +1,9 @@
-import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
   authenticateUser,
   changePassword,
+  CognitoError,
   confirmOTP,
   confirmPassword,
   logoutAWS,
@@ -16,7 +17,6 @@ import { useRouter } from 'next/navigation'
 import { ICognitoUserAttributeData } from 'amazon-cognito-identity-js'
 import { getAuthCookieConfig } from '@/lib/utils/cookieConfig'
 import { deleteCookie } from 'cookies-next'
-import { UserService } from '@/lib/api/services/fetchUsers'
 
 interface LoginCredentials {
   email: string
@@ -51,7 +51,6 @@ interface ChangePasswordCredentials {
 
 export function useLogin() {
   const { login: setLogin } = useAuthStore()
-  const router = useRouter()
   const [error, setError] = useState<string | null>(null)
 
   const { mutate: login, isPending: isLoading } = useMutation({
@@ -73,7 +72,7 @@ export function useLogin() {
       setError(null)
       toast.success('Đăng nhập thành công!')
     },
-    onError: (error) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getLoginErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)
@@ -130,7 +129,7 @@ export function useRegister() {
       })
     },
 
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getRegisterErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)
@@ -182,7 +181,7 @@ export function useVerifyOTP() {
       setError(null)
       toast.success('Xác thực thành công!.')
     },
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getOTPErrorMessage(error.code)
       console.error('OTP verification error:', error)
       setError(errorMessage)
@@ -226,7 +225,7 @@ export function useResendOTP() {
       setError(null)
       toast.success('Mã OTP đã được gửi lại')
     },
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = 'Không thể gửi lại OTP. Vui lòng thử lại sau.'
       setError(errorMessage)
       toast.error(errorMessage)
@@ -262,7 +261,7 @@ export function useResetPassword() {
       })
       router.push('/auth/login')
     },
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getResetPasswordErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)
@@ -309,7 +308,7 @@ export function useForgotPassword() {
       setError(null)
       toast.success('Mã OTP đã được gửi đến email của bạn.')
     },
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getForgotPasswordErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)
@@ -354,7 +353,7 @@ export function useChangePassword() {
       setError(null)
       toast.success('Đổi mật khẩu thành công!')
     },
-    onError: (error: any) => {
+    onError: (error: CognitoError) => {
       const errorMessage = getChangePasswordErrorMessage(error.code)
       setError(errorMessage)
       toast.error(errorMessage)

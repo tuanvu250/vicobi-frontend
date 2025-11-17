@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { Avatar } from '@radix-ui/react-avatar'
 import { AvatarFallback, AvatarImage } from '../ui/avatar'
 import { Menu } from 'lucide-react'
+import { useUserProfile } from '@/hooks/useUsers'
 
 const listNav = [
   { title: 'Pricing', href: '/' },
@@ -21,8 +22,9 @@ const listNav = [
 ]
 
 export default function Header() {
-  //const { setTheme } = useTheme()
-  const { user, isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, logout } = useAuth()
+  const { data: profileResponse } = useUserProfile()
+  const user = profileResponse?.profile
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -30,8 +32,12 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex items-center text-xl font-bold">
           <div className="flex items-center">
-            <Image src="/Vicobi_Background_full.png" alt="Logo" width={100} height={100} />
-            
+            <Image
+              src="/Vicobi_Background_full.png"
+              alt="Logo"
+              width={100}
+              height={100}
+            />
           </div>
         </Link>
 
@@ -49,38 +55,15 @@ export default function Header() {
         </div>
 
         <div className="flex items-center gap-4">
-          {/* Change dark or light theme */}
-          {/* <div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                  <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                  <span className="sr-only">Đổi chủ đề</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setTheme('light')}>
-                  Sáng
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('dark')}>
-                  Tối
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('system')}>
-                  Hệ thống
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div> */}
           {isAuthenticated && user ? (
             <>
               <Avatar className="h-10 w-10 rounded-full border-2 border-primary">
                 <AvatarImage
                   src={user.avatarUrl || '/default-avatar.png'}
-                  alt={user.name || 'User Avatar'}
+                  alt={user.fullName || 'User Avatar'}
                 />
                 <AvatarFallback className="bg-primary/10 text-muted-foreground">
-                  {user.name ? user.fullName.charAt(0).toUpperCase() : 'U'}
+                  {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U'}
                 </AvatarFallback>
               </Avatar>
               <DropdownMenu>
@@ -93,7 +76,7 @@ export default function Header() {
                   <DropdownMenuItem asChild>
                     <Link href="/account-settings">Cài đặt tài khoản</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={logout}>
+                  <DropdownMenuItem onClick={() => logout()}>
                     Đăng xuất
                   </DropdownMenuItem>
                 </DropdownMenuContent>
