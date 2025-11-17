@@ -14,7 +14,6 @@ const sidebarItems = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'logout', label: 'Đăng xuất', icon: LogOutIcon },
-  ,
 ]
 
 export function SettingsPage() {
