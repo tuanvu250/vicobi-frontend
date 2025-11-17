@@ -6,7 +6,7 @@ import z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Field, FieldDescription, FieldLabel } from '../ui/field'
 import { PasswordRequirement } from './registerForm'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp'
@@ -14,6 +14,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { verifyResetToken } from '@/lib/utils/encryption'
 import { ArrowLeft } from 'lucide-react'
 import { REGEX_PASSWORD } from '@/utils/const/regex'
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
+import { Skeleton } from '../ui/skeleton'
 
 const ResetSchema = z
   .object({
@@ -38,7 +40,26 @@ const ResetSchema = z
 
 type ResetFormData = z.infer<typeof ResetSchema>
 
-export default function ResetPasswordForm() {
+function ResetPasswordFormSkeleton() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-center">
+            <Skeleton className="mx-auto h-8 w-48" />
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function ResetPasswordFormContent() {
   const { renewPassword, isResettingPassword } = useAuth()
   const [otp, setOtp] = useState<string>('')
   const [error, setError] = useState('')
@@ -208,5 +229,13 @@ export default function ResetPasswordForm() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function ResetPasswordForm() {
+  return (
+    <Suspense fallback={<ResetPasswordFormSkeleton />}>
+      <ResetPasswordFormContent />
+    </Suspense>
   )
 }
