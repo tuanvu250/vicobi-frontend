@@ -30,10 +30,8 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex items-center text-xl font-bold">
           <div className="flex items-center">
-            <Image src="/logo-notext.png" alt="Logo" width={48} height={48} />
-            <span className="bg-gradient-to-r from-pink-500 via-pink-600 to-purple-500 bg-clip-text font-serif text-2xl font-bold text-transparent">
-              Vicobi
-            </span>
+            <Image src="/Vicobi_Background_full.png" alt="Logo" width={100} height={100} />
+            
           </div>
         </Link>
 
