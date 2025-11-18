@@ -1,6 +1,5 @@
+'use client'
 import { REGEX_PASSWORD } from '@/utils/const/regex'
-import { PasswordRequirement } from '../auth/registerForm'
-import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import {
   Card,
@@ -17,6 +16,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/hooks/useAuth'
 import { useDeleteUserProfile } from '@/hooks/useUsers'
+import { PasswordRequirement } from '../auth/passwordRequirement'
+import { useState } from 'react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 const ResetSchema = z
   .object({
@@ -44,7 +46,9 @@ type ResetFormData = z.infer<typeof ResetSchema>
 
 export function SecuritySection() {
   const { changePassword, isChangingPassword } = useAuth()
-  const {mutate: deleteProfile} = useDeleteUserProfile()
+  const { mutate: deleteProfile } = useDeleteUserProfile()
+  const [isPasswordSectionOpen, setIsPasswordSectionOpen] = useState(false)
+  const [isDeleteSectionOpen, setIsDeleteSectionOpen] = useState(false)
 
   const { register, handleSubmit, watch } = useForm<ResetFormData>({
     resolver: zodResolver(ResetSchema),
@@ -64,7 +68,7 @@ export function SecuritySection() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-8">
       <div>
         <h1 className="text-balance text-2xl font-semibold">
           Cài đặt tài khoản
@@ -72,79 +76,109 @@ export function SecuritySection() {
       </div>
 
       <Card>
-        <CardContent className="space-y-4 p-6">
-          <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-            <div className="space-y-1">
-              <h2 className="text-lg font-medium">Đổi mật khẩu</h2>
-              <p className="text-sm text-muted-foreground">
+        <CardHeader
+          className="cursor-pointer transition-colors hover:bg-muted/50"
+          onClick={() => setIsPasswordSectionOpen(!isPasswordSectionOpen)}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Đổi mật khẩu</CardTitle>
+              <CardDescription className="mt-1.5">
                 Đặt mật khẩu mạnh để bảo vệ tài khoản của bạn.
-              </p>
+              </CardDescription>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
-              <PasswordInput
-                id="currentPassword"
-                {...register('currentPassword')}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="newPassword">Mật khẩu mới</Label>
-              <PasswordInput id="newPassword" {...register('newPassword')} />
-              {/* Password requirements checklist */}
-              <div className="mt-2 space-y-1 text-xs">
-                <PasswordRequirement
-                  met={watch('newPassword')?.length >= 8}
-                  text="Ít nhất 8 ký tự"
-                />
-                <PasswordRequirement
-                  met={/[A-Z]/.test(watch('newPassword') || '')}
-                  text="Có chữ cái viết hoa"
-                />
-                <PasswordRequirement
-                  met={/[0-9]/.test(watch('newPassword') || '')}
-                  text="Có chữ số"
-                />
-                <PasswordRequirement
-                  met={REGEX_PASSWORD.test(watch('newPassword') || '')}
-                  text="Có ký tự đặc biệt"
+            {isPasswordSectionOpen ? (
+              <ChevronUp className="h-5 w-5 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="h-5 w-5 text-muted-foreground" />
+            )}
+          </div>
+        </CardHeader>
+        {isPasswordSectionOpen && (
+          <CardContent className="space-y-4 p-6 pt-0">
+            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
+                <PasswordInput
+                  id="currentPassword"
+                  {...register('currentPassword')}
                 />
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-              <PasswordInput
-                id="confirmPassword"
-                {...register('confirmPassword')}
-              />
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">Mật khẩu mới</Label>
+                <PasswordInput id="newPassword" {...register('newPassword')} />
+                {/* Password requirements checklist */}
+                <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
+                  <PasswordRequirement
+                    met={watch('newPassword')?.length >= 8}
+                    text="Ít nhất 8 ký tự"
+                  />
+                  <PasswordRequirement
+                    met={/[A-Z]/.test(watch('newPassword') || '')}
+                    text="Có chữ cái viết hoa"
+                  />
+                  <PasswordRequirement
+                    met={/[0-9]/.test(watch('newPassword') || '')}
+                    text="Có chữ số"
+                  />
+                  <PasswordRequirement
+                    met={REGEX_PASSWORD.test(watch('newPassword') || '')}
+                    text="Có ký tự đặc biệt"
+                  />
+                </div>
+              </div>
 
-            <div className="flex justify-end">
-              <Button type="submit" disabled={isChangingPassword}>
-                {isChangingPassword ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
+                <PasswordInput
+                  id="confirmPassword"
+                  {...register('confirmPassword')}
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <Button type="submit" disabled={isChangingPassword}>
+                  {isChangingPassword
+                    ? 'Đang cập nhật...'
+                    : 'Cập nhật mật khẩu'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        )}
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Khóa tài khoản</CardTitle>
-          <CardDescription>
-            Khóa tài khoản sẽ mất quyền truy cập ngay lập tức
-          </CardDescription>
+        <CardHeader
+          className="cursor-pointer transition-colors hover:bg-muted/50"
+          onClick={() => setIsDeleteSectionOpen(!isDeleteSectionOpen)}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Khóa tài khoản</CardTitle>
+              <CardDescription className="mt-1.5">
+                Khóa tài khoản sẽ mất quyền truy cập ngay lập tức
+              </CardDescription>
+            </div>
+            {isDeleteSectionOpen ? (
+              <ChevronUp className="h-5 w-5 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="h-5 w-5 text-muted-foreground" />
+            )}
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Button
-            variant="destructive"
-            className="ml-auto"
-            onClick={handleDeleteProfile}
-          >
-            Khóa tài khoản
-          </Button>
-        </CardContent>
+        {isDeleteSectionOpen && (
+          <CardContent className="space-y-4 pt-0">
+            <Button
+              variant="destructive"
+              className="ml-auto"
+              onClick={handleDeleteProfile}
+            >
+              Khóa tài khoản
+            </Button>
+          </CardContent>
+        )}
       </Card>
     </div>
   )

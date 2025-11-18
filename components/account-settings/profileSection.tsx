@@ -1,3 +1,4 @@
+'use client'
 import {
   useUpdateAvatar,
   useUpdateUserProfile,
@@ -11,22 +12,11 @@ import { Camera, Loader2, Mail } from 'lucide-react'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { DatePicker } from '../ui/date-picker'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select'
 import z from 'zod'
 import { REGEX_PHONE_VN } from '@/utils/const/regex'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-
-interface ProfileSectionProps {
-  setActiveTab: (tab: string) => void
-}
 
 const ProfileSchema = z.object({
   fullName: z.string().min(1, { message: 'Họ và tên là bắt buộc' }),
@@ -39,7 +29,7 @@ const ProfileSchema = z.object({
 
 type ProfileData = z.infer<typeof ProfileSchema>
 
-export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
+export function ProfileSection() {
   const {
     register,
     handleSubmit,
@@ -117,7 +107,7 @@ export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-8">
       <div>
         <h1 className="text-balance text-2xl font-semibold">
           Thông tin cá nhân
@@ -184,16 +174,6 @@ export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
                     </span>
                   </div>
                 </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="mr-20 mt-2"
-                  onClick={() => {
-                    setActiveTab('security')
-                  }}
-                >
-                  Đổi mật khẩu
-                </Button>
               </div>
             </div>
 
@@ -213,7 +193,6 @@ export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="birthDate">Ngày sinh</Label>
                 <Label htmlFor="birthDate">Ngày sinh</Label>
                 <Controller
                   control={control}
@@ -240,19 +219,11 @@ export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="phone">Số điện thoại</Label>
-              <div className="flex gap-2">
-                <Select defaultValue="vi">
-                  <SelectTrigger className="w-20">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="vi">vi +84</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className="flex justify-between gap-4 space-y-2 md:flex-row md:space-y-0">
+              <div className="flex w-full flex-col gap-2">
+                <Label htmlFor="phone">Số điện thoại</Label>
                 <Input
-                  className="flex-1"
+                  className="w-full"
                   defaultValue={profileResponse?.profile.phoneNumber || ''}
                   id="phoneNumber"
                   {...register('phoneNumber')}
@@ -263,16 +234,15 @@ export function ProfileSection({ setActiveTab }: ProfileSectionProps) {
                   </p>
                 )}
               </div>
-            </div>
-
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                className="mt-4"
-                disabled={isUpdatingProfile}
-              >
-                {isUpdatingProfile ? 'Đang cập nhật...' : 'Cập nhật hồ sơ'}
-              </Button>
+              <div className="flex items-end">
+                <Button
+                  type="submit"
+                  className="mt-4"
+                  disabled={isUpdatingProfile}
+                >
+                  {isUpdatingProfile ? 'Đang cập nhật...' : 'Cập nhật hồ sơ'}
+                </Button>
+              </div>
             </div>
           </form>
         </CardContent>

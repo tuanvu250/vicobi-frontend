@@ -179,7 +179,9 @@ export function useVerifyOTP() {
     },
     onSuccess: () => {
       setError(null)
-      toast.success('Xác thực thành công!.')
+      toast.success('Xác thực thành công!.', {
+        description: 'Bạn có thể đăng nhập ngay bây giờ.',
+      })
     },
     onError: (error: CognitoError) => {
       const errorMessage = getOTPErrorMessage(error.code)

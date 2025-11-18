@@ -2,19 +2,20 @@
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Camera, Loader2 } from 'lucide-react'
 import { Label } from '../ui/label'
 import { DatePicker } from '../ui/date-picker'
 import z from 'zod'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/hooks/useAuth'
-import { useCreateUserProfile } from '@/hooks/useUsers'
+import { useCreateUserProfile, useUpdateAvatar } from '@/hooks/useUsers'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { REGEX_PHONE_VN } from '@/utils/const/regex'
-
-
+import { Avatar } from '@radix-ui/react-avatar'
+import { AvatarImage } from '../ui/avatar'
+import { useState } from 'react'
 
 const CreateProfileSchema = z.object({
   fullName: z.string().min(1, { message: 'Họ và tên là bắt buộc' }),
@@ -39,16 +40,21 @@ export default function CreateProfile() {
 
   const router = useRouter()
 
-  const {mutate: CreateProfile, isPending: isLoading} = useCreateUserProfile()
+  const { mutate: CreateProfile, isPending: isLoading } = useCreateUserProfile()
 
-  const {logout} = useAuth()
+  const { logout } = useAuth()
+
+  const { mutate: updateAvatar, isPending: isChangingAvatar } =
+    useUpdateAvatar()
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
   const onSubmit = async (data: CreateProfileData) => {
     // Handle profile creation logic here
     const formattedData = {
       ...data,
       language: 'vi',
-      avatarUrl: null,
+      avatarUrl: avatarUrl,
       timezone: 'Asia/Ho_Chi_Minh',
     }
     await CreateProfile(formattedData)
@@ -58,10 +64,23 @@ export default function CreateProfile() {
     router.push('/')
   }
 
+  const handleAvatarChange = (file: File) => {
+    updateAvatar(file, {
+      onSuccess: (data) => {
+        setAvatarUrl(data.data)
+        console.log('Avatar URL:', data.data)
+      },
+    })
+  }
+
   return (
-    <div className="flex flex-col gap-4 p-6 md:p-10">
+    <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <Link href="/" className="flex items-center gap-2 hover:underline" onClick={() => logout()}>
+        <Link
+          href="/"
+          className="flex items-center gap-2 hover:underline"
+          onClick={() => logout()}
+        >
           <ArrowLeft size={16} />
           Quay lại trang chủ
         </Link>
@@ -78,6 +97,49 @@ export default function CreateProfile() {
                 Vui lòng cung cấp thông tin cần thiết để hoàn tất hồ sơ của bạn.
               </p>
             </div>
+
+            {/* Avatar */}
+            <div className="flex justify-center">
+              <div className="relative flex justify-center">
+                <Avatar className="inline-flex h-24 w-24 overflow-hidden rounded-full bg-muted">
+                  <AvatarImage
+                    src={avatarUrl || ''}
+                    alt="User Avatar"
+                    className="h-full w-full object-cover"
+                    width={96}
+                    height={96}
+                  />
+                </Avatar>
+                {/* Avatar Upload Button */}
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  className="absolute bottom-0 right-0 h-10 w-10 rounded-full"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    const input = document.createElement('input')
+                    input.type = 'file'
+                    input.accept = 'image/*'
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0]
+                      if (file) {
+                        handleAvatarChange(file)
+                      }
+                    }
+                    input.click()
+                  }}
+                  disabled={isChangingAvatar}
+                  aria-label="Change avatar"
+                >
+                  {isChangingAvatar ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Camera className="h-5 w-5" />
+                  )}
+                </Button>
+              </div>
+            </div>
+
             <div className="grid gap-6">
               <div className="grid gap-2">
                 <Label>Họ và tên</Label>
@@ -125,7 +187,11 @@ export default function CreateProfile() {
               </Button>
             </div>
             <div className="text-center text-sm">
-              <Link href="/auth/login" className="underline underline-offset-4" onClick={() => logout()}>
+              <Link
+                href="/auth/login"
+                className="underline underline-offset-4"
+                onClick={() => logout()}
+              >
                 Quay lại đăng nhập
               </Link>
             </div>

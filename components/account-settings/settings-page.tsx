@@ -11,8 +11,8 @@ import { SecuritySection } from './securitySection'
 import { useAuth } from '@/hooks/useAuth'
 
 const sidebarItems = [
-  { id: 'profile', label: 'Profile', icon: User },
-  { id: 'security', label: 'Security', icon: Shield },
+  { id: 'profile', label: 'Hồ sơ', icon: User },
+  { id: 'security', label: 'Cài đặt tài khoản', icon: Shield },
   { id: 'logout', label: 'Đăng xuất', icon: LogOutIcon },
 ]
 
@@ -25,11 +25,11 @@ export function SettingsPage() {
   const renderContent = () => {
     switch (activeSection) {
       case 'profile':
-        return <ProfileSection setActiveTab={setActiveSection} />
+        return <ProfileSection />
       case 'security':
         return <SecuritySection />
       default:
-        return <ProfileSection setActiveTab={setActiveSection} />
+        return <ProfileSection />
     }
   }
 
