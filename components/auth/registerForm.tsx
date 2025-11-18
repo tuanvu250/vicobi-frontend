@@ -6,12 +6,13 @@ import { PasswordInput } from '../ui/password-input'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { OTPDialog } from './otpDialog'
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { ArrowLeft } from 'lucide-react'
 import { REGEX_EMAIL, REGEX_PASSWORD } from '@/utils/const/regex'
+import { createResetToken } from '@/lib/utils/encryption'
+import { useRouter } from 'next/navigation'
+import { PasswordRequirement } from './passwordRequirement'
 
 // Define the Zod schema for form validation
 const RegisterSchema = z
@@ -45,15 +46,11 @@ export default function RegisterPage() {
   const {
     register: signUp,
     isRegistering,
-    registerSuccess,
     registerError,
-    resetRegisterState,
     clearError,
   } = useAuth()
 
-  // State OTP
-  const [isOTPDialogOpen, setIsOTPDialogOpen] = useState(false)
-  const [emailForOTP, setEmailForOTP] = useState('')
+  const router = useRouter()
 
   const {
     register,
@@ -69,28 +66,15 @@ export default function RegisterPage() {
   const onSubmit = (data: RegisterFormData) => {
     clearError()
     signUp({ email: data.email, password: data.password })
-    setEmailForOTP(data.email)
-  }
+    const resetToken = createResetToken(data.email)
 
-  useEffect(() => {
-    if (registerSuccess) {
-      setIsOTPDialogOpen(true)
-    }
-  }, [registerSuccess])
-
-  useEffect(() => {
-    return () => {
-      resetRegisterState()
-    }
-  }, [resetRegisterState])
-
-  const handleCloseOTPDialog = () => {
-    setIsOTPDialogOpen(false)
-    resetRegisterState()
+    setTimeout(() => {
+      router.push(`/auth/verify-otp?token=${resetToken}`)
+    }, 2000)
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6 md:p-10">
+    <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
         <Link href="/" className="flex items-center gap-2 hover:underline">
           <ArrowLeft size={16} />
@@ -179,7 +163,7 @@ export default function RegisterPage() {
                   {...register('confirmPassword')}
                 />
                 {errors.confirmPassword && (
-                  <FieldDescription className="text-destructive">
+                  <FieldDescription className="text-red-500">
                     {errors.confirmPassword.message}
                   </FieldDescription>
                 )}
@@ -201,48 +185,6 @@ export default function RegisterPage() {
           </form>
         </div>
       </div>
-
-      <OTPDialog
-        isOpen={isOTPDialogOpen}
-        onClose={handleCloseOTPDialog}
-        email={emailForOTP}
-      />
-    </div>
-  )
-}
-
-// Component hiển thị yêu cầu mật khẩu
-export function PasswordRequirement({
-  met,
-  text,
-}: {
-  met: boolean
-  text: string
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <div
-        className={`flex size-4 items-center justify-center rounded-full ${
-          met ? 'bg-green-500' : 'bg-muted'
-        }`}
-      >
-        {met && (
-          <svg
-            className="size-3 text-white"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path d="M5 13l4 4L19 7" />
-          </svg>
-        )}
-      </div>
-      <span className={met ? 'text-green-600' : 'text-muted-foreground'}>
-        {text}
-      </span>
     </div>
   )
 }

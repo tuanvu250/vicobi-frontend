@@ -8,7 +8,6 @@ import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
 import { Suspense, useEffect, useState } from 'react'
 import { Field, FieldDescription, FieldLabel } from '../ui/field'
-import { PasswordRequirement } from './registerForm'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { verifyResetToken } from '@/lib/utils/encryption'
@@ -16,6 +15,7 @@ import { ArrowLeft } from 'lucide-react'
 import { REGEX_PASSWORD } from '@/utils/const/regex'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Skeleton } from '../ui/skeleton'
+import { PasswordRequirement } from './passwordRequirement'
 
 const ResetSchema = z
   .object({
@@ -82,14 +82,14 @@ function ResetPasswordFormContent() {
     const token = searchParams.get('token')
 
     if (!token) {
-      router.push('/auth/login')
+      router.push('/')
       return
     }
 
     const result = verifyResetToken(token || '')
 
     if (!result) {
-      router.push('/auth/login')
+      router.push('/')
       return
     }
 
@@ -150,7 +150,7 @@ function ResetPasswordFormContent() {
                       <InputOTPSlot
                         key={index}
                         index={index}
-                        className="h-12 w-12 rounded-md border-2 border-border bg-background text-center text-lg font-semibold text-foreground placeholder-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="h-12 w-12 rounded-md border-2 border-border bg-zinc-50/50 text-center text-lg font-semibold text-foreground placeholder-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     ))}
                   </InputOTPGroup>
@@ -175,7 +175,7 @@ function ResetPasswordFormContent() {
                 />
 
                 {/* Password requirements checklist */}
-                <div className="mt-2 space-y-1 text-xs">
+                <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
                   <PasswordRequirement
                     met={watch('password')?.length >= 8}
                     text="Ít nhất 8 ký tự"

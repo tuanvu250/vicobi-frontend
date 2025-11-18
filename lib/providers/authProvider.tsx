@@ -67,14 +67,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  const handleLoginSuccess = () => {
-    setShowAuthDialog(false)
-    if (onAuthSuccessCallback) {
-      onAuthSuccessCallback()
-      setOnAuthSuccessCallback(null)
-    }
-  }
-
   const AuthDialog = (
     <Dialog
       open={showAuthDialog}
