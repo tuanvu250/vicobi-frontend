@@ -35,13 +35,13 @@
     --chart-4: 330 100% 94.902%;
     --chart-5: 330.4054 89.1566% 67.451%;
     --sidebar: 0 0% 100%;
-    --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 330.4286 100% 72.549%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 324 100% 98.0392%;
-    --sidebar-accent-foreground: 0 0% 20%;
-    --sidebar-border: 0 0% 100%;
-    --sidebar-ring: 330.4286 100% 72.549%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
     --font-sans: Manrope, ui-sans-serif, sans-serif, system-ui;
     --font-serif: Roboto Slab, ui-serif, serif;
     --font-mono: Fira Code, monospace;
@@ -72,6 +72,7 @@
     --shadow-2xl: 3px 3px 0px 0px hsl(325.4545 81.4815% 68.2353% / 2.5);
     --tracking-normal: 0em;
     --spacing: 0.25rem;
+    --sidebar-background: 0 0% 98%;
   }
 
   .dark {
@@ -100,13 +101,13 @@
     --chart-4: 191.831 89.8734% 30.9804%;
     --chart-5: 212.3077 13.6842% 18.6275%;
     --sidebar: 203.4146 61.194% 13.1373%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 330.4286 100% 72.549%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 324 100% 98.0392%;
-    --sidebar-accent-foreground: 215.122 39.8058% 20.1961%;
-    --sidebar-border: 216.2791 26.3804% 31.9608%;
-    --sidebar-ring: 330.4286 100% 72.549%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
     --font-sans: Manrope, ui-sans-serif, sans-serif, system-ui;
     --font-serif: Roboto Slab, ui-serif, serif;
     --font-mono: Fira Code, monospace;
@@ -135,6 +136,7 @@
       3px 3px 0px 0px hsl(206.7692 38.9222% 32.7451% / 1),
       3px 8px 10px -1px hsl(206.7692 38.9222% 32.7451% / 1);
     --shadow-2xl: 3px 3px 0px 0px hsl(206.7692 38.9222% 32.7451% / 2.5);
+    --sidebar-background: 240 5.9% 10%;
   }
 
   @theme inline {

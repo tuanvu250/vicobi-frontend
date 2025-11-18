@@ -43,7 +43,7 @@ module.exports = {
           foreground: 'hsl(var(--card-foreground))',
         },
         sidebar: {
-          DEFAULT: 'hsl(var(--sidebar))',
+          DEFAULT: 'hsl(var(--sidebar-background))',
           foreground: 'hsl(var(--sidebar-foreground))',
           primary: 'hsl(var(--sidebar-primary))',
           'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
@@ -53,11 +53,11 @@ module.exports = {
           ring: 'hsl(var(--sidebar-ring))',
         },
         chart: {
-          1: 'hsl(var(--chart-1))',
-          2: 'hsl(var(--chart-2))',
-          3: 'hsl(var(--chart-3))',
-          4: 'hsl(var(--chart-4))',
-          5: 'hsl(var(--chart-5))',
+          '1': 'hsl(var(--chart-1))',
+          '2': 'hsl(var(--chart-2))',
+          '3': 'hsl(var(--chart-3))',
+          '4': 'hsl(var(--chart-4))',
+          '5': 'hsl(var(--chart-5))',
         },
       },
       borderRadius: {
@@ -71,7 +71,6 @@ module.exports = {
         serif: ['var(--font-serif)'],
         mono: ['var(--font-mono)'],
       },
-      // QUAN TRỌNG: Thêm boxShadow để có hard shadow effect
       boxShadow: {
         '2xs': 'var(--shadow-2xs)',
         xs: 'var(--shadow-xs)',
@@ -82,7 +81,6 @@ module.exports = {
         xl: 'var(--shadow-xl)',
         '2xl': 'var(--shadow-2xl)',
       },
-      // OPTIONAL: Thêm letterSpacing nếu muốn dùng tracking từ theme
       letterSpacing: {
         tighter: 'var(--tracking-tighter)',
         tight: 'var(--tracking-tight)',
@@ -92,7 +90,7 @@ module.exports = {
         widest: 'var(--tracking-widest)',
       },
       animation: {
-        'float': 'float 3s ease-in-out infinite',
+        float: 'float 3s ease-in-out infinite',
         'float-slow': 'float 5s ease-in-out infinite',
         'float-delay': 'float 4s ease-in-out infinite',
         'float-delay-2': 'float 3.5s ease-in-out infinite',
@@ -100,11 +98,16 @@ module.exports = {
       },
       keyframes: {
         float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-15px)' },
-        }
-      }
+          '0%, 100%': {
+            transform: 'translateY(0px)',
+          },
+          '50%': {
+            transform: 'translateY(-15px)',
+          },
+        },
+      },
     },
   },
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   plugins: [require('tailwindcss-animate')],
 }
