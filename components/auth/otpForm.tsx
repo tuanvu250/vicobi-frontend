@@ -63,9 +63,12 @@ function OTPFormContent() {
   return (
     <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <Link href="/" className="flex items-center gap-2 hover:underline">
+        <Link
+          href="/auth/login"
+          className="flex items-center gap-2 hover:underline"
+        >
           <ArrowLeft size={16} />
-          Quay lại trang chủ
+          Quay lại đăng nhập
         </Link>
       </div>
       <div className="flex flex-1 items-center justify-center">

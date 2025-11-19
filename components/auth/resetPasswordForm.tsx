@@ -7,15 +7,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useAuth } from '@/hooks/useAuth'
 import { Suspense, useEffect, useState } from 'react'
-import { Field, FieldDescription, FieldLabel } from '../ui/field'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '../ui/field'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { verifyResetToken } from '@/lib/utils/encryption'
-import { ArrowLeft } from 'lucide-react'
 import { REGEX_PASSWORD } from '@/utils/const/regex'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Skeleton } from '../ui/skeleton'
 import { PasswordRequirement } from './passwordRequirement'
+import { ArrowLeft } from 'lucide-react'
 
 const ResetSchema = z
   .object({
@@ -115,119 +115,111 @@ function ResetPasswordFormContent() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6 md:p-10">
+    <div className="flex w-full min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
-        <Link href="/" className="flex items-center gap-2 hover:underline">
+        <Link
+          href="/auth/login"
+          className="flex items-center gap-2 hover:underline"
+        >
           <ArrowLeft size={16} />
           Quay lại trang chủ
         </Link>
       </div>
-      <div className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-xs">
-          <form
-            className="flex flex-col gap-6"
-            onSubmit={handleSubmit(onSubmit)}
-          >
-            <div className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-2xl font-bold">Chào mừng trở lại</h1>
-              <p className="text-balance text-sm text-muted-foreground">
-                Xác thực OTP và đặt lại mật khẩu của bạn.
-              </p>
-            </div>
-            <div className="grid gap-6">
-              {/* OTP */}
-              <div className="flex justify-center">
-                <InputOTP
-                  maxLength={6}
-                  value={otp}
-                  onChange={(value) => {
-                    setOtp(value)
-                    setError('')
-                  }}
-                >
-                  <InputOTPGroup className="gap-3">
-                    {[0, 1, 2, 3, 4, 5].map((index) => (
-                      <InputOTPSlot
-                        key={index}
-                        index={index}
-                        className="h-12 w-12 rounded-md border-2 border-border bg-zinc-50/50 text-center text-lg font-semibold text-foreground placeholder-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
-                      />
-                    ))}
-                  </InputOTPGroup>
-                </InputOTP>
-              </div>
-
-              {/* Error Message */}
-              {error && (
-                <div className="rounded-md bg-destructive/10 p-3 text-center text-sm text-destructive">
-                  {error}
-                </div>
-              )}
-
-              {/* Password */}
-              <Field>
-                <FieldLabel htmlFor="password">Mật khẩu mới</FieldLabel>
-                <PasswordInput
-                  id="password"
-                  className="border-border"
-                  disabled={isResettingPassword}
-                  {...register('password')}
-                />
-
-                {/* Password requirements checklist */}
-                <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
-                  <PasswordRequirement
-                    met={watch('password')?.length >= 8}
-                    text="Ít nhất 8 ký tự"
-                  />
-                  <PasswordRequirement
-                    met={/[A-Z]/.test(watch('password') || '')}
-                    text="Có chữ cái viết hoa"
-                  />
-                  <PasswordRequirement
-                    met={/[0-9]/.test(watch('password') || '')}
-                    text="Có chữ số"
-                  />
-                  <PasswordRequirement
-                    met={REGEX_PASSWORD.test(watch('password') || '')}
-                    text="Có ký tự đặc biệt"
-                  />
-                </div>
-              </Field>
-
-              {/* Confirm Password */}
-              <Field>
-                <FieldLabel htmlFor="confirm-password">
-                  Xác nhận mật khẩu
-                </FieldLabel>
-                <PasswordInput
-                  id="confirm-password"
-                  className="border-border"
-                  disabled={isResettingPassword}
-                  {...register('confirmPassword')}
-                />
-                {errors.confirmPassword && (
-                  <FieldDescription className="text-destructive">
-                    {errors.confirmPassword.message}
-                  </FieldDescription>
-                )}
-              </Field>
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isResettingPassword}
-              >
-                {isResettingPassword ? 'Đang cập nhật...' : 'Xác nhận'}
-              </Button>
-            </div>
-            <div className="text-center text-sm">
-              <Link href="/auth/login" className="underline underline-offset-4">
-                Quay lại đăng nhập
-              </Link>
-            </div>
-          </form>
-        </div>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h1 className="text-2xl font-bold">Đổi mật khẩu</h1>
+        <p className="text-balance text-sm text-muted-foreground">
+          Xác thực OTP và đặt lại mật khẩu của bạn.
+        </p>
       </div>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
+        <FieldGroup className="flex flex-col gap-3">
+          {/* Error Message */}
+          {error && (
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </div>
+          )}
+          {/* OTP */}
+          <Field>
+            <div className="flex justify-center">
+              <InputOTP
+                maxLength={6}
+                value={otp}
+                onChange={(value) => {
+                  setOtp(value)
+                  setError('')
+                }}
+              >
+                <InputOTPGroup className="gap-3">
+                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <InputOTPSlot
+                      key={index}
+                      index={index}
+                      className="h-12 w-12 rounded-md border-2 border-border bg-zinc-50/50 text-center text-lg font-semibold text-foreground placeholder-muted-foreground transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+          </Field>
+          {/* Password */}
+          <Field>
+            <FieldLabel htmlFor="password">Mật khẩu mới</FieldLabel>
+            <PasswordInput
+              id="password"
+              className="border-border"
+              disabled={isResettingPassword}
+              {...register('password')}
+            />
+
+            {/* Password requirements checklist */}
+            <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
+              <PasswordRequirement
+                met={watch('password')?.length >= 8}
+                text="Ít nhất 8 ký tự"
+              />
+              <PasswordRequirement
+                met={/[A-Z]/.test(watch('password') || '')}
+                text="Có chữ cái viết hoa"
+              />
+              <PasswordRequirement
+                met={/[0-9]/.test(watch('password') || '')}
+                text="Có chữ số"
+              />
+              <PasswordRequirement
+                met={REGEX_PASSWORD.test(watch('password') || '')}
+                text="Có ký tự đặc biệt"
+              />
+            </div>
+          </Field>
+          {/* Confirm Password */}
+          <Field className="mb-4">
+            <FieldLabel htmlFor="confirm-password">
+              Xác nhận mật khẩu
+            </FieldLabel>
+            <PasswordInput
+              id="confirm-password"
+              className="border-border"
+              disabled={isResettingPassword}
+              {...register('confirmPassword')}
+            />
+            {errors.confirmPassword && (
+              <FieldDescription className="text-red-500">
+                {errors.confirmPassword.message}
+              </FieldDescription>
+            )}
+          </Field>
+          <Field>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isResettingPassword}
+            >
+              {isResettingPassword ? 'Đang cập nhật...' : 'Xác nhận'}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
     </div>
   )
 }

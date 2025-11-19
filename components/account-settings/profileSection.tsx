@@ -180,7 +180,7 @@ export function ProfileSection() {
             {/* Personal info form */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="fullName">Họ tên</Label>
+                <Label htmlFor="fullName">Họ và tên</Label>
                 <Input
                   id="fullName"
                   {...register('fullName')}

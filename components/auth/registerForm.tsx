@@ -8,7 +8,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
-import { ArrowLeft } from 'lucide-react'
 import { REGEX_EMAIL, REGEX_PASSWORD } from '@/utils/const/regex'
 import { createResetToken } from '@/lib/utils/encryption'
 import { useRouter } from 'next/navigation'
@@ -75,12 +74,12 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
-      <div className="flex justify-center gap-2 md:justify-start">
+      {/* <div className="flex justify-center gap-2 md:justify-start">
         <Link href="/" className="flex items-center gap-2 hover:underline">
           <ArrowLeft size={16} />
           Quay lại trang chủ
         </Link>
-      </div>
+      </div> */}
 
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-xs">

@@ -77,12 +77,12 @@ export default function CreateProfile() {
     <div className="flex min-w-[450px] flex-col gap-8 p-6 md:p-10">
       <div className="flex justify-center gap-2 md:justify-start">
         <Link
-          href="/"
+          href="/auth/login"
           className="flex items-center gap-2 hover:underline"
           onClick={() => logout()}
         >
           <ArrowLeft size={16} />
-          Quay lại trang chủ
+          Quay lại đăng nhập
         </Link>
       </div>
       <div className="flex flex-1 items-center justify-center">
@@ -92,16 +92,13 @@ export default function CreateProfile() {
             onSubmit={handleSubmit(onSubmit)}
           >
             <div className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-2xl font-bold">Tạo hồ sơ của bạn</h1>
-              <p className="text-balance text-sm text-muted-foreground">
-                Vui lòng cung cấp thông tin cần thiết để hoàn tất hồ sơ của bạn.
-              </p>
+              <h1 className="text-2xl font-bold">Cập nhật hồ sơ của bạn</h1>
             </div>
 
             {/* Avatar */}
             <div className="flex justify-center">
               <div className="relative flex justify-center">
-                <Avatar className="inline-flex h-24 w-24 overflow-hidden rounded-full bg-muted">
+                <Avatar className="inline-flex h-20 w-20 overflow-hidden rounded-full bg-muted">
                   <AvatarImage
                     src={avatarUrl || ''}
                     alt="User Avatar"
@@ -186,7 +183,7 @@ export default function CreateProfile() {
                 {isLoading ? 'Đang tạo hồ sơ...' : 'Tạo hồ sơ'}
               </Button>
             </div>
-            <div className="text-center text-sm">
+            {/* <div className="text-center text-sm">
               <Link
                 href="/auth/login"
                 className="underline underline-offset-4"
@@ -194,7 +191,7 @@ export default function CreateProfile() {
               >
                 Quay lại đăng nhập
               </Link>
-            </div>
+            </div> */}
           </form>
         </div>
       </div>

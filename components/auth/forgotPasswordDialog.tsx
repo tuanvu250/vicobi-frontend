@@ -79,7 +79,7 @@ export function ForgotPasswordDialog({
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-bold text-foreground">Quên mật khẩu</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Nhập email của bạn để nhận mã OTP đặt lại mật khẩu.
+            Nhập email của bạn để nhận mã OTP.
           </p>
         </div>
 
