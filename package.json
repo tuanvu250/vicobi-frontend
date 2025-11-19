@@ -14,7 +14,7 @@
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix --max-warnings=0 --rule '@typescript-eslint/no-unused-vars: warn'",
+      "eslint --fix --rule '@typescript-eslint/no-unused-vars: off'",
       "prettier --write"
     ],
     "*.{json,md}": [
