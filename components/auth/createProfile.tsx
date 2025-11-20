@@ -61,7 +61,7 @@ export default function CreateProfile() {
 
     toast.success('Hồ sơ của bạn đã được tạo thành công!')
 
-    router.push('/')
+    router.push('/services/dashboard')
   }
 
   const handleAvatarChange = (file: File) => {

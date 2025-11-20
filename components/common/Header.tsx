@@ -74,7 +74,7 @@ export default function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild>
-                    <Link href="/account-settings">Cài đặt tài khoản</Link>
+                    <Link href="/services/profile">Cài đặt tài khoản</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => logout()}>
                     Đăng xuất

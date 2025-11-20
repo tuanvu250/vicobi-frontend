@@ -41,7 +41,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (UserProfileResponse?.isSuccess) {
-      router.push('/dashboard')
+      router.push('/services/dashboard')
     }
   }, [UserProfileResponse, router])
 

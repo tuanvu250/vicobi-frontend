@@ -78,13 +78,13 @@ export function NavUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <Link href="/dashboard/profile">
+              <Link href="/services/profile">
                 <DropdownMenuItem>
                   <BadgeCheck />
                   Hồ sơ của tôi
                 </DropdownMenuItem>
               </Link>
-              <Link href="/dashboard/security-setting">
+              <Link href="/services/security-setting">
                 <DropdownMenuItem>
                   <Settings />
                   Cài đặt tài khoản
