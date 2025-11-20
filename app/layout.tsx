@@ -39,7 +39,9 @@ export default function RootLayout({
       className={`${manrope.variable} ${robotoSlab.variable} ${firaCode.variable}`}
     >
       <body className="font-sans antialiased">
-        <Provider>{children}</Provider>
+        <Provider>
+          <div className="min-h-screen">{children}</div>
+        </Provider>
       </body>
     </html>
   )
