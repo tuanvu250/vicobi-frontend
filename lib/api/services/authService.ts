@@ -26,7 +26,7 @@ export const signUp = (
 ) => {
   const defaultRoleAttribute = {
     Name: 'custom:role',
-    Value: 'user',
+    Value: 'member',
   }
 
   const roleExists = attributes.some((attr) => attr.Name === 'custom:role')
