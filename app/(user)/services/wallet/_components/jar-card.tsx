@@ -59,7 +59,7 @@ export const JarCard = ({ jar }: { jar: Jar }) => {
 
           <div className="mt-4">
             <h3 className="text-2xl font-bold text-gray-900">
-              ₫{jar.allocatedAmount.toLocaleString()}
+              ₫{jar.allocatedAmount}
             </h3>
           </div>
 
