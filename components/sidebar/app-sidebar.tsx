@@ -27,6 +27,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
 } from '@/components/ui/sidebar'
 import SidebarImage from './sidebar-image'
 
@@ -163,9 +164,9 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        {/* <TeamSwitcher teams={data.teams} /> */}
+      <SidebarHeader className="flex-row items-center justify-between">
         <SidebarImage />
+        <SidebarTrigger className="ml-auto" />
       </SidebarHeader>
       <div className="h-px bg-sidebar-border/70" />
       <SidebarContent className="p-4">

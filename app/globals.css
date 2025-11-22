@@ -195,6 +195,7 @@
   body {
     letter-spacing: var(--tracking-normal);
   }
+
   .theme {
     --font-sans: Manrope, ui-sans-serif, sans-serif, system-ui;
     --font-mono: Fira Code, monospace;
@@ -212,6 +213,7 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }

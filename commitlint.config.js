@@ -1,6 +1,7 @@
 module.exports = {
   extends: ['@commitlint/config-conventional'],
   rules: {
+    'body-max-length': [0, 'always', Infinity],
     'type-enum': [
       2,
       'always',
