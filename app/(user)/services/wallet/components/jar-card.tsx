@@ -47,7 +47,7 @@ export const JarCard = ({ jar }: { jar: Jar }) => {
 
   return (
     <motion.div variants={item}>
-      <Card className="h-full border-none shadow-sm transition-shadow hover:shadow-md">
+      <Card className="h-full rounded-2xl border-none bg-white shadow-none">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

@@ -14,7 +14,7 @@ export const MonthlyStats = () => {
   return (
     <motion.div variants={item} className="grid gap-4 md:grid-cols-2">
       {/* Income This Month */}
-      <Card className="border-none shadow-sm">
+      <Card className="rounded-2xl border-none bg-white shadow-none">
         <CardContent className="flex items-center justify-between p-6">
           <div>
             <p className="text-sm text-gray-500">Thu Nhập Tháng Này</p>
@@ -29,7 +29,7 @@ export const MonthlyStats = () => {
       </Card>
 
       {/* Expense This Month */}
-      <Card className="border-none shadow-sm">
+      <Card className="rounded-2xl border-none bg-white shadow-none">
         <CardContent className="flex items-center justify-between p-6">
           <div>
             <p className="text-sm text-gray-500">Chi Tiêu Tháng Này</p>

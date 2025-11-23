@@ -25,7 +25,7 @@ export const JarSection = ({
   }
 
   return (
-    <motion.div variants={item} className="space-y-4">
+    <motion.div variants={item} className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-gray-900">{title}</h2>
@@ -38,7 +38,9 @@ export const JarSection = ({
         )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        className={`grid gap-4 ${jars.length > 1 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}
+      >
         {jars.map((jar) => (
           <JarCard key={jar.name} jar={jar} />
         ))}

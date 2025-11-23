@@ -1,4 +1,9 @@
-import { MyWalletResponse, WalletService } from '@/lib/api/services/fetchWallet'
+import {
+  ActionWalletPayload,
+  MyWalletResponse,
+  SyncWalletPayload,
+  WalletService,
+} from '@/lib/api/services/fetchWallet'
 import { useAuthStore } from '@/lib/store/authStore'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -27,7 +32,8 @@ export const useMyWallet = () => {
 export const useDepositWallet = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => WalletService.depositWallet(),
+    mutationFn: (payload: ActionWalletPayload) =>
+      WalletService.depositWallet(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-wallet'] })
     },
@@ -40,7 +46,8 @@ export const useDepositWallet = () => {
 export const useWithdrawWallet = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => WalletService.withdrawWallet(),
+    mutationFn: (payload: ActionWalletPayload) =>
+      WalletService.withdrawWallet(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-wallet'] })
     },
@@ -53,7 +60,8 @@ export const useWithdrawWallet = () => {
 export const useSyncWallet = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => WalletService.syncWallet(),
+    mutationFn: (payload: SyncWalletPayload) =>
+      WalletService.syncWallet(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-wallet'] })
     },

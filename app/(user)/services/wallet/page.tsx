@@ -11,11 +11,9 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { MoreHorizontal } from 'lucide-react'
-import { WalletSummary } from './_components/wallet-summary'
-import { WalletActions } from './_components/wallet-actions'
-import { MonthlyStats } from './_components/monthly-stats'
-import { JarSection } from './_components/jar-section'
-import { Jar } from '@/lib/api/services/fetchJars'
+import { WalletSummary } from './components/wallet-summary'
+import { WalletActions } from './components/wallet-actions'
+import { MonthlyStats } from './components/monthly-stats'
 
 const WalletPage = () => {
   const { data, isLoading, error } = useMyWallet()
@@ -71,19 +69,12 @@ const WalletPage = () => {
     show: { opacity: 1, y: 0 },
   }
 
-  // Logic to split jars (simulated for now, as API structure is flat)
-  // In a real app, we'd filter by type. Here we just split them for demo purposes or show all in "Chi Tiêu"
-  // Let's assume all current jars are "Expense" jars for now based on the image "Chi Tiêu" section.
-  // If we had "Income" jars, we'd filter them here.
-  const expenseJars = data?.moneyJars || []
-  const incomeJars: Jar[] = [] // Placeholder if we had income jars
-
   return (
     <motion.div
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto min-h-screen w-full space-y-8 p-4 md:p-8"
+      className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
       {/* Header Section */}
       <motion.div variants={item} className="flex items-center justify-between">
@@ -116,7 +107,7 @@ const WalletPage = () => {
         totalBalance={data?.walletData.totalBalance || 0}
         allocatedBalance={data?.walletData.allocatedBalance || 0}
         availableBalance={data?.walletData.availableBalance || 0}
-        currency={data?.walletData.currency || 'VND'}
+        currency={'₫'}
       />
 
       {/* Action Buttons */}
@@ -124,25 +115,6 @@ const WalletPage = () => {
 
       {/* Monthly Stats */}
       <MonthlyStats />
-
-      {/* Income Jars Section (Placeholder/Demo) */}
-      <JarSection
-        title="Thu Nhập"
-        subtitle="Hũ thu nhập của bạn"
-        jars={incomeJars} // Currently empty
-        showAddButton={false}
-      />
-      {/* If no income jars, maybe show a placeholder or just hide it?
-           For now, let's show the Expense Jars as the main list
-       */}
-
-      {/* Expense Jars Section */}
-      <JarSection
-        title="Chi Tiêu"
-        subtitle="Các hũ chi tiêu của bạn"
-        jars={expenseJars}
-        showAddButton={true}
-      />
     </motion.div>
   )
 }
