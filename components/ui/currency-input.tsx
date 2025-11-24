@@ -68,6 +68,9 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
 
     return (
       <div className="relative">
+        <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-medium text-muted-foreground underline">
+          đ
+        </div>
         <Input
           type="text"
           value={displayValue}
@@ -75,7 +78,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           onFocus={handleFocus}
           onBlur={handleBlur}
           className={cn(
-            'h-12 pr-16 text-lg font-bold tracking-wider',
+            'h-12 pl-7 text-lg font-bold tracking-wider',
             className,
           )}
           placeholder="0"
@@ -88,9 +91,6 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           }}
           {...props}
         />
-        <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-medium text-muted-foreground">
-          VND
-        </div>
       </div>
     )
   },

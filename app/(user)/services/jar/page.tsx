@@ -1,6 +1,6 @@
 'use client'
 
-import { useMyWallet } from '@/hooks/useWallet'
+import { useJars } from '@/hooks/useJars'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,10 +14,12 @@ import { Plus } from 'lucide-react'
 import { JarCard } from '../wallet/components/jar-card'
 import { Jar } from '@/lib/api/services/fetchJars'
 
-export default function JarPage() {
-  const { data, isLoading, error } = useMyWallet()
+import { CreateJarModal } from './components/create-jar-modal'
 
-  if (isLoading) {
+export default function JarPage() {
+  const { data, isLoading, error, refetch, isFetching } = useJars()
+
+  if (isLoading || isFetching) {
     return (
       <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -68,82 +70,10 @@ export default function JarPage() {
     show: { opacity: 1, y: 0 },
   }
 
-  // Split jars
-  const expenseJars = data?.moneyJars || []
-  const incomeJars: Jar[] = [
-    {
-      name: 'Máy bay',
-      allocatedAmount: 1000000,
-      targetAmount: 2000000,
-      progressPercent: 50,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      id: 'abcd',
-      jarType: 1,
-      purpose: 1,
-      icon: 'icon',
-      color: 'color',
-      currentBalance: 1000000,
-      duration: 1,
-      startDate: new Date(),
-      endDate: new Date(),
-      isOverBudget: false,
-      overBudgetNotifiedAt: new Date(),
-      isDefault: false,
-      autoReturnUnused: false,
-      expiryNotifiedAt: new Date(),
-      status: 1,
-      walletId: 'abcd',
-    },
-    {
-      name: 'Máy bay2',
-      allocatedAmount: 1000000,
-      targetAmount: 2000000,
-      progressPercent: 50,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      id: 'abcd',
-      jarType: 1,
-      purpose: 1,
-      icon: 'icon',
-      color: 'color',
-      currentBalance: 1000000,
-      duration: 1,
-      startDate: new Date(),
-      endDate: new Date(),
-      isOverBudget: false,
-      overBudgetNotifiedAt: new Date(),
-      isDefault: false,
-      autoReturnUnused: false,
-      expiryNotifiedAt: new Date(),
-      status: 1,
-      walletId: 'abcd',
-    },
-    {
-      name: 'Máy bay3',
-      allocatedAmount: 1000000,
-      targetAmount: 2000000,
-      progressPercent: 50,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      id: 'abcd',
-      jarType: 1,
-      purpose: 1,
-      icon: 'icon',
-      color: 'color',
-      currentBalance: 1000000,
-      duration: 1,
-      startDate: new Date(),
-      endDate: new Date(),
-      isOverBudget: false,
-      overBudgetNotifiedAt: new Date(),
-      isDefault: false,
-      autoReturnUnused: false,
-      expiryNotifiedAt: new Date(),
-      status: 1,
-      walletId: 'abcd',
-    },
-  ]
+  const Income = data?.jars?.Income || []
+  const Expense = data?.jars?.Expense || []
+
+  const allJars = [...Expense, ...Income]
 
   // Helper to get grid class
   const getGridClass = (count: number) => {
@@ -168,9 +98,11 @@ export default function JarPage() {
             Theo dõi và quản lý các hũ chi tiêu của bạn
           </p>
         </div>
-        <Button className="bg-pink-500 text-white hover:bg-pink-600">
-          <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
-        </Button>
+        <CreateJarModal existingJars={allJars} onSuccess={() => refetch()}>
+          <Button className="bg-pink-500 text-white hover:bg-pink-600">
+            <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
+          </Button>
+        </CreateJarModal>
       </motion.div>
 
       {/* Income Jars Section */}
@@ -181,8 +113,8 @@ export default function JarPage() {
             <p className="text-sm text-gray-500">Hũ thu nhập của bạn</p>
           </div>
         </div>
-        <div className={`grid gap-4 ${getGridClass(incomeJars.length)}`}>
-          {incomeJars.map((jar, index) => (
+        <div className={`grid gap-4 ${getGridClass(Income.length)}`}>
+          {Income.map((jar, index) => (
             <JarCard key={jar.id || `income-${index}`} jar={jar} />
           ))}
         </div>
@@ -196,8 +128,8 @@ export default function JarPage() {
             <p className="text-sm text-gray-500">Các hũ chi tiêu của bạn</p>
           </div>
         </div>
-        <div className={`grid gap-4 ${getGridClass(expenseJars.length)}`}>
-          {expenseJars.map((jar, index) => (
+        <div className={`grid gap-4 ${getGridClass(Expense.length)}`}>
+          {Expense.map((jar, index) => (
             <JarCard key={jar.id || `expense-${index}`} jar={jar} />
           ))}
         </div>

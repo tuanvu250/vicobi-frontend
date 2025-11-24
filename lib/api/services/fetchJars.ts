@@ -33,6 +33,10 @@ export enum EnumJarStatus {
   Completed = 4,
 }
 
+export interface budgetThreshold {
+  amount: number | undefined
+}
+
 export interface Jar {
   id: string
   walletId: string
@@ -68,13 +72,9 @@ export interface CreateJarPayload {
   allocatedAmount: number
   targetAmount: number
   duration: EnumJarDuration
-  startDate: Date | null
-  endDate: Date | null
-  budgetThresholds: {
-    amount: number
-    notified: boolean
-    notifiedAt: Date | null
-  }
+  startDate: string | null
+  endDate: string | null
+  budgetThresholds: budgetThreshold[]
   autoReturnUnused: boolean
 }
 
@@ -95,7 +95,10 @@ export interface UpdateJarPayload {
 export interface JarsResponse {
   isSuccess: boolean
   message: string
-  data: Jar[]
+  data: {
+    Income: Jar[]
+    Expense: Jar[]
+  }
   metadata: Record<string, unknown> | null
 }
 
