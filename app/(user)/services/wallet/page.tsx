@@ -1,102 +1,121 @@
 'use client'
 
 import { useMyWallet } from '@/hooks/useWallet'
+import { motion } from 'framer-motion'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { MoreHorizontal } from 'lucide-react'
+import { WalletSummary } from './components/wallet-summary'
+import { WalletActions } from './components/wallet-actions'
+import { MonthlyStats } from './components/monthly-stats'
 
 const WalletPage = () => {
   const { data, isLoading, error } = useMyWallet()
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p>Đang tải dữ liệu...</p>
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-pink-500 border-t-transparent"></div>
+          <p className="animate-pulse text-gray-500">Đang tải dữ liệu ví...</p>
+        </div>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p className="text-red-500">Lỗi: {error.message}</p>
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <Card className="w-full max-w-md border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-600">Đã xảy ra lỗi</CardTitle>
+            <CardDescription>
+              Không thể tải thông tin ví của bạn.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">{error.message}</p>
+            <Button
+              variant="outline"
+              className="mt-4 w-full border-red-200 text-red-600 hover:bg-red-100"
+              onClick={() => window.location.reload()}
+            >
+              Thử lại
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     )
   }
 
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 },
+  }
+
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Ví của tôi</h1>
-
-      {/* Thông tin ví */}
-      <div className="mb-6 rounded-lg bg-white p-6 shadow">
-        <h2 className="mb-4 text-xl font-semibold">{data?.walletData.name}</h2>
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <p className="text-gray-600">Tổng số dư</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.totalBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
-          <div>
-            <p className="text-gray-600">Đã phân bổ</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.allocatedBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
-          <div>
-            <p className="text-gray-600">Khả dụng</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.availableBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
+    >
+      {/* Header Section */}
+      <motion.div variants={item} className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Ví Của Tôi
+          </h1>
+          <p className="text-gray-500">Quản lý toàn bộ tài chính của bạn</p>
         </div>
-      </div>
-
-      {/* Danh sách hũ tiền */}
-      <div>
-        <h2 className="mb-4 text-xl font-semibold">Hũ tiền</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {data?.moneyJars.map((jar) => (
-            <div
-              key={jar.id}
-              className="rounded-lg bg-white p-4 shadow transition-colors hover:bg-pink-50"
-            >
-              <h3 className="mb-2 font-semibold">{jar.name}</h3>
-              <div className="space-y-2">
-                <div>
-                  <p className="text-sm text-gray-600">Số dư hiện tại</p>
-                  <p className="font-bold">
-                    {jar.currentBalance.toLocaleString()} VND
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Mục tiêu</p>
-                  <p className="font-bold">
-                    {jar.targetAmount.toLocaleString()} VND
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Tiến độ</p>
-                  <div className="h-2 w-full rounded-full bg-gray-200">
-                    <div
-                      className="h-2 rounded-full bg-pink-500"
-                      style={{ width: `${jar.progressPercent}%` }}
-                    ></div>
-                  </div>
-                  <p className="mt-1 text-sm">{jar.progressPercent}%</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">
-                    Còn {jar.daysRemaining} ngày
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-lg border-none bg-pink-500 text-white hover:bg-pink-600"
+          >
+            <MoreHorizontal className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-lg border-none bg-purple-500 text-white hover:bg-purple-600"
+          >
+            <MoreHorizontal className="h-5 w-5" />
+          </Button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+
+      {/* Summary Cards */}
+      <WalletSummary
+        totalBalance={data?.walletData.totalBalance || 0}
+        allocatedBalance={data?.walletData.allocatedBalance || 0}
+        availableBalance={data?.walletData.availableBalance || 0}
+        currency={'₫'}
+      />
+
+      {/* Action Buttons */}
+      <WalletActions />
+
+      {/* Monthly Stats */}
+      <MonthlyStats />
+    </motion.div>
   )
 }
 
