@@ -18,7 +18,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useDeleteUserProfile } from '@/hooks/useUsers'
 import { PasswordRequirement } from '../auth/passwordRequirement'
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const ResetSchema = z
   .object({
@@ -50,7 +51,12 @@ export function SecuritySection() {
   const [isPasswordSectionOpen, setIsPasswordSectionOpen] = useState(false)
   const [isDeleteSectionOpen, setIsDeleteSectionOpen] = useState(false)
 
-  const { register, handleSubmit, watch } = useForm<ResetFormData>({
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<ResetFormData>({
     resolver: zodResolver(ResetSchema),
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -68,7 +74,12 @@ export function SecuritySection() {
   }
 
   return (
-    <div className="space-y-6 p-8">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="space-y-6 p-8"
+    >
       <div>
         <h1 className="text-balance text-2xl font-semibold">
           Cài đặt tài khoản
@@ -87,66 +98,97 @@ export function SecuritySection() {
                 Đặt mật khẩu mạnh để bảo vệ tài khoản của bạn.
               </CardDescription>
             </div>
-            {isPasswordSectionOpen ? (
-              <ChevronUp className="h-5 w-5 text-muted-foreground" />
-            ) : (
+            <motion.div
+              animate={{ rotate: isPasswordSectionOpen ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
-            )}
+            </motion.div>
           </div>
         </CardHeader>
-        {isPasswordSectionOpen && (
-          <CardContent className="space-y-4 p-6 pt-0">
-            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
-                <PasswordInput
-                  id="currentPassword"
-                  {...register('currentPassword')}
-                />
-              </div>
+        <AnimatePresence>
+          {isPasswordSectionOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="overflow-hidden"
+            >
+              <CardContent className="space-y-4 p-6 pt-0">
+                <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
+                    <PasswordInput
+                      id="currentPassword"
+                      {...register('currentPassword')}
+                    />
+                    {errors.currentPassword && (
+                      <p className="text-red-500">
+                        {errors.currentPassword.message}
+                      </p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="newPassword">Mật khẩu mới</Label>
-                <PasswordInput id="newPassword" {...register('newPassword')} />
-                {/* Password requirements checklist */}
-                <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
-                  <PasswordRequirement
-                    met={watch('newPassword')?.length >= 8}
-                    text="Ít nhất 8 ký tự"
-                  />
-                  <PasswordRequirement
-                    met={/[A-Z]/.test(watch('newPassword') || '')}
-                    text="Có chữ cái viết hoa"
-                  />
-                  <PasswordRequirement
-                    met={/[0-9]/.test(watch('newPassword') || '')}
-                    text="Có chữ số"
-                  />
-                  <PasswordRequirement
-                    met={REGEX_PASSWORD.test(watch('newPassword') || '')}
-                    text="Có ký tự đặc biệt"
-                  />
-                </div>
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="newPassword">Mật khẩu mới</Label>
+                    <PasswordInput
+                      id="newPassword"
+                      {...register('newPassword')}
+                    />
+                    {/* Password requirements checklist */}
+                    <div className="mt-2 grid grid-cols-2 space-y-1 text-xs">
+                      <PasswordRequirement
+                        met={watch('newPassword')?.length >= 8}
+                        text="Ít nhất 8 ký tự"
+                      />
+                      <PasswordRequirement
+                        met={/[A-Z]/.test(watch('newPassword') || '')}
+                        text="Có chữ cái viết hoa"
+                      />
+                      <PasswordRequirement
+                        met={/[0-9]/.test(watch('newPassword') || '')}
+                        text="Có chữ số"
+                      />
+                      <PasswordRequirement
+                        met={REGEX_PASSWORD.test(watch('newPassword') || '')}
+                        text="Có ký tự đặc biệt"
+                      />
+                    </div>
+                    {errors.newPassword && (
+                      <p className="text-red-500">
+                        {errors.newPassword.message}
+                      </p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-                <PasswordInput
-                  id="confirmPassword"
-                  {...register('confirmPassword')}
-                />
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">
+                      Xác nhận mật khẩu mới
+                    </Label>
+                    <PasswordInput
+                      id="confirmPassword"
+                      {...register('confirmPassword')}
+                    />
+                    {errors.confirmPassword && (
+                      <p className="text-red-500">
+                        {errors.confirmPassword.message}
+                      </p>
+                    )}
+                  </div>
 
-              <div className="flex justify-end">
-                <Button type="submit" disabled={isChangingPassword}>
-                  {isChangingPassword
-                    ? 'Đang cập nhật...'
-                    : 'Cập nhật mật khẩu'}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        )}
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={isChangingPassword}>
+                      {isChangingPassword
+                        ? 'Đang cập nhật...'
+                        : 'Cập nhật mật khẩu'}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Card>
 
       <Card>
@@ -161,25 +203,36 @@ export function SecuritySection() {
                 Khóa tài khoản sẽ mất quyền truy cập ngay lập tức
               </CardDescription>
             </div>
-            {isDeleteSectionOpen ? (
-              <ChevronUp className="h-5 w-5 text-muted-foreground" />
-            ) : (
+            <motion.div
+              animate={{ rotate: isDeleteSectionOpen ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
-            )}
+            </motion.div>
           </div>
         </CardHeader>
-        {isDeleteSectionOpen && (
-          <CardContent className="space-y-4 pt-0">
-            <Button
-              variant="destructive"
-              className="ml-auto"
-              onClick={handleDeleteProfile}
+        <AnimatePresence>
+          {isDeleteSectionOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="overflow-hidden"
             >
-              Khóa tài khoản
-            </Button>
-          </CardContent>
-        )}
+              <CardContent className="space-y-4 pt-0">
+                <Button
+                  variant="destructive"
+                  className="ml-auto"
+                  onClick={handleDeleteProfile}
+                >
+                  Khóa tài khoản
+                </Button>
+              </CardContent>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Card>
-    </div>
+    </motion.div>
   )
 }
