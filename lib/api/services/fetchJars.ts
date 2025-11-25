@@ -58,8 +58,10 @@ export interface Jar {
   autoReturnUnused: boolean
   expiryNotifiedAt: Date | null
   status: EnumJarStatus
+  budgetThresholds: budgetThreshold[]
   createdAt: Date
   updatedAt: Date | null
+  daysRemaining: number
 }
 
 export interface CreateJarPayload {

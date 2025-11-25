@@ -67,7 +67,11 @@ export const JarCard = ({ jar }: { jar: Jar }) => {
 
           <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
             <Calendar className="h-3 w-3" />
-            <span>Còn 5 ngày</span>
+            <span>
+              {jar.daysRemaining > 0
+                ? `${jar.daysRemaining} ngày còn lại`
+                : 'Hũ đã hết hạn'}
+            </span>
           </div>
         </CardContent>
       </Card>

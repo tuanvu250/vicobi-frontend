@@ -50,6 +50,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { addMonths, addYears, addWeeks } from 'date-fns'
 import { Picker, EmojiType } from 'ms-3d-emoji-picker'
+import { Field } from '../ui/field'
 
 // --- Types & Constants ---
 
@@ -340,7 +341,7 @@ export function CreateJarModal({
       // Custom Jar
       form.setValue('name', '')
       form.setValue('icon', '')
-      form.setValue('color', '#EC4899')
+      form.setValue('color', '')
       form.setValue('purpose', EnumJarPurpose.Custom)
       form.setValue('jarType', selectedType!)
     }
@@ -434,8 +435,8 @@ export function CreateJarModal({
       case STEPS.TEMPLATE_SELECTION:
         const templates = getAvailableTemplates()
         return (
-          <div className="space-y-4 py-4">
-            <div className="grid gap-3">
+          <div className="space-y-4">
+            <div className="grid gap-2">
               {templates.map((template) => {
                 return (
                   <button
@@ -476,15 +477,14 @@ export function CreateJarModal({
                   </button>
                 )
               })}
+              <button
+                onClick={() => handleTemplateSelect(null)}
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 p-4 text-sm text-pink-600 transition-all hover:border-pink-500 hover:bg-pink-50"
+              >
+                <Plus className="h-4 w-4" />
+                Tạo Hũ Tùy Chỉnh
+              </button>
             </div>
-
-            <Button
-              variant="outline"
-              className="w-full border-pink-200 text-pink-600 hover:bg-pink-50"
-              onClick={() => handleTemplateSelect(null)}
-            >
-              Tạo Hũ Tùy Chỉnh
-            </Button>
           </div>
         )
 
@@ -492,92 +492,70 @@ export function CreateJarModal({
         return (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Color Picker */}
-              <FormField
-                control={form.control}
-                name="color"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Màu Sắc</FormLabel>
-                    <FormControl>
-                      <div className="flex flex-wrap gap-3">
-                        {JAR_COLORS.map((color) => (
-                          <div
-                            key={color.value}
-                            className={cn(
-                              'h-10 w-10 cursor-pointer rounded-xl transition-all',
-                              field.value === color.value
-                                ? 'ring-2 ring-gray-900 ring-offset-2'
-                                : 'hover:scale-105',
-                            )}
-                            style={{ backgroundColor: color.value }}
-                            onClick={() => field.onChange(color.value)}
-                          />
-                        ))}
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               {/* Emoji Picker */}
-              <FormField
-                control={form.control}
-                name="icon"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Biểu Tượng</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center gap-3">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-16 w-16 rounded-full p-2"
-                          onClick={() => setIsEmojiPickerOpen(true)}
-                        >
-                          {field.value ? (
-                            <Image
-                              src={field.value}
-                              alt="Selected emoji"
-                              className="h-full w-full object-contain"
-                              width={64}
-                              height={64}
-                              unoptimized
+              {!selectedTemplate && (
+                <FormField
+                  control={form.control}
+                  name="icon"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Biểu Tượng</FormLabel>
+                      <FormControl className="flex w-full items-center justify-center">
+                        <div className="flex items-center gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-16 w-16 rounded-full p-2"
+                            onClick={() =>
+                              setIsEmojiPickerOpen(!isEmojiPickerOpen)
+                            }
+                          >
+                            {field.value ? (
+                              <Image
+                                src={field.value}
+                                alt="Selected emoji"
+                                className="h-full w-full object-contain"
+                                width={64}
+                                height={64}
+                                unoptimized
+                              />
+                            ) : (
+                              <span className="text-2xl">😊</span>
+                            )}
+                          </Button>
+                          <div className="relative">
+                            <Picker
+                              isOpen={isEmojiPickerOpen}
+                              handleEmojiSelect={(emoji: EmojiType) => {
+                                field.onChange(emoji.url)
+                                setIsEmojiPickerOpen(false)
+                              }}
                             />
-                          ) : (
-                            <span className="text-2xl">😊</span>
-                          )}
-                        </Button>
-                        <div className="relative">
-                          <Picker
-                            isOpen={isEmojiPickerOpen}
-                            handleEmojiSelect={(emoji: EmojiType) => {
-                              field.onChange(emoji.url)
-                              setIsEmojiPickerOpen(false)
-                            }}
-                          />
+                          </div>
                         </div>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tên Hũ</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Nhập tên hũ" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* Name */}
+              {!selectedTemplate && (
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tên Hũ</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Nhập tên hũ" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 {jarType === EnumJarType.Expense ? (
@@ -657,45 +635,117 @@ export function CreateJarModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="startDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ngày Bắt Đầu</FormLabel>
-                      <FormControl>
-                        <DatePicker
-                          date={field.value}
-                          setDate={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="endDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ngày Kết Thúc</FormLabel>
-                      <FormControl>
-                        <div
-                          className={cn(
-                            duration !== EnumJarDuration.Custom &&
-                              'pointer-events-none opacity-60',
-                          )}
-                        >
+              {/* Start Date */}
+              {form.watch('duration') === EnumJarDuration.Custom && (
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Ngày Bắt Đầu</FormLabel>
+                        <FormControl>
                           <DatePicker
                             date={field.value}
                             setDate={field.onChange}
-                            minDate={startDate}
                           />
-                        </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Ngày Kết Thúc</FormLabel>
+                        <FormControl>
+                          <div
+                            className={cn(
+                              duration !== EnumJarDuration.Custom &&
+                                'pointer-events-none opacity-60',
+                            )}
+                          >
+                            <DatePicker
+                              date={field.value}
+                              setDate={field.onChange}
+                              minDate={startDate}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  'grid gap-4',
+                  !selectedTemplate ? 'grid-cols-2' : 'grid-cols-1',
+                )}
+              >
+                {/* Color Picker */}
+                {!selectedTemplate && (
+                  <FormField
+                    control={form.control}
+                    name="color"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Màu Sắc</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="h-[50px]">
+                              <SelectValue placeholder="Chọn màu sắc" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {JAR_COLORS.map((color) => (
+                              <SelectItem key={color.value} value={color.value}>
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className="h-4 w-4 rounded-full"
+                                    style={{ backgroundColor: color.value }}
+                                  />
+                                  <span>{color.name}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+                <FormField
+                  control={form.control}
+                  name="autoReturnUnused"
+                  render={({ field }) => (
+                    <FormItem
+                      className={cn(
+                        'flex flex-row items-center justify-between rounded-lg border p-3',
+                        !selectedTemplate && 'mt-8',
+                      )}
+                    >
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">
+                          Tự Động Hoàn Tiền
+                        </FormLabel>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
                       </FormControl>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -753,29 +803,6 @@ export function CreateJarModal({
                 </div>
               </div>
 
-              <FormField
-                control={form.control}
-                name="autoReturnUnused"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">
-                        Tự Động Hoàn Tiền
-                      </FormLabel>
-                      <p className="text-sm text-muted-foreground">
-                        Tự động chuyển tiền thừa về ví khi hết hạn
-                      </p>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
               <DialogFooter>
                 <Button
                   type="submit"
@@ -808,8 +835,8 @@ export function CreateJarModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
+        <DialogHeader className="mb-[-1rem]">
           <div className="flex items-center gap-2">
             {step > 1 && (
               <Button
@@ -826,8 +853,6 @@ export function CreateJarModal({
           <DialogDescription>
             {step === STEPS.TYPE_SELECTION &&
               'Bạn muốn tạo hũ cho mục đích gì?'}
-            {step === STEPS.TEMPLATE_SELECTION &&
-              'Chọn một mẫu có sẵn hoặc tự tạo mới.'}
             {step === STEPS.CUSTOMIZATION &&
               'Điền thông tin chi tiết cho hũ của bạn.'}
           </DialogDescription>
