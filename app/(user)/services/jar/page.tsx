@@ -11,10 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Plus } from 'lucide-react'
-import { JarCard } from '../wallet/components/jar-card'
-import { Jar } from '@/lib/api/services/fetchJars'
-
-import { CreateJarModal } from './components/create-jar-modal'
+import { JarCard } from '@/components/jars/jar-card'
+import { CreateJarModal } from '@/components/modal/create-jar-modal'
 
 export default function JarPage() {
   const { data, isLoading, error, refetch, isFetching } = useJars()
@@ -128,11 +126,17 @@ export default function JarPage() {
             <p className="text-sm text-gray-500">Các hũ chi tiêu của bạn</p>
           </div>
         </div>
-        <div className={`grid gap-4 ${getGridClass(Expense.length)}`}>
-          {Expense.map((jar, index) => (
-            <JarCard key={jar.id || `expense-${index}`} jar={jar} />
-          ))}
-        </div>
+        {Expense.length === 0 ? (
+          <div className="flex items-center justify-center">
+            <p className="text-gray-500">Chưa có hũ chi tiêu</p>
+          </div>
+        ) : (
+          <div className={`grid gap-4 ${getGridClass(Expense.length)}`}>
+            {Expense.map((jar, index) => (
+              <JarCard key={jar.id || `expense-${index}`} jar={jar} />
+            ))}
+          </div>
+        )}
       </motion.div>
     </motion.div>
   )
