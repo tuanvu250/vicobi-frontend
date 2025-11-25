@@ -1,0 +1,159 @@
+import apiService from '../core'
+
+export enum EnumJarType {
+  Income = 0,
+  Expense = 1,
+}
+
+export enum EnumJarPurpose {
+  Travel = 0,
+  Shopping = 1,
+  Daily = 2,
+  Savings = 3,
+  Emergency = 4,
+  Education = 5,
+  Health = 6,
+  Entertainment = 7,
+  Custom = 8,
+}
+
+export enum EnumJarDuration {
+  OneWeek = 0,
+  OneMonth = 1,
+  SixMonths = 2,
+  OneYear = 3,
+  Custom = 4,
+}
+
+export enum EnumJarStatus {
+  Active = 0,
+  Archived = 1,
+  Paused = 2,
+  PendingClosure = 3, // Hũ hết hạn, đang chờ user quyết định (3 ngày grace period)
+  Completed = 4,
+}
+
+export interface budgetThreshold {
+  amount: number | undefined
+}
+
+export interface Jar {
+  id: string
+  walletId: string
+  name: string
+  jarType: EnumJarType
+  purpose: EnumJarPurpose
+  icon: string
+  color: string
+  allocatedAmount: number
+  currentBalance: number
+  targetAmount: number
+  progressPercent: number
+  duration: EnumJarDuration
+  startDate: Date | null
+  endDate: Date | null
+  isOverBudget: boolean
+  overBudgetNotifiedAt: Date | null
+  isDefault: boolean
+  autoReturnUnused: boolean
+  expiryNotifiedAt: Date | null
+  status: EnumJarStatus
+  createdAt: Date
+  updatedAt: Date | null
+}
+
+export interface CreateJarPayload {
+  walletId: string
+  name: string
+  jarType: EnumJarType
+  purpose: EnumJarPurpose
+  icon: string
+  color: string
+  allocatedAmount: number
+  targetAmount: number
+  duration: EnumJarDuration
+  startDate: string | null
+  endDate: string | null
+  budgetThresholds: budgetThreshold[]
+  autoReturnUnused: boolean
+}
+
+export interface UpdateJarPayload {
+  name?: string
+  icon?: string
+  color?: string
+  targetAmount?: number
+  allocatedAmount?: number
+  duration?: EnumJarDuration
+  startDate?: Date | null
+  endDate?: Date | null
+  status?: EnumJarStatus
+  autoReturnUnused?: boolean
+}
+
+// API response
+export interface JarsResponse {
+  isSuccess: boolean
+  message: string
+  data: {
+    Income: Jar[]
+    Expense: Jar[]
+  }
+  metadata: Record<string, unknown> | null
+}
+
+export interface ActionJarResponse {
+  isSuccess: boolean
+  message: string
+  data: Jar
+  metadata: Record<string, unknown> | null
+}
+
+export const JarService = {
+  // Tạo hũ tiền mới
+  createNewJar: async (
+    jarData: Partial<CreateJarPayload>,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.post<ActionJarResponse>(
+      '/api/v1/wallets/me/jars',
+      jarData,
+    )
+    return response.data
+  },
+
+  // Cập nhật thông tin hũ tiền
+  updateJar: async (
+    jarId: string,
+    jarData: Partial<UpdateJarPayload>,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<ActionJarResponse>(
+      `/api/v1/wallets/me/jars/${jarId}`,
+      jarData,
+    )
+    return response.data
+  },
+
+  // Xóa hũ tiền
+  deleteJar: async (jarId: string): Promise<ActionJarResponse> => {
+    const response = await apiService.delete<ActionJarResponse>(
+      `/api/v1/wallets/me/jars/${jarId}`,
+    )
+    return response.data
+  },
+
+  // Liệt kê tất cả hũ tiền
+  getAllJars: async (): Promise<JarsResponse> => {
+    const response = await apiService.get<JarsResponse>(
+      '/api/v1/wallets/me/jars',
+    )
+    return response.data
+  },
+
+  // Lấy thông tin hũ tiền theo ID
+  getJarById: async (jarId: string): Promise<ActionJarResponse> => {
+    const response = await apiService.get<ActionJarResponse>(
+      `/api/v1/wallets/me/jars/${jarId}`,
+    )
+    return response.data
+  },
+}
