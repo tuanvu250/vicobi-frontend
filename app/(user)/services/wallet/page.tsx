@@ -11,8 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { MoreHorizontal } from 'lucide-react'
-import { WalletSummary } from '../../../../components/wallet/wallet-summary'
-import { WalletActions } from '../../../../components/wallet/wallet-actions'
+import { WalletSummary } from '@/components/wallet/wallet-summary'
+import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
 
 const WalletPage = () => {
