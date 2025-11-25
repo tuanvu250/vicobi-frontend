@@ -133,7 +133,11 @@ export default function JarPage() {
         ) : (
           <div className={`grid gap-4 ${getGridClass(Expense.length)}`}>
             {Expense.map((jar, index) => (
-              <JarCard key={jar.id || `expense-${index}`} jar={jar} />
+              <JarCard
+                key={jar.id || `expense-${index}`}
+                jar={jar}
+                onSuccess={() => refetch()}
+              />
             ))}
           </div>
         )}

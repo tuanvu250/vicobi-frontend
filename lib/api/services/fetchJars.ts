@@ -93,6 +93,25 @@ export interface UpdateJarPayload {
   autoReturnUnused?: boolean
 }
 
+export interface ActionJarPayload {
+  amount: number
+  description: string
+  note: string | null
+}
+
+export interface SyncJarPayload {
+  actualCurrentBalance: number
+  description: string
+  note: string | null
+}
+
+export interface ExtendJarDurationPayload {
+  description: string
+  duration: EnumJarDuration
+  additionalAmount: number
+  note: string | null
+}
+
 // API response
 export interface JarsResponse {
   isSuccess: boolean
@@ -156,6 +175,55 @@ export const JarService = {
     const response = await apiService.get<ActionJarResponse>(
       `/api/v1/wallets/me/jars/${jarId}`,
     )
+    console.log('Fetched jar:', response.data)
+    return response.data
+  },
+
+  // Nạp tiền vào hũ cụ thể
+  depositMoneyToJar: async (
+    jarId: string,
+    payload: ActionJarPayload,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<ActionJarResponse, ActionJarPayload>(
+      `/api/v1/wallets/me/jars/${jarId}/deposit`,
+      payload,
+    )
+    return response.data
+  },
+
+  // Rút tiền từ hũ cụ thể
+  withdrawMoneyFromJar: async (
+    jarId: string,
+    payload: ActionJarPayload,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<ActionJarResponse, ActionJarPayload>(
+      `/api/v1/wallets/me/jars/${jarId}/withdraw`,
+      payload,
+    )
+    return response.data
+  },
+
+  // Điều chỉnh số dư trong hũ để khớp với số dư thực tế
+  syncJar: async (
+    jarId: string,
+    payload: SyncJarPayload,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<ActionJarResponse, SyncJarPayload>(
+      `/api/v1/wallets/me/jars/${jarId}/reconcile`,
+      payload,
+    )
+    return response.data
+  },
+
+  // Gia hạn thời gian sử dụng của hũ tiền
+  extendJarDuration: async (
+    jarId: string,
+    payload: ExtendJarDurationPayload,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<
+      ActionJarResponse,
+      ExtendJarDurationPayload
+    >(`/api/v1/wallets/me/jars/${jarId}/extend`, payload)
     return response.data
   },
 }

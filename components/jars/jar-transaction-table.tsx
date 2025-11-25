@@ -1,0 +1,192 @@
+'use client'
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  EnumJarTransactionType,
+  JarTransaction,
+} from '@/lib/api/services/fetchTransaction'
+import { format } from 'date-fns'
+import { vi } from 'date-fns/locale'
+import { ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+interface JarTransactionTableProps {
+  transactions: JarTransaction[]
+  page: number
+  totalPages: number
+  onPageChange: (page: number) => void
+  isLoading: boolean
+  color?: string
+}
+
+export const JarTransactionTable = ({
+  transactions,
+  page,
+  totalPages,
+  onPageChange,
+  isLoading,
+  color,
+}: JarTransactionTableProps) => {
+  const getTransactionIcon = (type: EnumJarTransactionType) => {
+    switch (type) {
+      case EnumJarTransactionType.Income:
+      case EnumJarTransactionType.Deposit:
+        return <ArrowDownLeft className="h-4 w-4 text-green-500" />
+      case EnumJarTransactionType.Expense:
+      case EnumJarTransactionType.Withdraw:
+        return <ArrowUpRight className="h-4 w-4 text-red-500" />
+      case EnumJarTransactionType.Reconcile:
+        return <RefreshCw className="h-4 w-4 text-blue-500" />
+      default:
+        return <RefreshCw className="h-4 w-4 text-gray-500" />
+    }
+  }
+
+  const getTransactionColor = (type: EnumJarTransactionType) => {
+    switch (type) {
+      case EnumJarTransactionType.Income:
+      case EnumJarTransactionType.Deposit:
+        return 'text-green-600'
+      case EnumJarTransactionType.Expense:
+      case EnumJarTransactionType.Withdraw:
+        return 'text-red-600'
+      case EnumJarTransactionType.Reconcile:
+        return 'text-blue-600'
+      default:
+        return 'text-gray-600'
+    }
+  }
+
+  const formatAmount = (amount: number, type: EnumJarTransactionType) => {
+    const isPositive =
+      type === EnumJarTransactionType.Income ||
+      type === EnumJarTransactionType.Deposit
+    const prefix = isPositive ? '+' : '-'
+    return `${prefix}₫${amount.toLocaleString()}`
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex h-40 items-center justify-center">
+        <div
+          className="h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"
+          style={{
+            borderColor: color || '#ec4899',
+            borderTopColor: 'transparent',
+          }}
+        ></div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-md border bg-white">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Ngày</TableHead>
+              <TableHead>Mô tả</TableHead>
+              <TableHead className="text-center">Số lượng</TableHead>
+              <TableHead className="text-right">Số tiền</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {transactions.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="h-24 text-center">
+                  Chưa có giao dịch nào
+                </TableCell>
+              </TableRow>
+            ) : (
+              transactions.map((item) => {
+                // The API returns transactionResponse as an array of transactions
+                const transaction = item.transactionResponse
+
+                return (
+                  <TableRow key={transaction.id || Math.random()}>
+                    <TableCell>
+                      <div className="flex flex-col">
+                        <span className="font-medium">
+                          {format(new Date(transaction.date), 'dd/MM/yyyy', {
+                            locale: vi,
+                          })}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {format(new Date(transaction.date), 'HH:mm', {
+                            locale: vi,
+                          })}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <div className={`rounded-full bg-gray-100 p-2`}>
+                          {getTransactionIcon(item.jarTransactionType)}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-medium">
+                            {transaction.description}
+                          </span>
+                          {transaction.note && (
+                            <span className="text-xs text-gray-500">
+                              {transaction.note}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center font-medium">
+                      {transaction.quantity || 1}
+                    </TableCell>
+                    <TableCell
+                      className={`text-right font-bold ${getTransactionColor(item.jarTransactionType)}`}
+                    >
+                      {formatAmount(
+                        transaction.amount,
+                        item.jarTransactionType,
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-end space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <div className="text-sm font-medium">
+            Trang {page} / {totalPages}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= totalPages}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

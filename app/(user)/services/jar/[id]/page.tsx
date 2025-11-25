@@ -1,0 +1,284 @@
+'use client'
+
+import { useParams, useRouter } from 'next/navigation'
+import {
+  useGetJarById,
+  useGetJarTransactions,
+  useDeleteJar,
+} from '@/hooks/useJars'
+import { motion } from 'framer-motion'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  ArrowLeft,
+  Clock,
+  MoreHorizontal,
+  Plus,
+  RefreshCw,
+  Edit,
+  Trash,
+} from 'lucide-react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { JarSummary } from '@/components/jars/jar-summary'
+import { ActionJarModal } from '@/components/modal/action-jar-modal'
+import { JarToolbar } from '@/components/jars/jar-toolbar'
+import { JarTransactionTable } from '@/components/jars/jar-transaction-table'
+import { useState } from 'react'
+import { hexToRgba } from '@/lib/utils/color-utils'
+import { toast } from 'sonner'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ExtendJarModal } from '@/components/modal/extend-jar-modal'
+
+export default function JarDetailsPage() {
+  const params = useParams()
+  const router = useRouter()
+  const jarId = params.id as string
+
+  const { mutate: deleteJar, isPending: isDeleting } = useDeleteJar()
+
+  const [page, setPage] = useState(1)
+  const [, setSearchQuery] = useState('')
+
+  const {
+    data: jarData,
+    isLoading: isJarLoading,
+    error: jarError,
+  } = useGetJarById(jarId)
+
+  const {
+    data: transactionsData,
+    isLoading: isTransactionsLoading,
+    isFetching: isTransactionsFetching,
+  } = useGetJarTransactions(jarId, {
+    pageNumber: page,
+    pageSize: 10,
+    isDescending: true,
+  })
+
+  //const transactions = transactionsData?.transactions || []
+  // const filteredTransactions = transactions.filter((t) =>
+  //     t.transaction.description.toLowerCase().includes(searchQuery.toLowerCase())
+  // )
+
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 },
+  }
+
+  if (isJarLoading || isTransactionsLoading || isTransactionsFetching) {
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-pink-500 border-t-transparent"></div>
+          <p className="animate-pulse text-gray-500">
+            Đang tải thông tin hũ...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (jarError || !jarData?.jar) {
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <Card className="w-full max-w-md border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-600">Đã xảy ra lỗi</CardTitle>
+            <CardDescription>Không thể tải thông tin hũ.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              {jarError?.message || 'Không tìm thấy hũ'}
+            </p>
+            <Link href="/services/jar">
+              <Button
+                variant="outline"
+                className="mt-4 w-full border-red-200 text-red-600 hover:bg-red-100"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" /> Quay lại
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const jar = jarData.jar
+
+  const handleDeleteJar = () => {
+    deleteJar(jarId, {
+      onSuccess: () => {
+        toast.success('Xóa hũ thành công')
+        router.push('/services/jar')
+      },
+      onError: () => {
+        toast.error('Xóa hũ thất bại')
+      },
+    })
+  }
+
+  return (
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="mx-auto min-h-screen w-full space-y-8 p-4 md:p-8"
+      style={{ backgroundColor: hexToRgba(jar.color || '#ec4899', 0.05) }}
+    >
+      {/* Header Section */}
+      <motion.div variants={item} className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/services/jar">
+            <Button variant="ghost" size="icon" className="hover:bg-black/5">
+              <ArrowLeft className="h-6 w-6 text-gray-700" />
+            </Button>
+          </Link>
+          <div>
+            <div className="flex items-center gap-3">
+              <div className="relative h-10 w-10 rounded-full bg-white/20 p-2">
+                {jar.icon ? (
+                  <Image
+                    src={
+                      jar.icon ||
+                      'https://cdn.emoji.yajihum.dev/travel-and-place/32.png'
+                    }
+                    alt={jar.name}
+                    fill
+                    className="object-contain p-1"
+                    unoptimized
+                  />
+                ) : (
+                  <div className="h-full w-full rounded-full bg-white/20" />
+                )}
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                {jar.name}
+              </h1>
+            </div>
+            {/* <p className="text-gray-500">{jar.description}</p> */}
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="rounded-lg border-none text-white shadow-none hover:opacity-90"
+                style={{ backgroundColor: jar.color || '#ec4899' }}
+              >
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => toast.info('Tính năng đang phát triển')}
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                Chỉnh sửa
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-600 focus:text-red-600"
+                onClick={handleDeleteJar}
+                disabled={isDeleting}
+              >
+                <Trash className="mr-2 h-4 w-4" />
+                Xóa
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </motion.div>
+
+      {/* Summary Cards */}
+      <JarSummary jar={jar} />
+
+      {/* Actions */}
+      <motion.div variants={item} className="grid gap-2 md:grid-cols-4">
+        <ActionJarModal mode="deposit" jarId={jarId}>
+          <Button
+            size="lg"
+            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+          >
+            <Plus className="mr-2 h-5 w-5" /> Nạp Tiền
+          </Button>
+        </ActionJarModal>
+
+        <ActionJarModal mode="withdraw" jarId={jarId}>
+          <Button
+            size="lg"
+            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+          >
+            <Plus className="mr-2 h-5 w-5" /> Rút Tiền
+          </Button>
+        </ActionJarModal>
+
+        <ActionJarModal mode="sync" jarId={jarId}>
+          <Button
+            size="lg"
+            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+          >
+            <RefreshCw className="mr-2 h-5 w-5" /> Đồng Bộ
+          </Button>
+        </ActionJarModal>
+        <ExtendJarModal jarId={jarId}>
+          <Button
+            size="lg"
+            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+          >
+            <Clock className="mr-2 h-5 w-5" /> Gia hạn Hũ
+          </Button>
+        </ExtendJarModal>
+      </motion.div>
+
+      {/* Toolbar */}
+      <motion.div variants={item}>
+        <JarToolbar
+          jarId={jarId}
+          onSearch={setSearchQuery}
+          color={jar.color}
+          jarType={jar.jarType}
+        />
+      </motion.div>
+
+      {/* Transaction Table */}
+      <motion.div variants={item}>
+        <JarTransactionTable
+          transactions={transactionsData?.transactions || []}
+          page={page}
+          totalPages={transactionsData?.pagination?.totalPages || 1}
+          onPageChange={setPage}
+          isLoading={isTransactionsLoading}
+          color={jar.color}
+        />
+      </motion.div>
+    </motion.div>
+  )
+}
