@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
-import { Jar } from '@/lib/api/services/fetchJars'
+import { EnumJarPurpose, Jar } from '@/lib/api/services/fetchJars'
 import { Calendar, Target } from 'lucide-react'
 
 interface JarSummaryProps {
@@ -41,9 +41,7 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
           <h3 className="mt-2 text-2xl font-bold text-gray-900">
             ₫{jar.allocatedAmount.toLocaleString()}
           </h3>
-          <p className="mt-1 text-xs text-gray-500">
-            Mục tiêu: ₫{jar.targetAmount.toLocaleString()}
-          </p>
+          <p className="mt-1 text-sm text-gray-500">Trong hũ {jar.name}</p>
         </CardContent>
       </Card>
 

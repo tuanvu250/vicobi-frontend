@@ -36,6 +36,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ExtendJarModal } from '@/components/modal/jar/extend-jar-modal'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { useState } from 'react'
+import { EditJarModal } from '@/components/modal/jar/edit-jar-modal'
 
 const container = {
   hidden: { opacity: 0 },
@@ -56,6 +59,8 @@ export default function JarDetailsPage() {
   const params = useParams()
   const router = useRouter()
   const jarId = params.id as string
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
 
   const { mutate: deleteJar, isPending: isDeleting } = useDeleteJar()
 
@@ -198,15 +203,13 @@ export default function JarDetailsPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => toast.info('Tính năng đang phát triển')}
-              >
+              <DropdownMenuItem onClick={() => setShowEditModal(true)}>
                 <Edit className="mr-2 h-4 w-4" />
                 Chỉnh sửa
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-red-600 focus:text-red-600"
-                onClick={handleDeleteJar}
+                onClick={() => setShowDeleteDialog(true)}
                 disabled={isDeleting}
               >
                 <Trash className="mr-2 h-4 w-4" />
@@ -214,6 +217,24 @@ export default function JarDetailsPage() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <ConfirmDialog
+            open={showDeleteDialog}
+            onOpenChange={setShowDeleteDialog}
+            title="Bạn có chắc chắn muốn xóa hũ này?"
+            description="Hành động này không thể hoàn tác. Hũ và tất cả giao dịch liên quan sẽ bị xóa vĩnh viễn."
+            onConfirm={handleDeleteJar}
+            confirmText="Xóa"
+            cancelText="Hủy"
+            variant="destructive"
+            isLoading={isDeleting}
+          />
+
+          <EditJarModal
+            jar={jar}
+            open={showEditModal}
+            onOpenChange={setShowEditModal}
+          />
         </div>
       </motion.div>
 
@@ -238,7 +259,7 @@ export default function JarDetailsPage() {
       </motion.div>
 
       {/* Actions */}
-      <motion.div variants={item} className="grid gap-2 md:grid-cols-4">
+      <motion.div variants={item} className="flex flex-col gap-2 md:flex-row">
         <ActionJarModal mode="deposit" jarId={jarId}>
           <Button
             size="lg"
@@ -268,15 +289,20 @@ export default function JarDetailsPage() {
             <RefreshCw className="mr-2 h-5 w-5" /> Đồng Bộ
           </Button>
         </ActionJarModal>
-        <ExtendJarModal jarId={jarId}>
-          <Button
-            size="lg"
-            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
-            style={{ backgroundColor: jar.color || '#ec4899' }}
-          >
-            <Clock className="mr-2 h-5 w-5" /> Gia hạn Hũ
-          </Button>
-        </ExtendJarModal>
+        {jar.endDate &&
+          jar.expiryNotifiedAt &&
+          new Date() >= new Date(jar.endDate) &&
+          new Date() <= new Date(jar.expiryNotifiedAt) && (
+            <ExtendJarModal jarId={jarId}>
+              <Button
+                size="lg"
+                className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+                style={{ backgroundColor: jar.color || '#ec4899' }}
+              >
+                <Clock className="mr-2 h-5 w-5" /> Gia hạn Hũ
+              </Button>
+            </ExtendJarModal>
+          )}
       </motion.div>
 
       {/* Toolbar */}

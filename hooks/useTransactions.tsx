@@ -34,7 +34,7 @@ export const useJarTransactionSearch = (jarId: string) => {
 
   const params: ParamsTransactionJars = {
     pageNumber: page,
-    pageSize: 10,
+    pageSize: 5,
     isDescending: true,
     query: debouncedSearchQuery,
     fromDate,

@@ -87,8 +87,8 @@ export interface UpdateJarPayload {
   targetAmount?: number
   allocatedAmount?: number
   duration?: EnumJarDuration
-  startDate?: Date | null
-  endDate?: Date | null
+  startDate?: string | null
+  endDate?: string | null
   status?: EnumJarStatus
   autoReturnUnused?: boolean
 }
@@ -147,6 +147,7 @@ export const JarService = {
     jarId: string,
     jarData: Partial<UpdateJarPayload>,
   ): Promise<ActionJarResponse> => {
+    console.log('Updating jar with data:', jarData)
     const response = await apiService.put<ActionJarResponse>(
       `/api/v1/wallets/me/jars/${jarId}`,
       jarData,
