@@ -11,7 +11,9 @@ export interface CurrencyInputProps
 
 const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
   ({ value, onValueChange, className, ...props }, ref) => {
-    const [displayValue, setDisplayValue] = useState('')
+    const [displayValue, setDisplayValue] = useState(
+      value === 0 ? '' : new Intl.NumberFormat('vi-VN').format(value),
+    )
     const [isFocused, setIsFocused] = useState(false)
     const prevValueRef = useRef(value)
 
@@ -77,10 +79,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          className={cn(
-            'h-12 pl-7 text-lg font-bold tracking-wider',
-            className,
-          )}
+          className={cn('pl-7 text-lg font-bold tracking-wider', className)}
           placeholder="0"
           ref={(node) => {
             if (typeof ref === 'function') {

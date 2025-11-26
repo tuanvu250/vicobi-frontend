@@ -3,8 +3,7 @@
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Plus, RefreshCw } from 'lucide-react'
-
-import { ActionWalletModal } from '@/components/modal/actionWalletModal'
+import { ActionWalletModal } from '../modal/wallet/actionWalletModal'
 
 export const WalletActions = () => {
   const item = {
