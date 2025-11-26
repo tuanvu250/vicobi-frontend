@@ -32,7 +32,7 @@ export function DatePicker({
         <Button
           variant="outline"
           id="date"
-          className="w-full justify-between bg-zinc-50/50 font-normal hover:bg-zinc-50/50"
+          className="w-full justify-between bg-zinc-50/50 font-normal shadow-none hover:bg-zinc-50/50"
         >
           {date ? date.toLocaleDateString('vi-VN') : 'Chọn ngày'}
           <CalendarIcon />

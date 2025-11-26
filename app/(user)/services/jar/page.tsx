@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card'
 import { Plus } from 'lucide-react'
 import { JarCard } from '@/components/jars/jar-card'
-import { CreateJarModal } from '@/components/modal/create-jar-modal'
+import { CreateJarModal } from '@/components/modal/jar/create-jar-modal'
 
 export default function JarPage() {
   const { data, isLoading, error, refetch, isFetching } = useJars()
@@ -133,7 +133,11 @@ export default function JarPage() {
         ) : (
           <div className={`grid gap-4 ${getGridClass(Expense.length)}`}>
             {Expense.map((jar, index) => (
-              <JarCard key={jar.id || `expense-${index}`} jar={jar} />
+              <JarCard
+                key={jar.id || `expense-${index}`}
+                jar={jar}
+                onSuccess={() => refetch()}
+              />
             ))}
           </div>
         )}
