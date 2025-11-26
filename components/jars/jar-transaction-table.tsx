@@ -27,6 +27,8 @@ interface JarTransactionTableProps {
   color?: string
 }
 
+import { Skeleton } from '@/components/ui/skeleton'
+
 export const JarTransactionTable = ({
   transactions,
   page,
@@ -73,20 +75,6 @@ export const JarTransactionTable = ({
     return `${prefix}₫${amount.toLocaleString()}`
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex h-40 items-center justify-center">
-        <div
-          className="h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"
-          style={{
-            borderColor: color || '#ec4899',
-            borderTopColor: 'transparent',
-          }}
-        ></div>
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-4">
       <div className="rounded-md border bg-white">
@@ -100,7 +88,33 @@ export const JarTransactionTable = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.length === 0 ? (
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <div className="flex flex-col gap-2">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-3 w-12" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-8 w-8 rounded-full" />
+                      <div className="flex flex-col gap-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Skeleton className="mx-auto h-4 w-8" />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Skeleton className="ml-auto h-4 w-24" />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : transactions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="h-24 text-center">
                   Chưa có giao dịch nào
@@ -170,7 +184,7 @@ export const JarTransactionTable = ({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page - 1)}
-            disabled={page <= 1}
+            disabled={page <= 1 || isLoading}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -181,7 +195,7 @@ export const JarTransactionTable = ({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page + 1)}
-            disabled={page >= totalPages}
+            disabled={page >= totalPages || isLoading}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>

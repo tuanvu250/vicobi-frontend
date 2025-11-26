@@ -1,11 +1,8 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import {
-  useGetJarById,
-  useGetJarTransactions,
-  useDeleteJar,
-} from '@/hooks/useJars'
+import { useGetJarById, useDeleteJar } from '@/hooks/useJars'
+import { useJarTransactionSearch } from '@/hooks/useTransactions'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,10 +24,9 @@ import {
 import Link from 'next/link'
 import Image from 'next/image'
 import { JarSummary } from '@/components/jars/jar-summary'
-import { ActionJarModal } from '@/components/modal/action-jar-modal'
+import { ActionJarModal } from '@/components/modal/jar/action-jar-modal'
 import { JarToolbar } from '@/components/jars/jar-toolbar'
 import { JarTransactionTable } from '@/components/jars/jar-transaction-table'
-import { useState } from 'react'
 import { hexToRgba } from '@/lib/utils/color-utils'
 import { toast } from 'sonner'
 import {
@@ -39,7 +35,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ExtendJarModal } from '@/components/modal/extend-jar-modal'
+import { ExtendJarModal } from '@/components/modal/jar/extend-jar-modal'
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+}
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+}
 
 export default function JarDetailsPage() {
   const params = useParams()
@@ -48,9 +59,6 @@ export default function JarDetailsPage() {
 
   const { mutate: deleteJar, isPending: isDeleting } = useDeleteJar()
 
-  const [page, setPage] = useState(1)
-  const [, setSearchQuery] = useState('')
-
   const {
     data: jarData,
     isLoading: isJarLoading,
@@ -58,36 +66,32 @@ export default function JarDetailsPage() {
   } = useGetJarById(jarId)
 
   const {
-    data: transactionsData,
+    // State
+    page,
+    searchQuery,
+    fromDate,
+    toDate,
+    minAmount,
+    maxAmount,
+
+    // Setters
+    setPage,
+    setSearchQuery,
+    setFromDate,
+    setToDate,
+    setMinAmount,
+    setMaxAmount,
+
+    // Data
+    transactions,
+    pagination,
     isLoading: isTransactionsLoading,
     isFetching: isTransactionsFetching,
-  } = useGetJarTransactions(jarId, {
-    pageNumber: page,
-    pageSize: 10,
-    isDescending: true,
-  })
+  } = useJarTransactionSearch(jarId)
 
-  //const transactions = transactionsData?.transactions || []
-  // const filteredTransactions = transactions.filter((t) =>
-  //     t.transaction.description.toLowerCase().includes(searchQuery.toLowerCase())
-  // )
+  const filteredTransactions = transactions
 
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  }
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 },
-  }
-
-  if (isJarLoading || isTransactionsLoading || isTransactionsFetching) {
+  if (isJarLoading) {
     return (
       <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -217,6 +221,23 @@ export default function JarDetailsPage() {
       <JarSummary jar={jar} />
 
       {/* Actions */}
+      <motion.div variants={item} className="space-y-2">
+        <div className="flex justify-between text-sm font-medium text-gray-700">
+          <span>Tiến độ</span>
+          <span>{jar.progressPercent}%</span>
+        </div>
+        <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
+          <div
+            className="h-full transition-all duration-500 ease-in-out"
+            style={{
+              width: `${Math.min(jar.progressPercent, 100)}%`,
+              backgroundColor: jar.color || '#ec4899',
+            }}
+          />
+        </div>
+      </motion.div>
+
+      {/* Actions */}
       <motion.div variants={item} className="grid gap-2 md:grid-cols-4">
         <ActionJarModal mode="deposit" jarId={jarId}>
           <Button
@@ -262,20 +283,29 @@ export default function JarDetailsPage() {
       <motion.div variants={item}>
         <JarToolbar
           jarId={jarId}
+          searchQuery={searchQuery}
           onSearch={setSearchQuery}
           color={jar.color}
           jarType={jar.jarType}
+          fromDate={fromDate}
+          toDate={toDate}
+          minAmount={minAmount}
+          maxAmount={maxAmount}
+          onFromDateChange={setFromDate}
+          onToDateChange={setToDate}
+          onMinAmountChange={setMinAmount}
+          onMaxAmountChange={setMaxAmount}
         />
       </motion.div>
 
       {/* Transaction Table */}
       <motion.div variants={item}>
         <JarTransactionTable
-          transactions={transactionsData?.transactions || []}
+          transactions={filteredTransactions}
           page={page}
-          totalPages={transactionsData?.pagination?.totalPages || 1}
+          totalPages={pagination?.totalPages || 1}
           onPageChange={setPage}
-          isLoading={isTransactionsLoading}
+          isLoading={isTransactionsLoading || isTransactionsFetching}
           color={jar.color}
         />
       </motion.div>

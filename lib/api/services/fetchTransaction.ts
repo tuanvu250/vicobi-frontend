@@ -56,6 +56,11 @@ export interface ParamsTransactionJars {
   pageNumber: number
   pageSize: number
   isDescending: boolean
+  query?: string
+  fromDate?: Date
+  toDate?: Date
+  minAmount?: number
+  maxAmount?: number
 }
 
 const convertParams = (params: ParamsTransactionJars): RequestParams => {
@@ -63,6 +68,11 @@ const convertParams = (params: ParamsTransactionJars): RequestParams => {
     pageNumber: params.pageNumber || 1,
     pageSize: params.pageSize || 10,
     isDescending: params.isDescending || true,
+    query: params.query,
+    fromDate: params.fromDate?.toISOString(),
+    toDate: params.toDate?.toISOString(),
+    minAmount: params.minAmount,
+    maxAmount: params.maxAmount,
   }
 }
 
@@ -107,8 +117,23 @@ export const TransactionService = {
     params: ParamsTransactionJars,
   ): Promise<JarTransactionsResponse> => {
     const requestParams = convertParams(params)
+    console.log('Params: ', jarId, requestParams)
     const response = await apiService.get<JarTransactionsResponse>(
       `/api/v1/transactions/jars/${jarId}`,
+      requestParams,
+    )
+    console.log('Tổng giao dịch: ', response.data)
+    return response.data
+  },
+
+  searchJarTransactions: async (
+    jarId: string,
+    params: ParamsTransactionJars,
+  ): Promise<JarTransactionsResponse> => {
+    const requestParams = convertParams(params)
+    console.log('Params: ', jarId, requestParams)
+    const response = await apiService.get<JarTransactionsResponse>(
+      `/api/v1/transactions/jars/${jarId}/search`,
       requestParams,
     )
     console.log('Tổng giao dịch: ', response.data)

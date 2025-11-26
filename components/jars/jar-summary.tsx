@@ -31,27 +31,18 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
         </CardContent>
       </Card>
 
-      {/* Target Amount */}
+      {/* Allocated Amount */}
       <Card className="rounded-2xl border-none bg-white shadow-none">
         <CardContent className="flex flex-col justify-center p-6">
           <div className="flex items-center gap-2 text-gray-500">
             <Target className="h-4 w-4" />
-            <p className="text-base font-medium">Mục Tiêu</p>
+            <p className="text-base font-medium">Tiền đã phân bổ</p>
           </div>
           <h3 className="mt-2 text-2xl font-bold text-gray-900">
-            ₫{jar.targetAmount.toLocaleString()}
+            ₫{jar.allocatedAmount.toLocaleString()}
           </h3>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-100">
-            <div
-              className="h-full transition-all duration-500 ease-in-out"
-              style={{
-                width: `${Math.min(jar.progressPercent, 100)}%`,
-                backgroundColor: jar.color || '#E9D5B7',
-              }}
-            />
-          </div>
           <p className="mt-1 text-xs text-gray-500">
-            Đạt {jar.progressPercent}% mục tiêu
+            Mục tiêu: ₫{jar.targetAmount.toLocaleString()}
           </p>
         </CardContent>
       </Card>

@@ -215,8 +215,8 @@ export const useGetJarTransactions = (
     queryFn: () => TransactionService.getJarTransactions(jarId, params),
     select: (data: JarTransactionsResponse) => {
       return {
-        transactions: data.data,
-        isSuccess: data.isSuccess,
+        transactions: data.data.items,
+        pagination: data.data,
       }
     },
   })

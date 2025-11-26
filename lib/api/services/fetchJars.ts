@@ -175,7 +175,6 @@ export const JarService = {
     const response = await apiService.get<ActionJarResponse>(
       `/api/v1/wallets/me/jars/${jarId}`,
     )
-    console.log('Fetched jar:', response.data)
     return response.data
   },
 

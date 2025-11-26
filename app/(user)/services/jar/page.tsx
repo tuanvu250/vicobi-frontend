@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card'
 import { Plus } from 'lucide-react'
 import { JarCard } from '@/components/jars/jar-card'
-import { CreateJarModal } from '@/components/modal/create-jar-modal'
+import { CreateJarModal } from '@/components/modal/jar/create-jar-modal'
 
 export default function JarPage() {
   const { data, isLoading, error, refetch, isFetching } = useJars()
