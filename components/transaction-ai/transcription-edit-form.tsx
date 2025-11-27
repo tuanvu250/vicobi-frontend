@@ -11,10 +11,11 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import { TranscriptionResponse } from '@/lib/api/services/fetchAIService'
 
 const transactionItemSchema = z.object({
-  amount: z.coerce.number().min(0, 'Số tiền phải lớn hơn hoặc bằng 0'),
+  amount: z.coerce.number().gt(0, 'Số tiền phải lớn hơn 0'),
   description: z.string().min(1, 'Mô tả không được để trống'),
   quantity: z.coerce.number().min(1, 'Số lượng phải lớn hơn hoặc bằng 1'),
 })
@@ -88,6 +89,7 @@ export function TranscriptionEditForm({
                   quantity: 1,
                 })
               }
+              className="shadow-none"
             >
               Thêm thu nhập
             </Button>
@@ -104,7 +106,11 @@ export function TranscriptionEditForm({
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Input placeholder="Mô tả" {...field} />
+                        <Input
+                          placeholder="Mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -117,10 +123,11 @@ export function TranscriptionEditForm({
                     render={({ field }) => (
                       <FormItem className="flex-1">
                         <FormControl>
-                          <Input
-                            type="number"
+                          <CurrencyInput
+                            value={field.value}
+                            onValueChange={field.onChange}
                             placeholder="Số tiền"
-                            {...field}
+                            className="shadow-none"
                           />
                         </FormControl>
                         <FormMessage />
@@ -133,7 +140,12 @@ export function TranscriptionEditForm({
                     render={({ field }) => (
                       <FormItem className="w-24">
                         <FormControl>
-                          <Input type="number" placeholder="SL" {...field} />
+                          <Input
+                            type="number"
+                            placeholder="SL"
+                            {...field}
+                            className="shadow-none"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -168,6 +180,7 @@ export function TranscriptionEditForm({
                   quantity: 1,
                 })
               }
+              className="shadow-none"
             >
               Thêm chi tiêu
             </Button>
@@ -184,7 +197,11 @@ export function TranscriptionEditForm({
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Input placeholder="Mô tả" {...field} />
+                        <Input
+                          placeholder="Mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -197,10 +214,11 @@ export function TranscriptionEditForm({
                     render={({ field }) => (
                       <FormItem className="flex-1">
                         <FormControl>
-                          <Input
-                            type="number"
+                          <CurrencyInput
+                            value={field.value}
+                            onValueChange={field.onChange}
                             placeholder="Số tiền"
-                            {...field}
+                            className="shadow-none"
                           />
                         </FormControl>
                         <FormMessage />
@@ -213,7 +231,12 @@ export function TranscriptionEditForm({
                     render={({ field }) => (
                       <FormItem className="w-24">
                         <FormControl>
-                          <Input type="number" placeholder="SL" {...field} />
+                          <Input
+                            type="number"
+                            placeholder="SL"
+                            {...field}
+                            className="shadow-none"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -235,11 +258,16 @@ export function TranscriptionEditForm({
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="shadow-none"
+          >
             <X className="mr-2 h-4 w-4" />
             Hủy
           </Button>
-          <Button type="submit">
+          <Button type="submit" className="shadow-none">
             <Save className="mr-2 h-4 w-4" />
             Lưu
           </Button>

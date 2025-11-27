@@ -107,24 +107,16 @@ export class ApiService {
 
     const urlParams = new URLSearchParams()
 
-    // const orderedKeys = Object.keys(params).sort((a, b) => {
-    //   if (a === 'ward' && b !== 'ward') return -1;
-    //   if (b === 'ward' && a !== 'ward') return 1;
-    //   if (a === 'city' && b !== 'city') return -1;
-    //   if (b === 'city' && a !== 'city') return 1;
-    //   return a.localeCompare(b);
-    // });
+    Object.keys(params).forEach((key) => {
+      const value = params[key]
+      if (value === undefined || value === null) return
 
-    // orderedKeys.forEach(key => {
-    //   const value = params[key];
-    //   if (value === undefined || value === null) return;
-
-    //   if (Array.isArray(value)) {
-    //     value.forEach(item => urlParams.append(key, String(item)));
-    //   } else {
-    //     urlParams.append(key, String(value));
-    //   }
-    // });
+      if (Array.isArray(value)) {
+        value.forEach((item) => urlParams.append(key, String(item)))
+      } else {
+        urlParams.append(key, String(value))
+      }
+    })
 
     return urlParams
   }

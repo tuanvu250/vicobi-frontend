@@ -52,10 +52,9 @@ export interface CreateJarTransactionPayload {
 }
 
 export interface ParamsTransactionJars {
+  query?: string
   pageNumber: number
   pageSize: number
-  isDescending: boolean
-  query?: string
   fromDate?: Date
   toDate?: Date
   minAmount?: number
@@ -78,7 +77,6 @@ const convertParams = (params: ParamsTransactionJars): RequestParams => {
   return {
     pageNumber: params.pageNumber || 1,
     pageSize: params.pageSize || 10,
-    isDescending: params.isDescending || true,
     query: params.query,
     fromDate: params.fromDate?.toISOString(),
     toDate: params.toDate?.toISOString(),

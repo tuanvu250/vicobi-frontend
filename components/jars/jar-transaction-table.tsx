@@ -184,6 +184,7 @@ export const JarTransactionTable = ({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page - 1)}
+            className="shadow-none"
             disabled={page <= 1 || isLoading}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -195,6 +196,7 @@ export const JarTransactionTable = ({
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page + 1)}
+            className="shadow-none"
             disabled={page >= totalPages || isLoading}
           >
             <ChevronRight className="h-4 w-4" />
