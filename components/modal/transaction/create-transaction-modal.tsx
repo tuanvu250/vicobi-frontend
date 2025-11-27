@@ -27,11 +27,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { useCreateJarTransaction } from '@/hooks/useJars'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { EnumJarTransactionType } from '@/lib/api/services/fetchTransaction'
 import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { useCreateJarTransaction } from '@/hooks/useTransactions'
 
 const transactionSchema = z.object({
   amount: z.number().min(1, 'Số tiền phải lớn hơn 0'),

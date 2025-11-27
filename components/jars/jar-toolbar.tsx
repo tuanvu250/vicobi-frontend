@@ -71,6 +71,7 @@ export const JarToolbar = ({
               minDate={fromDate}
             />
             <PriceRangeFilter
+              color={color}
               minAmount={minAmount}
               maxAmount={maxAmount}
               onMinAmountChange={onMinAmountChange}
@@ -94,6 +95,7 @@ export const JarToolbar = ({
 }
 
 interface PriceRangeFilterProps {
+  color?: string
   minAmount: number | undefined
   maxAmount: number | undefined
   onMinAmountChange: (amount: number) => void
@@ -101,6 +103,7 @@ interface PriceRangeFilterProps {
 }
 
 const PriceRangeFilter = ({
+  color,
   minAmount,
   maxAmount,
   onMinAmountChange,
@@ -128,7 +131,11 @@ const PriceRangeFilter = ({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="justify-start text-left font-normal shadow-none md:w-full"
+          className="justify-start text-left font-normal text-white shadow-none hover:opacity-90 md:w-full"
+          style={{
+            backgroundColor: color || '#ec4899',
+            borderColor: color || '#ec4899',
+          }}
         >
           {minAmount !== undefined && maxAmount !== undefined ? (
             <>
@@ -161,7 +168,7 @@ const PriceRangeFilter = ({
                 const newVal = Math.min(val, localMax)
                 setLocalMin(newVal)
               }}
-              className="h-9"
+              className="h-9 shadow-none"
             />
             <span>-</span>
             <CurrencyInput
@@ -170,11 +177,12 @@ const PriceRangeFilter = ({
                 const newVal = Math.max(val, localMin)
                 setLocalMax(newVal)
               }}
-              className="h-9"
+              className="h-9 shadow-none"
             />
           </div>
           <div className="pb-2 pt-4">
             <DualRangeSlider
+              color={color}
               min={0}
               max={10000000}
               step={1000}
@@ -189,13 +197,14 @@ const PriceRangeFilter = ({
             <Button
               variant="outline"
               onClick={() => setOpen(false)}
-              className="w-[120px]"
+              className="w-[120px] shadow-none"
             >
               Đóng
             </Button>
             <Button
               onClick={handleApply}
-              className="w-[160px] bg-primary text-white hover:bg-red-700"
+              className="w-[160px] text-white shadow-none hover:opacity-90"
+              style={{ backgroundColor: color || '#ec4899' }}
             >
               Xem kết quả
             </Button>

@@ -54,6 +54,7 @@ interface ActionJarModalProps {
   onOpenChange?: (open: boolean) => void
   mode: ModalMode
   jarId: string
+  color?: string
   isSuccess?: () => void
 }
 
@@ -63,6 +64,7 @@ export function ActionJarModal({
   onOpenChange,
   mode,
   jarId,
+  color,
 }: ActionJarModalProps) {
   const [internalOpen, setInternalOpen] = useState(false)
 
@@ -217,6 +219,7 @@ export function ActionJarModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -230,7 +233,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          className="shadow-none"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -243,7 +250,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          className="shadow-none"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -251,7 +262,11 @@ export function ActionJarModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
@@ -260,7 +275,8 @@ export function ActionJarModal({
                     disabled={
                       isLoadingDeposit || isLoadingWithdraw || isLoadingSync
                     }
-                    className="w-full"
+                    className="w-full text-white shadow-none hover:opacity-90"
+                    style={{ backgroundColor: color || '#ec4899' }}
                   >
                     {isLoadingDeposit ||
                       isLoadingWithdraw ||
@@ -291,6 +307,7 @@ export function ActionJarModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -304,7 +321,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -317,7 +338,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -325,7 +350,11 @@ export function ActionJarModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
@@ -334,7 +363,8 @@ export function ActionJarModal({
                     disabled={
                       isLoadingDeposit || isLoadingWithdraw || isLoadingSync
                     }
-                    className="w-full"
+                    className="w-full text-white shadow-none hover:opacity-90"
+                    style={{ backgroundColor: color || '#ec4899' }}
                   >
                     {isLoadingDeposit ||
                       isLoadingWithdraw ||
@@ -365,6 +395,7 @@ export function ActionJarModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -378,7 +409,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -391,7 +426,11 @@ export function ActionJarModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -399,7 +438,11 @@ export function ActionJarModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
@@ -408,7 +451,8 @@ export function ActionJarModal({
                     disabled={
                       isLoadingDeposit || isLoadingWithdraw || isLoadingSync
                     }
-                    className="w-full"
+                    className="w-full text-white shadow-none hover:opacity-90"
+                    style={{ backgroundColor: color || '#ec4899' }}
                   >
                     {isLoadingDeposit ||
                       isLoadingWithdraw ||
