@@ -14,9 +14,9 @@ import { Mic, Newspaper } from 'lucide-react'
 import { WalletSummary } from '@/components/wallet/wallet-summary'
 import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
-import { VoiceRecordingModal } from '@/components/modal/voice-recording-modal'
 import { useEffect, useState } from 'react'
 import { useGetTransactionStats } from '@/hooks/useTransactions'
+import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 
 const WalletPage = () => {
   const { data, isLoading, error } = useMyWallet()

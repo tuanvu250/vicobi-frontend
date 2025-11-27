@@ -19,11 +19,11 @@ export interface TranscriptionResponse {
   tokens_used?: number
   total_amount: {
     expenses: number
-    income: number
+    incomes: number
   }
   transactions: {
     expenses: TransactionItem[]
-    income: TransactionItem[]
+    incomes: TransactionItem[]
   }
   utc_time?: string
   voice_id?: string
@@ -33,7 +33,7 @@ export const AIService = {
   //Kiểm tra trạng thái hoạt động của service
   fetchHealthCheck: async (): Promise<HealthCheckResponse> => {
     const response = await apiAIService.get<HealthCheckResponse>(
-      '/api/v1/voices/health',
+      '/api/v1/ai/voices/health',
     )
     return response.data
   },
@@ -43,7 +43,7 @@ export const AIService = {
     const formData = new FormData()
     formData.append('file', file)
     const response = await apiAIService.post<TranscriptionResponse>(
-      '/api/v1/voices/process',
+      '/api/v1/ai/voices/process',
       formData,
     )
     console.log('AIService.processAudioFile response:', response.data)

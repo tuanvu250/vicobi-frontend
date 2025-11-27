@@ -69,7 +69,7 @@ export interface itemJarTransactionAI {
 }
 
 export interface CreateJarTransactionAIPayload {
-  jarId: string
+  jarId: string | null
   totalAmount: number
   items: itemJarTransactionAI[]
 }
@@ -180,10 +180,11 @@ export const TransactionService = {
   createJarTransactionAIIcomes: async (
     payload: CreateJarTransactionAIPayload,
   ): Promise<ActionTransactionResponse> => {
+    console.log('Nạp hũ thu nhập: ', payload)
     const response = await apiService.post<
       ActionTransactionResponse,
       CreateJarTransactionAIPayload
-    >(`/api/v1/transactions/jars/ai/voice/incomes​`, payload)
+    >(`/api/v1/transactions/jars/ai/voice/incomes`, payload)
     return response.data
   },
 
@@ -194,7 +195,7 @@ export const TransactionService = {
     const response = await apiService.post<
       ActionTransactionResponse,
       CreateJarTransactionAIPayload
-    >(`/api/v1/transactions/jars/ai/voice/expenses​`, payload)
+    >(`/api/v1/transactions/jars/ai/voice/expenses`, payload)
     return response.data
   },
 
