@@ -150,7 +150,7 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
       <ExtendJarModal
         open={showExtendDialog}
         onOpenChange={setShowExtendDialog}
-        jarId={jar.id}
+        jar={jar}
         onSuccess={onSuccess}
       />
 

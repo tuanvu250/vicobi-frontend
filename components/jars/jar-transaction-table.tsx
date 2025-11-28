@@ -10,7 +10,9 @@ import {
 } from '@/components/ui/table'
 import {
   EnumJarTransactionType,
+  EnumWalletTransactionType,
   JarTransaction,
+  WalletTransaction,
 } from '@/lib/api/services/fetchTransaction'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
@@ -19,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface JarTransactionTableProps {
-  transactions: JarTransaction[]
+  transactions: (JarTransaction | WalletTransaction)[]
   page: number
   totalPages: number
   onPageChange: (page: number) => void
@@ -37,7 +39,33 @@ export const JarTransactionTable = ({
   isLoading,
   color,
 }: JarTransactionTableProps) => {
-  const getTransactionIcon = (type: EnumJarTransactionType) => {
+  const getTransactionIcon = (
+    type: EnumJarTransactionType | EnumWalletTransactionType,
+  ) => {
+    // Check for Wallet types
+    if (
+      type === EnumWalletTransactionType.Deposit ||
+      type === EnumWalletTransactionType.Added ||
+      type === EnumWalletTransactionType.Refund ||
+      type === EnumWalletTransactionType.ReturnFromJar
+    ) {
+      return <ArrowDownLeft className="h-4 w-4 text-green-500" />
+    }
+    if (
+      type === EnumWalletTransactionType.Withdraw ||
+      type === EnumWalletTransactionType.Deduct ||
+      type === EnumWalletTransactionType.AllocateToJar
+    ) {
+      return <ArrowUpRight className="h-4 w-4 text-red-500" />
+    }
+    if (
+      type === EnumWalletTransactionType.Reconcile ||
+      type === EnumWalletTransactionType.ReconcileJar
+    ) {
+      return <RefreshCw className="h-4 w-4 text-blue-500" />
+    }
+
+    // Check for Jar types
     switch (type) {
       case EnumJarTransactionType.Income:
       case EnumJarTransactionType.Deposit:
@@ -52,7 +80,32 @@ export const JarTransactionTable = ({
     }
   }
 
-  const getTransactionColor = (type: EnumJarTransactionType) => {
+  const getTransactionColor = (
+    type: EnumJarTransactionType | EnumWalletTransactionType,
+  ) => {
+    // Check for Wallet types
+    if (
+      type === EnumWalletTransactionType.Deposit ||
+      type === EnumWalletTransactionType.Added ||
+      type === EnumWalletTransactionType.Refund ||
+      type === EnumWalletTransactionType.ReturnFromJar
+    ) {
+      return 'text-green-600'
+    }
+    if (
+      type === EnumWalletTransactionType.Withdraw ||
+      type === EnumWalletTransactionType.Deduct ||
+      type === EnumWalletTransactionType.AllocateToJar
+    ) {
+      return 'text-red-600'
+    }
+    if (
+      type === EnumWalletTransactionType.Reconcile ||
+      type === EnumWalletTransactionType.ReconcileJar
+    ) {
+      return 'text-blue-600'
+    }
+
     switch (type) {
       case EnumJarTransactionType.Income:
       case EnumJarTransactionType.Deposit:
@@ -67,10 +120,17 @@ export const JarTransactionTable = ({
     }
   }
 
-  const formatAmount = (amount: number, type: EnumJarTransactionType) => {
+  const formatAmount = (
+    amount: number,
+    type: EnumJarTransactionType | EnumWalletTransactionType,
+  ) => {
     const isPositive =
       type === EnumJarTransactionType.Income ||
-      type === EnumJarTransactionType.Deposit
+      type === EnumJarTransactionType.Deposit ||
+      type === EnumWalletTransactionType.Deposit ||
+      type === EnumWalletTransactionType.Added ||
+      type === EnumWalletTransactionType.Refund ||
+      type === EnumWalletTransactionType.ReturnFromJar
     const prefix = isPositive ? '+' : '-'
     return `${prefix}₫${amount.toLocaleString()}`
   }
@@ -125,6 +185,12 @@ export const JarTransactionTable = ({
                 // The API returns transactionResponse as an array of transactions
                 const transaction = item.transactionResponse
 
+                // Determine transaction type
+                const transactionType =
+                  'jarTransactionType' in item
+                    ? item.jarTransactionType
+                    : item.walletTransactionType
+
                 return (
                   <TableRow key={transaction.id || Math.random()}>
                     <TableCell>
@@ -144,7 +210,7 @@ export const JarTransactionTable = ({
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <div className={`rounded-full bg-gray-100 p-2`}>
-                          {getTransactionIcon(item.jarTransactionType)}
+                          {getTransactionIcon(transactionType)}
                         </div>
                         <div className="flex flex-col">
                           <span className="font-medium">
@@ -162,12 +228,9 @@ export const JarTransactionTable = ({
                       {transaction.quantity || 1}
                     </TableCell>
                     <TableCell
-                      className={`text-right font-bold ${getTransactionColor(item.jarTransactionType)}`}
+                      className={`text-right font-bold ${getTransactionColor(transactionType)}`}
                     >
-                      {formatAmount(
-                        transaction.amount,
-                        item.jarTransactionType,
-                      )}
+                      {formatAmount(transaction.amount, transactionType)}
                     </TableCell>
                   </TableRow>
                 )

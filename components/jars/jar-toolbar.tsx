@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/popover'
 import { DualRangeSlider } from '@/components/ui/dual-range-slider'
 import { useState, useEffect } from 'react'
+import { useJarStatsMinMax } from '@/hooks/useJars'
 
 interface JarToolbarProps {
   jarId: string
@@ -71,6 +72,7 @@ export const JarToolbar = ({
               minDate={fromDate}
             />
             <PriceRangeFilter
+              jarId={jarId}
               color={color}
               minAmount={minAmount}
               maxAmount={maxAmount}
@@ -95,6 +97,7 @@ export const JarToolbar = ({
 }
 
 interface PriceRangeFilterProps {
+  jarId: string
   color?: string
   minAmount: number | undefined
   maxAmount: number | undefined
@@ -103,22 +106,28 @@ interface PriceRangeFilterProps {
 }
 
 const PriceRangeFilter = ({
+  jarId,
   color,
   minAmount,
   maxAmount,
   onMinAmountChange,
   onMaxAmountChange,
 }: PriceRangeFilterProps) => {
+  const { data: statsData } = useJarStatsMinMax(jarId)
   const [open, setOpen] = useState(false)
-  const [localMin, setLocalMin] = useState(minAmount || 0)
-  const [localMax, setLocalMax] = useState(maxAmount || 10000000) // Default max if undefined
+  const [localMin, setLocalMin] = useState(
+    minAmount || statsData?.data?.minPrice || 0,
+  )
+  const [localMax, setLocalMax] = useState(
+    maxAmount || statsData?.data?.maxPrice || 0,
+  )
 
   useEffect(() => {
     if (open) {
-      setLocalMin(minAmount || 0)
-      setLocalMax(maxAmount || 10000000)
+      setLocalMin(minAmount || statsData?.data?.minPrice || 0)
+      setLocalMax(maxAmount || statsData?.data?.maxPrice || 0)
     }
-  }, [open, minAmount, maxAmount])
+  }, [open, minAmount, maxAmount, statsData])
 
   const handleApply = () => {
     onMinAmountChange(localMin)
@@ -183,8 +192,8 @@ const PriceRangeFilter = ({
           <div className="pb-2 pt-4">
             <DualRangeSlider
               color={color}
-              min={0}
-              max={10000000}
+              min={statsData?.data?.minPrice || 0}
+              max={statsData?.data?.maxPrice || 10000000}
               step={1000}
               value={[localMin, localMax]}
               onValueChange={([min, max]) => {
