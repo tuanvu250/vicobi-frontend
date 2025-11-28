@@ -46,7 +46,7 @@ export default function TransactionResultPage() {
   const isSubmitting = isCreatingIncome || isCreatingExpense
 
   useEffect(() => {
-    const storedResult = sessionStorage.getItem('voice_transaction_result')
+    const storedResult = sessionStorage.getItem('transaction_ai_result')
     if (!storedResult) {
       router.push('/services/transaction-ai')
       return
@@ -82,7 +82,7 @@ export default function TransactionResultPage() {
 
     setResult(updatedResult)
     sessionStorage.setItem(
-      'voice_transaction_result',
+      'transaction_ai_result',
       JSON.stringify(updatedResult),
     )
     setIsEditing(false)
@@ -155,7 +155,7 @@ export default function TransactionResultPage() {
       })
 
       // Clear session and navigate back
-      sessionStorage.removeItem('voice_transaction_result')
+      sessionStorage.removeItem('transaction_ai_result')
       router.push('/services/transaction-ai')
     } catch (error) {
       console.error(error)
@@ -242,12 +242,16 @@ export default function TransactionResultPage() {
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
                   {step === 'edit'
-                    ? 'Kết quả xử lý giọng nói'
+                    ? result.source === 'bill'
+                      ? 'Kết quả quét hóa đơn'
+                      : 'Kết quả xử lý giọng nói'
                     : 'Phân loại giao dịch'}
                 </h1>
                 <p className="mt-2 text-muted-foreground">
                   {step === 'edit'
-                    ? 'AI đã phân tích giọng nói của bạn. Vui lòng kiểm tra và chỉnh sửa nếu cần.'
+                    ? result.source === 'bill'
+                      ? 'AI đã phân tích hóa đơn của bạn. Vui lòng kiểm tra và chỉnh sửa nếu cần.'
+                      : 'AI đã phân tích giọng nói của bạn. Vui lòng kiểm tra và chỉnh sửa nếu cần.'
                     : 'Chọn hũ phù hợp cho từng giao dịch để quản lý ngân sách hiệu quả.'}
                 </p>
               </div>

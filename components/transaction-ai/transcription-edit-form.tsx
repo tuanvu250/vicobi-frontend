@@ -75,74 +75,40 @@ export function TranscriptionEditForm({
         onSubmit={form.handleSubmit(onSave)}
         className="w-full space-y-6"
       >
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="font-semibold text-green-700">Thu nhập</h4>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                appendIncome({
-                  amount: 0,
-                  description: '',
-                  quantity: 1,
-                })
-              }
-              className="shadow-none"
-            >
-              Thêm thu nhập
-            </Button>
-          </div>
-          {incomeFields.map((field, index) => (
-            <div
-              key={field.id}
-              className="flex items-start gap-2 rounded-md border p-3"
-            >
-              <div className="grid flex-1 gap-2">
-                <FormField
-                  control={form.control}
-                  name={`transactions.incomes.${index}.description`}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input
-                          placeholder="Mô tả"
-                          {...field}
-                          className="shadow-none"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="flex gap-2">
+        {initialData.source !== 'bill' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-green-700">Thu nhập</h4>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  appendIncome({
+                    amount: 0,
+                    description: '',
+                    quantity: 1,
+                  })
+                }
+                className="shadow-none"
+              >
+                Thêm thu nhập
+              </Button>
+            </div>
+            {incomeFields.map((field, index) => (
+              <div
+                key={field.id}
+                className="flex items-start gap-2 rounded-md border p-3"
+              >
+                <div className="grid flex-1 gap-2">
                   <FormField
                     control={form.control}
-                    name={`transactions.incomes.${index}.amount`}
+                    name={`transactions.incomes.${index}.description`}
                     render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormControl>
-                          <CurrencyInput
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            placeholder="Số tiền"
-                            className="shadow-none"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`transactions.incomes.${index}.quantity`}
-                    render={({ field }) => (
-                      <FormItem className="w-24">
+                      <FormItem>
                         <FormControl>
                           <Input
-                            type="number"
-                            placeholder="Số lượng"
+                            placeholder="Mô tả"
                             {...field}
                             className="shadow-none"
                           />
@@ -151,20 +117,56 @@ export function TranscriptionEditForm({
                       </FormItem>
                     )}
                   />
+                  <div className="flex gap-2">
+                    <FormField
+                      control={form.control}
+                      name={`transactions.incomes.${index}.amount`}
+                      render={({ field }) => (
+                        <FormItem className="flex-1">
+                          <FormControl>
+                            <CurrencyInput
+                              value={field.value}
+                              onValueChange={field.onChange}
+                              placeholder="Số tiền"
+                              className="shadow-none"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`transactions.incomes.${index}.quantity`}
+                      render={({ field }) => (
+                        <FormItem className="w-24">
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="Số lượng"
+                              {...field}
+                              className="shadow-none"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="text-red-500"
+                  onClick={() => removeIncome(index)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="text-red-500"
-                onClick={() => removeIncome(index)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
