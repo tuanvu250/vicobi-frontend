@@ -12,6 +12,7 @@ import {
   Settings,
   PiggyBank,
   MessagesSquareIcon,
+  UserCircle,
 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
@@ -46,7 +47,7 @@ const userMenuItems = [
   {
     name: 'Hồ Sơ',
     url: '/services/profile',
-    icon: BadgeCheck,
+    icon: UserCircle,
   },
   {
     name: 'Cài Đặt',

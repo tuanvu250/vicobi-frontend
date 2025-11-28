@@ -9,6 +9,19 @@ export enum EnumJarTransactionType {
   Unknown = 5,
 }
 
+export enum EnumWalletTransactionType {
+  Deposit = 0,
+  Withdraw = 1,
+  Reconcile = 2,
+  AllocateToJar = 3,
+  ReturnFromJar = 4,
+  ReconcileJar = 5,
+  Deduct = 6,
+  Refund = 7,
+  Added = 8,
+  Unknown = 9,
+}
+
 export enum EnumTransactionType {
   Wallet = 0,
   Jar = 1,
@@ -37,6 +50,12 @@ export interface Transaction {
 export interface JarTransaction {
   jarId: string
   jarTransactionType: EnumJarTransactionType
+  transactionResponse: Transaction
+}
+
+export interface WalletTransaction {
+  walletId: string
+  walletTransactionType: EnumWalletTransactionType
   transactionResponse: Transaction
 }
 
@@ -108,6 +127,21 @@ export interface JarTransactionsResponse {
   metadata: Record<string, unknown> | null
 }
 
+export interface WalletTransactionsResponse {
+  isSuccess: boolean
+  message: string
+  data: {
+    hasNextPage: boolean
+    hasPreviousPage: boolean
+    items: WalletTransaction[]
+    pageNumber: number
+    pageSize: number
+    totalItems: number
+    totalPages: number
+  }
+  metadata: Record<string, unknown> | null
+}
+
 export interface TransactionStatsResponse {
   isSuccess: boolean
   message: string
@@ -136,14 +170,13 @@ export const TransactionService = {
     return response.data
   },
 
-  getJarTransactions: async (
-    jarId: string,
+  searchAllJarsTransactions: async (
     params: ParamsTransactionJars,
   ): Promise<JarTransactionsResponse> => {
     const requestParams = convertParams(params)
-    console.log('Params: ', jarId, requestParams)
+    console.log('Params: ', requestParams)
     const response = await apiService.get<JarTransactionsResponse>(
-      `/api/v1/transactions/jars/${jarId}`,
+      `/api/v1/transactions/jars/search`,
       requestParams,
     )
     return response.data
@@ -165,9 +198,9 @@ export const TransactionService = {
   // Tìm kiếm giao dịch trong ví tiền
   searchWalletTransactions: async (
     params: ParamsTransactionJars,
-  ): Promise<JarTransactionsResponse> => {
+  ): Promise<WalletTransactionsResponse> => {
     const requestParams = convertParams(params)
-    const response = await apiService.get<JarTransactionsResponse>(
+    const response = await apiService.get<WalletTransactionsResponse>(
       `/api/v1/transactions/wallets/search`,
       requestParams,
     )
