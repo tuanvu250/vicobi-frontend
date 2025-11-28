@@ -168,6 +168,7 @@ export const JarService = {
     const response = await apiService.get<JarsResponse>(
       '/api/v1/wallets/me/jars',
     )
+    console.log('Tất cả hũ:', response.data)
     return response.data
   },
 

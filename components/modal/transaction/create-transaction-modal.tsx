@@ -27,11 +27,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { useCreateJarTransaction } from '@/hooks/useJars'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { EnumJarTransactionType } from '@/lib/api/services/fetchTransaction'
 import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { useCreateJarTransaction } from '@/hooks/useTransactions'
 
 const transactionSchema = z.object({
   amount: z.number().min(1, 'Số tiền phải lớn hơn 0'),
@@ -129,6 +129,7 @@ export function CreateTransactionModal({
                         <CurrencyInput
                           value={field.value}
                           onValueChange={field.onChange}
+                          className="shadow-none"
                           autoFocus
                         />
                       </FormControl>
@@ -150,6 +151,7 @@ export function CreateTransactionModal({
                           onChange={(e) =>
                             field.onChange(parseInt(e.target.value))
                           }
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage />
@@ -165,7 +167,11 @@ export function CreateTransactionModal({
                   <FormItem>
                     <FormLabel>Mô tả</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nhập mô tả" {...field} />
+                      <Input
+                        placeholder="Nhập mô tả"
+                        {...field}
+                        className="shadow-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -178,7 +184,11 @@ export function CreateTransactionModal({
                   <FormItem>
                     <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Nhập ghi chú" {...field} />
+                      <Textarea
+                        placeholder="Nhập ghi chú"
+                        {...field}
+                        className="shadow-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -186,14 +196,18 @@ export function CreateTransactionModal({
               />
               <DialogFooter className="gap-2 sm:gap-0">
                 <DialogClose asChild>
-                  <Button type="button" variant="outline" className="w-full">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full shadow-none"
+                  >
                     Hủy
                   </Button>
                 </DialogClose>
                 <Button
                   type="submit"
                   disabled={isPending}
-                  className="w-full text-white"
+                  className="w-full text-white shadow-none"
                   style={{ backgroundColor: color || '#ec4899' }}
                 >
                   {isPending && (

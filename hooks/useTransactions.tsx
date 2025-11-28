@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  CreateJarTransactionAIPayload,
+  CreateJarTransactionPayload,
   ParamsTransactionJars,
   TransactionService,
 } from '@/lib/api/services/fetchTransaction'
@@ -35,7 +37,6 @@ export const useJarTransactionSearch = (jarId: string) => {
   const params: ParamsTransactionJars = {
     pageNumber: page,
     pageSize: 5,
-    isDescending: true,
     query: debouncedSearchQuery,
     fromDate,
     toDate,
@@ -84,4 +85,72 @@ export const useJarTransactionSearch = (jarId: string) => {
     error,
     refetch,
   }
+}
+
+export const useCreateJarTransaction = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CreateJarTransactionPayload) =>
+      TransactionService.createJarTransaction(payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({
+        queryKey: ['jar-transactions', variables.jarId],
+      })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error) => {
+      console.error('Error creating jar transaction:', error)
+    },
+  })
+}
+
+export function useCreateJarTransactionAIIcomes() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CreateJarTransactionAIPayload) =>
+      TransactionService.createJarTransactionAIIcomes(payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({
+        queryKey: ['jar-transactions', variables.jarId],
+      })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error) => {
+      console.error('Error creating jar transaction AI incomes:', error)
+    },
+  })
+}
+
+export function useCreateJarTransactionAIExpenses() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CreateJarTransactionAIPayload) =>
+      TransactionService.createJarTransactionAIExpenses(payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({
+        queryKey: ['jar-transactions', variables.jarId],
+      })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error) => {
+      console.error('Error creating jar transaction AI expenses:', error)
+    },
+  })
+}
+
+export function useGetTransactionStats() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (type: 'monthly' | 'yearly' | 'weekly' | 'daily') =>
+      TransactionService.getTransactionStats(type),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transaction-stats'] })
+    },
+    onError: (error) => {
+      console.error('Error getting transaction stats:', error)
+    },
+  })
 }

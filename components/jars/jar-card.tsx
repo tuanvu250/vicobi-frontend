@@ -111,8 +111,8 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
               </div>
 
               <div className="mt-6">
-                <h3 className="text-3xl font-bold text-white">
-                  ₫{jar.allocatedAmount.toLocaleString()}
+                <h3 className="text-2xl font-bold text-white">
+                  ₫{jar.currentBalance.toLocaleString()}
                 </h3>
               </div>
 
