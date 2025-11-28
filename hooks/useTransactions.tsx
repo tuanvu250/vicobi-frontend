@@ -102,7 +102,7 @@ export const useAllJarsTransactionSearch = () => {
 
   const params: ParamsTransactionJars = {
     pageNumber: page,
-    pageSize: 5,
+    pageSize: 7,
     query: debouncedSearchQuery,
     fromDate,
     toDate,
@@ -167,7 +167,7 @@ export const useWalletTransactionSearch = () => {
 
   const params: ParamsTransactionJars = {
     pageNumber: page,
-    pageSize: 5,
+    pageSize: 7,
     query: debouncedSearchQuery,
     fromDate,
     toDate,

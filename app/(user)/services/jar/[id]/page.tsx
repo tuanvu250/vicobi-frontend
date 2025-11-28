@@ -160,7 +160,10 @@ export default function JarDetailsPage() {
       style={{ backgroundColor: hexToRgba(jar.color || '#ec4899', 0.05) }}
     >
       {/* Header Section */}
-      <motion.div variants={item} className="flex items-center justify-between">
+      <motion.div
+        variants={item}
+        className="z-100 sticky top-0 flex items-center justify-between bg-pink-50 py-2"
+      >
         <div className="flex items-center gap-4">
           <Link href="/services/jar">
             <Button variant="ghost" size="icon" className="hover:bg-black/5">

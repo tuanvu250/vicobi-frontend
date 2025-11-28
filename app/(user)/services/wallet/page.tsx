@@ -16,6 +16,13 @@ import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
 import { useEffect, useState } from 'react'
 import { useGetTransactionStats } from '@/hooks/useTransactions'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 import Link from 'next/link'
 
@@ -25,10 +32,11 @@ const WalletPage = () => {
 
   const { mutateAsync: getTransactionStats, data: statsData } =
     useGetTransactionStats()
+  const [timeRange, setTimeRange] = useState('monthly')
 
   useEffect(() => {
-    getTransactionStats('monthly')
-  }, [])
+    getTransactionStats(timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly')
+  }, [timeRange])
 
   if (isLoading) {
     return (
@@ -96,26 +104,6 @@ const WalletPage = () => {
           </h1>
           <p className="text-gray-500">Quản lý toàn bộ tài chính của bạn</p>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-lg border-none bg-pink-500 text-white hover:bg-pink-600"
-              onClick={() => setIsVoiceModalOpen(true)}
-            >
-              <Mic className="h-5 w-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-lg border-none bg-purple-500 text-white hover:bg-purple-600"
-            >
-              <Newspaper className="h-5 w-5" />
-            </Button>
-          </div>
-          {/* <p className="text-gray-500">Tạo giao dịch nhanh chóng với dịch vụ AI</p> */}
-        </div>
       </motion.div>
 
       {/* Summary Cards */}
@@ -129,16 +117,31 @@ const WalletPage = () => {
       {/* Action Buttons */}
       <WalletActions />
 
-      {/* Monthly Stats */}
+      {/* Stats Section */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-          Thống kê tháng này
-        </h1>
-        <Link href="/services/transaction-history">
-          <Button variant="outline" className="shadow-none">
-            Xem chi tiết
-          </Button>
-        </Link>
+        <div className="flex items-center gap-4">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Thống kê
+          </h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <Select value={timeRange} onValueChange={setTimeRange}>
+            <SelectTrigger className="w-[180px] bg-white shadow-none">
+              <SelectValue placeholder="Chọn thời gian" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">Hôm nay</SelectItem>
+              <SelectItem value="weekly">Tuần này</SelectItem>
+              <SelectItem value="monthly">Tháng này</SelectItem>
+              <SelectItem value="yearly">Năm nay</SelectItem>
+            </SelectContent>
+          </Select>
+          <Link href="/services/transaction-history">
+            <Button variant="outline" className="shadow-none">
+              Xem chi tiết
+            </Button>
+          </Link>
+        </div>
       </div>
       <MonthlyStats stats={statsData?.data} />
 

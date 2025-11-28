@@ -170,6 +170,7 @@ export const TransactionService = {
     return response.data
   },
 
+  // Tìm kiếm tất cả giao dịch liên quan đến hũ tiền
   searchAllJarsTransactions: async (
     params: ParamsTransactionJars,
   ): Promise<JarTransactionsResponse> => {
@@ -192,6 +193,7 @@ export const TransactionService = {
       `/api/v1/transactions/jars/${jarId}/search`,
       requestParams,
     )
+    console.log('Giao dịch của hũ chi tiết: ', response.data)
     return response.data
   },
 

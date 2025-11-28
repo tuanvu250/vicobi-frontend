@@ -23,6 +23,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Switch } from '../ui/switch'
 import { useNotification, useUpdateNotification } from '@/hooks/useNotification'
 import { Bell } from 'lucide-react'
+import { formatDate } from '@/utils/date/formatDate'
 
 const ResetSchema = z
   .object({
@@ -274,27 +275,53 @@ export function SecuritySection() {
               className="overflow-hidden"
             >
               <CardContent className="space-y-4 p-6 pt-0">
-                <div className="flex items-center justify-between space-x-2">
-                  <div className="flex flex-col space-y-1">
-                    <Label
-                      htmlFor="email-notifications"
-                      className="font-medium"
-                    >
-                      Thông báo qua Email
-                    </Label>
-                    <span className="text-sm text-muted-foreground">
-                      Nhận thông báo về các hoạt động quan trọng qua email.
-                    </span>
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 space-y-1">
+                      <Label
+                        htmlFor="email-notifications"
+                        className="font-medium"
+                      >
+                        Thông báo qua Email
+                      </Label>
+                      <p className="text-sm text-muted-foreground">
+                        Nhận thông báo về các hoạt động quan trọng qua email.
+                      </p>
+                    </div>
+                    <Switch
+                      id="email-notifications"
+                      checked={
+                        notificationData?.data?.emailNotificationsEnabled ??
+                        false
+                      }
+                      onCheckedChange={(checked) =>
+                        updateNotification({
+                          emailNotificationsEnabled: checked,
+                        })
+                      }
+                    />
                   </div>
-                  <Switch
-                    id="email-notifications"
-                    checked={
-                      notificationData?.data?.emailNotificationsEnabled ?? false
-                    }
-                    onCheckedChange={(checked) =>
-                      updateNotification({ emailNotificationsEnabled: checked })
-                    }
-                  />
+
+                  <div className="space-y-2 rounded-lg border bg-muted/50 p-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">Email:</span>
+                      <span className="font-medium">
+                        {notificationData?.data.user.email}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">
+                        Lần cuối cập nhật:
+                      </span>
+                      <span>
+                        {formatDate(notificationData?.data.lastUpdatedAt || '')}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">Ngôn ngữ:</span>
+                      <span>Việt Nam</span>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </motion.div>
