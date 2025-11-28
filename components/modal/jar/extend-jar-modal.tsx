@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { Loader2 } from 'lucide-react'
+import { addMonths, addYears, addWeeks } from 'date-fns'
 
 import {
   Dialog,
@@ -37,13 +38,16 @@ import { Textarea } from '@/components/ui/textarea'
 import { useExtendJar } from '@/hooks/useJars'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@/components/ui/currency-input'
-import { EnumJarDuration } from '@/lib/api/services/fetchJars'
+import { EnumJarDuration, Jar } from '@/lib/api/services/fetchJars'
+import { DatePicker } from '@/components/ui/date-picker'
+import { cn } from '@/lib/utils'
 
 const extendJarSchema = z.object({
-  duration: z.string().min(1, 'Vui lòng chọn thời hạn'),
+  duration: z.nativeEnum(EnumJarDuration),
   additionalAmount: z.number().min(0, 'Số tiền phải lớn hơn hoặc bằng 0'),
   description: z.string().min(1, 'Vui lòng nhập mô tả'),
   note: z.string().optional(),
+  endDate: z.date(),
 })
 
 type ExtendJarFormValues = z.infer<typeof extendJarSchema>
@@ -52,7 +56,7 @@ interface ExtendJarModalProps {
   children?: React.ReactNode
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  jarId: string
+  jar: Jar
   color?: string
   onSuccess?: () => void
 }
@@ -61,7 +65,7 @@ export function ExtendJarModal({
   children,
   open,
   onOpenChange,
-  jarId,
+  jar,
   color,
   onSuccess,
 }: ExtendJarModalProps) {
@@ -76,22 +80,81 @@ export function ExtendJarModal({
   const form = useForm<ExtendJarFormValues>({
     resolver: zodResolver(extendJarSchema),
     defaultValues: {
-      duration: '',
+      duration: EnumJarDuration.OneMonth,
       additionalAmount: 0,
       description: '',
       note: '',
+      endDate: new Date(),
     },
   })
+
+  const { watch, setValue } = form
+  const duration = watch('duration')
+  const endDate = watch('endDate')
+
+  // Reset form when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      form.reset({
+        duration: EnumJarDuration.OneMonth,
+        additionalAmount: 0,
+        description: '',
+        note: '',
+        endDate: new Date(),
+      })
+    }
+  }, [isOpen, form])
+
+  // Auto-calculate endDate based on duration
+  useEffect(() => {
+    if (duration === EnumJarDuration.Custom) return
+
+    // Calculate start date for extension: use jar.endDate if it exists, otherwise use today
+    // If jar.endDate is in the past, maybe we should start from today?
+    // The requirement usually is to extend FROM the current end date.
+    // However, if the jar is already expired, extending from the past end date might not make sense if we want to add time from NOW.
+    // But "Extend" usually means adding time to the existing term.
+    // Let's assume we extend from the current end date if it exists, or today if it doesn't.
+    // Wait, if I extend an expired jar, do I want the new end date to be Today + Duration, or OldEndDate + Duration?
+    // If OldEndDate was 1 month ago, adding 1 week would still be in the past.
+    // So if OldEndDate < Today, we should probably start from Today.
+    // Let's use: max(jar.endDate, new Date()) as the base.
+
+    const baseDate =
+      jar.endDate && new Date(jar.endDate) > new Date()
+        ? new Date(jar.endDate)
+        : new Date()
+
+    let newEndDate: Date | undefined
+    switch (duration) {
+      case EnumJarDuration.OneWeek:
+        newEndDate = addWeeks(baseDate, 1)
+        break
+      case EnumJarDuration.OneMonth:
+        newEndDate = addMonths(baseDate, 1)
+        break
+      case EnumJarDuration.SixMonths:
+        newEndDate = addMonths(baseDate, 6)
+        break
+      case EnumJarDuration.OneYear:
+        newEndDate = addYears(baseDate, 1)
+        break
+    }
+    if (newEndDate) {
+      setValue('endDate', newEndDate)
+    }
+  }, [duration, jar.endDate, setValue])
 
   const onSubmit = (values: ExtendJarFormValues) => {
     extendJar(
       {
-        jarId,
+        jarId: jar.id,
         payload: {
-          duration: Number(values.duration) as EnumJarDuration,
+          duration: values.duration,
           additionalAmount: values.additionalAmount,
           description: values.description,
           note: values.note || null,
+          endDate: values.endDate.toISOString().split('T')[0],
         },
       },
       {
@@ -129,8 +192,11 @@ export function ExtendJarModal({
                   <FormItem>
                     <FormLabel>Thời hạn mới</FormLabel>
                     <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      onValueChange={(val) =>
+                        field.onChange(Number(val) as EnumJarDuration)
+                      }
+                      defaultValue={String(field.value)}
+                      value={String(field.value)}
                     >
                       <FormControl>
                         <SelectTrigger className="shadow-none">
@@ -138,19 +204,20 @@ export function ExtendJarModal({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={EnumJarDuration.OneWeek.toString()}>
+                        <SelectItem value={String(EnumJarDuration.OneWeek)}>
                           1 Tuần
                         </SelectItem>
-                        <SelectItem value={EnumJarDuration.OneMonth.toString()}>
+                        <SelectItem value={String(EnumJarDuration.OneMonth)}>
                           1 Tháng
                         </SelectItem>
-                        <SelectItem
-                          value={EnumJarDuration.SixMonths.toString()}
-                        >
+                        <SelectItem value={String(EnumJarDuration.SixMonths)}>
                           6 Tháng
                         </SelectItem>
-                        <SelectItem value={EnumJarDuration.OneYear.toString()}>
+                        <SelectItem value={String(EnumJarDuration.OneYear)}>
                           1 Năm
+                        </SelectItem>
+                        <SelectItem value={String(EnumJarDuration.Custom)}>
+                          Tùy Chỉnh
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -158,6 +225,26 @@ export function ExtendJarModal({
                   </FormItem>
                 )}
               />
+
+              {duration === EnumJarDuration.Custom && (
+                <FormField
+                  control={form.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ngày Kết Thúc</FormLabel>
+                      <FormControl>
+                        <DatePicker
+                          date={field.value}
+                          setDate={field.onChange}
+                          minDate={new Date()}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               <FormField
                 control={form.control}

@@ -5,6 +5,7 @@ import {
   ExtendJarDurationPayload,
   JarService,
   JarsResponse,
+  MinMaxJarResponse,
   SyncJarPayload,
   UpdateJarPayload,
 } from '@/lib/api/services/fetchJars'
@@ -179,4 +180,17 @@ export const useExtendJar = () => {
       console.error('Error extending jar:', error)
     },
   })
+}
+
+// Lấy giá trị lớn nhất và nhỏ nhất của giao dịch trong hũ tiền
+export const useJarStatsMinMax = (jarId: string) => {
+  const { isLoading, isError, data, error, refetch, isFetching } = useQuery({
+    queryKey: ['jar-stats-minmax', jarId],
+    queryFn: () => JarService.getJarStatsMinMax(jarId),
+    select: (data: MinMaxJarResponse) => ({
+      data: data.data,
+    }),
+    enabled: !!jarId,
+  })
+  return { isLoading, isError, data, error, refetch, isFetching }
 }

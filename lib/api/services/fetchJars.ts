@@ -84,12 +84,9 @@ export interface UpdateJarPayload {
   name?: string
   icon?: string
   color?: string
-  targetAmount?: number
-  allocatedAmount?: number
   duration?: EnumJarDuration
   startDate?: string | null
   endDate?: string | null
-  status?: EnumJarStatus
   autoReturnUnused?: boolean
 }
 
@@ -110,6 +107,7 @@ export interface ExtendJarDurationPayload {
   duration: EnumJarDuration
   additionalAmount: number
   note: string | null
+  endDate: string | null
 }
 
 // API response
@@ -127,6 +125,16 @@ export interface ActionJarResponse {
   isSuccess: boolean
   message: string
   data: Jar
+  metadata: Record<string, unknown> | null
+}
+
+export interface MinMaxJarResponse {
+  isSuccess: boolean
+  message: string
+  data: {
+    maxPrice: number
+    minPrice: number
+  }
   metadata: Record<string, unknown> | null
 }
 
@@ -221,10 +229,19 @@ export const JarService = {
     jarId: string,
     payload: ExtendJarDurationPayload,
   ): Promise<ActionJarResponse> => {
+    console.log('Gia hạn thời gian sử dụng của hũ tiền:', payload)
     const response = await apiService.put<
       ActionJarResponse,
       ExtendJarDurationPayload
     >(`/api/v1/wallets/me/jars/${jarId}/extend`, payload)
+    return response.data
+  },
+
+  // Lấy giá trị lớn nhất và nhỏ nhất của giao dịch trong hũ tiền
+  getJarStatsMinMax: async (jarId: string): Promise<MinMaxJarResponse> => {
+    const response = await apiService.get<MinMaxJarResponse>(
+      `api/v1/transactions/jars/${jarId}/price/minmax`,
+    )
     return response.data
   },
 }

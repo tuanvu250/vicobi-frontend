@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useGetJarById, useDeleteJar } from '@/hooks/useJars'
+import { useGetJarById, useDeleteJar, useJarStatsMinMax } from '@/hooks/useJars'
 import { useJarTransactionSearch } from '@/hooks/useTransactions'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -37,7 +37,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ExtendJarModal } from '@/components/modal/jar/extend-jar-modal'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EditJarModal } from '@/components/modal/jar/edit-jar-modal'
 
 const container = {
@@ -63,7 +63,6 @@ export default function JarDetailsPage() {
   const [showEditModal, setShowEditModal] = useState(false)
 
   const { mutate: deleteJar, isPending: isDeleting } = useDeleteJar()
-
   const {
     data: jarData,
     isLoading: isJarLoading,
@@ -294,7 +293,7 @@ export default function JarDetailsPage() {
           jar.expiryNotifiedAt &&
           new Date() >= new Date(jar.endDate) &&
           new Date() <= new Date(jar.expiryNotifiedAt) && (
-            <ExtendJarModal jarId={jarId} color={jar.color}>
+            <ExtendJarModal jar={jar} color={jar.color}>
               <Button
                 size="lg"
                 className="w-full rounded-2xl text-white shadow-none hover:opacity-90"

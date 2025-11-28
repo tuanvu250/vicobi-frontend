@@ -22,7 +22,8 @@ const WalletPage = () => {
   const { data, isLoading, error } = useMyWallet()
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
 
-  const { mutateAsync: getTransactionStats } = useGetTransactionStats()
+  const { mutateAsync: getTransactionStats, data: statsData } =
+    useGetTransactionStats()
 
   useEffect(() => {
     getTransactionStats('monthly')
@@ -128,7 +129,10 @@ const WalletPage = () => {
       <WalletActions />
 
       {/* Monthly Stats */}
-      <MonthlyStats />
+      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+        Thống kê tháng này
+      </h1>
+      <MonthlyStats stats={statsData?.data} />
 
       <VoiceRecordingModal
         open={isVoiceModalOpen}
