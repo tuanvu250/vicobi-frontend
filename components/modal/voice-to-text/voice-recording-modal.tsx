@@ -66,7 +66,10 @@ export function VoiceRecordingModal({
         toast.success('Xử lý thành công', {
           description: 'File ghi âm đã được xử lý thành công.',
         })
-        sessionStorage.setItem('voice_transaction_result', JSON.stringify(data))
+        sessionStorage.setItem(
+          'transaction_ai_result',
+          JSON.stringify({ ...data, source: 'voice' }),
+        )
         onOpenChange(false)
         router.push('/services/transaction-ai/result')
       },

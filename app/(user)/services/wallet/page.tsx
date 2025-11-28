@@ -90,7 +90,7 @@ const WalletPage = () => {
     >
       {/* Header Section */}
       <motion.div variants={item} className="flex items-center justify-between">
-        <div>
+        <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Ví Của Tôi
           </h1>

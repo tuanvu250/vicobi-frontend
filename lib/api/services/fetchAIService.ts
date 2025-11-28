@@ -7,6 +7,14 @@ export interface HealthCheckResponse {
   mongodb?: boolean
 }
 
+export interface HealthCheckBillResponse {
+  status?: string
+  gemini_service?: boolean
+  bill_service?: boolean
+  is_bill_model?: boolean
+  mongodb?: boolean
+}
+
 export interface TransactionItem {
   amount: number
   description: string
@@ -27,10 +35,31 @@ export interface TranscriptionResponse {
   }
   utc_time?: string
   voice_id?: string
+  source?: 'voice' | 'bill'
+}
+
+export interface BillResponse {
+  bill_id?: string
+  total_amount: {
+    expenses: number
+  }
+  transactions: {
+    expenses: TransactionItem[]
+  }
+  money_type?: string
+  utc_time?: string
+  processing_time?: number
+  tokens_used?: number
+}
+
+export interface errorResponse {
+  error: {
+    detail: string
+  }
 }
 
 export const AIService = {
-  //Kiểm tra trạng thái hoạt động của service
+  //Kiểm tra trạng thái hoạt động của service Voice
   fetchHealthCheck: async (): Promise<HealthCheckResponse> => {
     const response = await apiAIService.get<HealthCheckResponse>(
       '/api/v1/ai/voices/health',
@@ -46,9 +75,25 @@ export const AIService = {
       '/api/v1/ai/voices/process',
       formData,
     )
-    console.log('AIService.processAudioFile response:', response.data)
     return response.data
   },
 
-  //Lấy danh sách voice records của user hiện tại với phân trang
+  //Kiểm tra trạng thái hoạt động của service Bill
+  fetchHealthCheckBill: async (): Promise<HealthCheckBillResponse> => {
+    const response = await apiAIService.get<HealthCheckBillResponse>(
+      '/api/v1/ai/bills/health',
+    )
+    return response.data
+  },
+
+  //Xử lý file ảnh với trích xuất dữ liệu theo schema
+  processAudioFileBill: async (file: File): Promise<BillResponse> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await apiAIService.post<BillResponse>(
+      '/api/v1/ai/bills/extract',
+      formData,
+    )
+    return response.data
+  },
 }

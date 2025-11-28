@@ -1,4 +1,5 @@
 import { TranscriptionResponse } from '@/lib/api/services/fetchAIService'
+import { cn } from '@/lib/utils'
 
 interface TranscriptionResultViewProps {
   result: TranscriptionResponse
@@ -17,13 +18,20 @@ export function TranscriptionResultView({
   return (
     <div className="w-full space-y-6">
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-lg bg-green-50 p-4 text-center">
-          <p className="text-sm font-medium text-green-600">Thu nhập</p>
-          <p className="text-lg font-bold text-green-700">
-            {formatCurrency(result.total_amount.incomes)}
-          </p>
-        </div>
-        <div className="rounded-lg bg-red-50 p-4 text-center">
+        {result.source !== 'bill' && (
+          <div className="rounded-lg bg-green-50 p-4 text-center">
+            <p className="text-sm font-medium text-green-600">Thu nhập</p>
+            <p className="text-lg font-bold text-green-700">
+              {formatCurrency(result.total_amount.incomes)}
+            </p>
+          </div>
+        )}
+        <div
+          className={cn(
+            'rounded-lg bg-red-50 p-4 text-center',
+            result.source === 'bill' && 'col-span-2',
+          )}
+        >
           <p className="text-sm font-medium text-red-600">Chi tiêu</p>
           <p className="text-lg font-bold text-red-700">
             {formatCurrency(result.total_amount.expenses)}
@@ -31,7 +39,7 @@ export function TranscriptionResultView({
         </div>
       </div>
 
-      {result.transactions.incomes.length > 0 && (
+      {result.source !== 'bill' && result.transactions.incomes.length > 0 && (
         <div>
           <h4 className="mb-2 font-semibold text-gray-700">
             Chi tiết thu nhập
