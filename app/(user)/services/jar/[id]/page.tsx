@@ -232,6 +232,7 @@ export default function JarDetailsPage() {
 
           <EditJarModal
             jar={jar}
+            color={jar.color}
             open={showEditModal}
             onOpenChange={setShowEditModal}
           />
@@ -260,7 +261,7 @@ export default function JarDetailsPage() {
 
       {/* Actions */}
       <motion.div variants={item} className="flex flex-col gap-2 md:flex-row">
-        <ActionJarModal mode="deposit" jarId={jarId}>
+        <ActionJarModal mode="deposit" jarId={jarId} color={jar.color}>
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -270,7 +271,7 @@ export default function JarDetailsPage() {
           </Button>
         </ActionJarModal>
 
-        <ActionJarModal mode="withdraw" jarId={jarId}>
+        <ActionJarModal mode="withdraw" jarId={jarId} color={jar.color}>
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -280,7 +281,7 @@ export default function JarDetailsPage() {
           </Button>
         </ActionJarModal>
 
-        <ActionJarModal mode="sync" jarId={jarId}>
+        <ActionJarModal mode="sync" jarId={jarId} color={jar.color}>
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -293,7 +294,7 @@ export default function JarDetailsPage() {
           jar.expiryNotifiedAt &&
           new Date() >= new Date(jar.endDate) &&
           new Date() <= new Date(jar.expiryNotifiedAt) && (
-            <ExtendJarModal jarId={jarId}>
+            <ExtendJarModal jarId={jarId} color={jar.color}>
               <Button
                 size="lg"
                 className="w-full rounded-2xl text-white shadow-none hover:opacity-90"

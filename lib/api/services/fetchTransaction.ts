@@ -1,4 +1,3 @@
-import { boolean } from 'zod'
 import apiService, { RequestParams } from '../core'
 
 export enum EnumJarTransactionType {
@@ -53,21 +52,31 @@ export interface CreateJarTransactionPayload {
 }
 
 export interface ParamsTransactionJars {
+  query?: string
   pageNumber: number
   pageSize: number
-  isDescending: boolean
-  query?: string
   fromDate?: Date
   toDate?: Date
   minAmount?: number
   maxAmount?: number
 }
 
+export interface itemJarTransactionAI {
+  amount: number
+  quantity: number
+  description: string
+}
+
+export interface CreateJarTransactionAIPayload {
+  jarId: string | null
+  totalAmount: number
+  items: itemJarTransactionAI[]
+}
+
 const convertParams = (params: ParamsTransactionJars): RequestParams => {
   return {
     pageNumber: params.pageNumber || 1,
     pageSize: params.pageSize || 10,
-    isDescending: params.isDescending || true,
     query: params.query,
     fromDate: params.fromDate?.toISOString(),
     toDate: params.toDate?.toISOString(),
@@ -99,6 +108,22 @@ export interface JarTransactionsResponse {
   metadata: Record<string, unknown> | null
 }
 
+export interface TransactionStatsResponse {
+  isSuccess: boolean
+  message: string
+  data: {
+    id: string
+    transactionCount: number
+    totalIncome: number
+    totalExpense: number
+    averageTransaction: number
+    largestTransaction: number
+    smallestTransaction: number
+    periodType: number
+  }
+  metadata: Record<string, unknown> | null
+}
+
 export const TransactionService = {
   // Tạo giao dịch liên quan đến hũ tiền
   createJarTransaction: async (
@@ -111,7 +136,6 @@ export const TransactionService = {
     return response.data
   },
 
-  // Lấy giao dịch liên quan đến hũ tiền
   getJarTransactions: async (
     jarId: string,
     params: ParamsTransactionJars,
@@ -122,21 +146,65 @@ export const TransactionService = {
       `/api/v1/transactions/jars/${jarId}`,
       requestParams,
     )
-    console.log('Tổng giao dịch: ', response.data)
     return response.data
   },
 
+  // Tìm kiếm giao dịch liên quan đến hũ tiền
   searchJarTransactions: async (
     jarId: string,
     params: ParamsTransactionJars,
   ): Promise<JarTransactionsResponse> => {
     const requestParams = convertParams(params)
-    console.log('Params: ', jarId, requestParams)
     const response = await apiService.get<JarTransactionsResponse>(
       `/api/v1/transactions/jars/${jarId}/search`,
       requestParams,
     )
-    console.log('Tổng giao dịch: ', response.data)
+    return response.data
+  },
+
+  // Tìm kiếm giao dịch trong ví tiền
+  searchWalletTransactions: async (
+    params: ParamsTransactionJars,
+  ): Promise<JarTransactionsResponse> => {
+    const requestParams = convertParams(params)
+    const response = await apiService.get<JarTransactionsResponse>(
+      `/api/v1/transactions/wallets/search`,
+      requestParams,
+    )
+    return response.data
+  },
+
+  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Incomes
+  createJarTransactionAIIcomes: async (
+    payload: CreateJarTransactionAIPayload,
+  ): Promise<ActionTransactionResponse> => {
+    console.log('Nạp hũ thu nhập: ', payload)
+    const response = await apiService.post<
+      ActionTransactionResponse,
+      CreateJarTransactionAIPayload
+    >(`/api/v1/transactions/jars/ai/voice/incomes`, payload)
+    return response.data
+  },
+
+  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Expenses
+  createJarTransactionAIExpenses: async (
+    payload: CreateJarTransactionAIPayload,
+  ): Promise<ActionTransactionResponse> => {
+    const response = await apiService.post<
+      ActionTransactionResponse,
+      CreateJarTransactionAIPayload
+    >(`/api/v1/transactions/jars/ai/voice/expenses`, payload)
+    return response.data
+  },
+
+  // Thống kê giao dịch của hũ dựa trên các loại: type = daily, weekly, monthly, yearly
+  getTransactionStats: async (
+    type: 'daily' | 'weekly' | 'monthly' | 'yearly',
+  ): Promise<TransactionStatsResponse> => {
+    const response = await apiService.get<TransactionStatsResponse>(
+      `/api/v1/reports/transactions?type=${type}`,
+    )
+    console.log('Stats: ', response.data)
     return response.data
   },
 }

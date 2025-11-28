@@ -10,6 +10,7 @@ interface DualRangeSliderProps {
   value: [number, number]
   onValueChange: (value: [number, number]) => void
   className?: string
+  color?: string
 }
 
 export const DualRangeSlider = ({
@@ -19,6 +20,7 @@ export const DualRangeSlider = ({
   value,
   onValueChange,
   className,
+  color,
 }: DualRangeSliderProps) => {
   const [minVal, maxVal] = value
   const minValRef = React.useRef(minVal)
@@ -95,7 +97,11 @@ export const DualRangeSlider = ({
 
       <div className="relative w-full">
         <div className="absolute z-[1] h-2 w-full rounded bg-gray-200" />
-        <div ref={range} className="absolute z-[2] h-2 rounded bg-primary" />
+        <div
+          ref={range}
+          className="absolute z-[2] h-2 rounded"
+          style={{ backgroundColor: color || '#ec4899' }}
+        />
       </div>
     </div>
   )

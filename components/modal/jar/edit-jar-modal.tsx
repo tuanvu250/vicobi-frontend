@@ -77,6 +77,7 @@ type EditJarFormValues = z.infer<typeof editJarSchema>
 interface EditJarModalProps {
   children?: React.ReactNode
   jar: Jar
+  color?: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -84,6 +85,7 @@ interface EditJarModalProps {
 export function EditJarModal({
   children,
   jar,
+  color,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: EditJarModalProps) {
@@ -202,7 +204,7 @@ export function EditJarModal({
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-16 w-16 rounded-full p-2"
+                        className="h-16 w-16 rounded-full p-2 shadow-none"
                         onClick={() =>
                           !isTemplate &&
                           setIsEmojiPickerOpen(!isEmojiPickerOpen)
@@ -252,6 +254,7 @@ export function EditJarModal({
                       placeholder="Nhập tên hũ"
                       {...field}
                       disabled={isTemplate}
+                      className="shadow-none"
                     />
                   </FormControl>
                   <FormMessage />
@@ -274,7 +277,7 @@ export function EditJarModal({
                       value={String(field.value)}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="shadow-none">
                           <SelectValue placeholder="Chọn thời hạn" />
                         </SelectTrigger>
                       </FormControl>
@@ -364,7 +367,7 @@ export function EditJarModal({
                       disabled={isTemplate}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-[50px]">
+                        <SelectTrigger className="h-[50px] shadow-none">
                           <SelectValue placeholder="Chọn màu sắc" />
                         </SelectTrigger>
                       </FormControl>
@@ -400,6 +403,7 @@ export function EditJarModal({
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
+                        className="shadow-none"
                       />
                     </FormControl>
                   </FormItem>
@@ -408,7 +412,12 @@ export function EditJarModal({
             </div>
 
             <DialogFooter>
-              <Button type="submit" className="w-full" disabled={isPending}>
+              <Button
+                type="submit"
+                className="w-full text-white shadow-none hover:opacity-90"
+                style={{ backgroundColor: color || '#ec4899' }}
+                disabled={isPending}
+              >
                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Lưu Thay Đổi
               </Button>

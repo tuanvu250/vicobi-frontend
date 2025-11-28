@@ -441,7 +441,7 @@ export function CreateJarModal({
                   <button
                     key={template.name}
                     onClick={() => handleTemplateSelect(template)}
-                    className="flex items-center justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all hover:border-pink-200 hover:shadow-md"
+                    className="flex items-center justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-none transition-all hover:border-border"
                   >
                     <div className="flex items-center gap-4">
                       <div
@@ -504,7 +504,7 @@ export function CreateJarModal({
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-16 w-16 rounded-full p-2"
+                            className="h-16 w-16 rounded-full p-2 shadow-none hover:border-border"
                             onClick={() =>
                               setIsEmojiPickerOpen(!isEmojiPickerOpen)
                             }
@@ -548,7 +548,11 @@ export function CreateJarModal({
                     <FormItem>
                       <FormLabel>Tên Hũ</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập tên hũ" {...field} />
+                        <Input
+                          placeholder="Nhập tên hũ"
+                          className="shadow-none"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -568,6 +572,7 @@ export function CreateJarModal({
                           <CurrencyInput
                             value={field.value || 0}
                             onValueChange={field.onChange}
+                            className="shadow-none"
                           />
                         </FormControl>
                         <FormMessage />
@@ -585,6 +590,7 @@ export function CreateJarModal({
                           <CurrencyInput
                             value={field.value || 0}
                             onValueChange={field.onChange}
+                            className="shadow-none"
                           />
                         </FormControl>
                         <FormMessage />
@@ -606,7 +612,7 @@ export function CreateJarModal({
                         defaultValue={String(field.value)}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="shadow-none">
                             <SelectValue placeholder="Chọn thời hạn" />
                           </SelectTrigger>
                         </FormControl>
@@ -701,7 +707,7 @@ export function CreateJarModal({
                           value={field.value}
                         >
                           <FormControl>
-                            <SelectTrigger className="h-[50px]">
+                            <SelectTrigger className="h-[50px] shadow-none">
                               <SelectValue placeholder="Chọn màu sắc" />
                             </SelectTrigger>
                           </FormControl>
@@ -730,17 +736,18 @@ export function CreateJarModal({
                   render={({ field }) => (
                     <FormItem
                       className={cn(
-                        'flex flex-row items-center justify-between rounded-lg border p-3',
+                        'flex flex-row items-center justify-between rounded-lg border p-2',
                         !selectedTemplate && 'mt-8',
                       )}
                     >
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">
+                        <FormLabel className="text-sm">
                           Tự Động Hoàn Tiền
                         </FormLabel>
                       </div>
                       <FormControl>
                         <Switch
+                          className="shadow-none"
                           checked={field.value}
                           onCheckedChange={field.onChange}
                         />
@@ -758,6 +765,7 @@ export function CreateJarModal({
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="shadow-none"
                     onClick={addThreshold}
                   >
                     <Plus className="mr-2 h-4 w-4" />
