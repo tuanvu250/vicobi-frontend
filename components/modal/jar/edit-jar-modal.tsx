@@ -40,7 +40,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Switch } from '@/components/ui/switch'
-import { addMonths, addYears, addWeeks } from 'date-fns'
+import { addMonths, addYears, addWeeks, format } from 'date-fns'
 import { Picker, EmojiType } from 'ms-3d-emoji-picker'
 
 // --- Constants ---
@@ -160,13 +160,8 @@ export function EditJarModal({
     updateJar(
       {
         ...values,
-        startDate: values.startDate.toISOString().split('T')[0],
-        endDate: values.endDate
-          ? values.endDate.toISOString().split('T')[0]
-          : null,
-        status: jar.status,
-        targetAmount: jar.targetAmount,
-        allocatedAmount: jar.allocatedAmount,
+        startDate: format(values.startDate, 'yyyy-MM-dd'),
+        endDate: values.endDate ? format(values.endDate, 'yyyy-MM-dd') : null,
         duration: values.duration,
         autoReturnUnused: values.autoReturnUnused,
       },
@@ -174,6 +169,7 @@ export function EditJarModal({
         onSuccess: () => {
           toast.success('Cập nhật hũ thành công')
           setOpen(false)
+          window.location.reload()
         },
         onError: () => {
           toast.error('Cập nhật hũ thất bại')

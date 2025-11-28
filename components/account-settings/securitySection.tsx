@@ -20,6 +20,9 @@ import { PasswordRequirement } from '../auth/passwordRequirement'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Switch } from '../ui/switch'
+import { useNotification, useUpdateNotification } from '@/hooks/useNotification'
+import { Bell } from 'lucide-react'
 
 const ResetSchema = z
   .object({
@@ -50,6 +53,11 @@ export function SecuritySection() {
   const { mutate: deleteProfile } = useDeleteUserProfile()
   const [isPasswordSectionOpen, setIsPasswordSectionOpen] = useState(false)
   const [isDeleteSectionOpen, setIsDeleteSectionOpen] = useState(false)
+  const [isNotificationSectionOpen, setIsNotificationSectionOpen] =
+    useState(false)
+
+  const { data: notificationData } = useNotification()
+  const { mutate: updateNotification } = useUpdateNotification()
 
   const {
     register,
@@ -228,6 +236,66 @@ export function SecuritySection() {
                 >
                   Khóa tài khoản
                 </Button>
+              </CardContent>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Card>
+
+      <Card>
+        <CardHeader
+          className="cursor-pointer transition-colors hover:bg-muted/50"
+          onClick={() =>
+            setIsNotificationSectionOpen(!isNotificationSectionOpen)
+          }
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Cài đặt thông báo</CardTitle>
+              <CardDescription className="mt-1.5">
+                Quản lý cách bạn nhận thông báo từ chúng tôi.
+              </CardDescription>
+            </div>
+            <motion.div
+              animate={{ rotate: isNotificationSectionOpen ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ChevronDown className="h-5 w-5 text-muted-foreground" />
+            </motion.div>
+          </div>
+        </CardHeader>
+        <AnimatePresence>
+          {isNotificationSectionOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="overflow-hidden"
+            >
+              <CardContent className="space-y-4 p-6 pt-0">
+                <div className="flex items-center justify-between space-x-2">
+                  <div className="flex flex-col space-y-1">
+                    <Label
+                      htmlFor="email-notifications"
+                      className="font-medium"
+                    >
+                      Thông báo qua Email
+                    </Label>
+                    <span className="text-sm text-muted-foreground">
+                      Nhận thông báo về các hoạt động quan trọng qua email.
+                    </span>
+                  </div>
+                  <Switch
+                    id="email-notifications"
+                    checked={
+                      notificationData?.data?.emailNotificationsEnabled ?? false
+                    }
+                    onCheckedChange={(checked) =>
+                      updateNotification({ emailNotificationsEnabled: checked })
+                    }
+                  />
+                </div>
               </CardContent>
             </motion.div>
           )}

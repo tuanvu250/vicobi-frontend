@@ -5,8 +5,10 @@ import {
   ExtendJarDurationPayload,
   JarService,
   JarsResponse,
+  MinMaxJarResponse,
   SyncJarPayload,
   UpdateJarPayload,
+  UpdateJarThresholdPayload,
 } from '@/lib/api/services/fetchJars'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -177,6 +179,63 @@ export const useExtendJar = () => {
     },
     onError: (error) => {
       console.error('Error extending jar:', error)
+    },
+  })
+}
+
+// Lấy giá trị lớn nhất và nhỏ nhất của giao dịch trong hũ tiền
+export const useJarStatsMinMax = (jarId: string) => {
+  const { isLoading, isError, data, error, refetch, isFetching } = useQuery({
+    queryKey: ['jar-stats-minmax', jarId],
+    queryFn: () => JarService.getJarStatsMinMax(jarId),
+    select: (data: MinMaxJarResponse) => ({
+      data: data.data,
+    }),
+    enabled: !!jarId,
+  })
+  return { isLoading, isError, data, error, refetch, isFetching }
+}
+
+// Cập nhật ngưỡng cảnh báo cho hũ tiền
+export const useUpdateJarThreshold = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      jarId,
+      thresholdId,
+      payload,
+    }: {
+      jarId: string
+      thresholdId: string
+      payload: UpdateJarThresholdPayload
+    }) => JarService.updateJarThreshold(jarId, thresholdId, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error) => {
+      console.error('Error updating jar threshold:', error)
+    },
+  })
+}
+
+// Xóa ngưỡng cảnh báo cho hũ tiền
+export const useDeleteJarThreshold = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      jarId,
+      thresholdId,
+    }: {
+      jarId: string
+      thresholdId: string
+    }) => JarService.deleteJarThreshold(jarId, thresholdId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error) => {
+      console.error('Error deleting jar threshold:', error)
     },
   })
 }
