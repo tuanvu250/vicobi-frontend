@@ -17,6 +17,7 @@ import { MonthlyStats } from './components/monthly-stats'
 import { useEffect, useState } from 'react'
 import { useGetTransactionStats } from '@/hooks/useTransactions'
 import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
+import Link from 'next/link'
 
 const WalletPage = () => {
   const { data, isLoading, error } = useMyWallet()
@@ -129,9 +130,16 @@ const WalletPage = () => {
       <WalletActions />
 
       {/* Monthly Stats */}
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-        Thống kê tháng này
-      </h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          Thống kê tháng này
+        </h1>
+        <Link href="/services/transaction-history">
+          <Button variant="outline" className="shadow-none">
+            Xem chi tiết
+          </Button>
+        </Link>
+      </div>
       <MonthlyStats stats={statsData?.data} />
 
       <VoiceRecordingModal

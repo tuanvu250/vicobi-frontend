@@ -34,6 +34,7 @@ export enum EnumJarStatus {
 }
 
 export interface budgetThreshold {
+  id?: string
   amount: number | undefined
 }
 
@@ -88,6 +89,7 @@ export interface UpdateJarPayload {
   startDate?: string | null
   endDate?: string | null
   autoReturnUnused?: boolean
+  budgetThresholds?: budgetThreshold[]
 }
 
 export interface ActionJarPayload {
@@ -108,6 +110,10 @@ export interface ExtendJarDurationPayload {
   additionalAmount: number
   note: string | null
   endDate: string | null
+}
+
+export interface UpdateJarThresholdPayload {
+  amount: number
 }
 
 // API response
@@ -241,6 +247,33 @@ export const JarService = {
   getJarStatsMinMax: async (jarId: string): Promise<MinMaxJarResponse> => {
     const response = await apiService.get<MinMaxJarResponse>(
       `api/v1/transactions/jars/${jarId}/price/minmax`,
+    )
+    return response.data
+  },
+
+  //Cập nhật ngưỡng cảnh báo cho hũ tiền
+  updateJarThreshold: async (
+    jarId: string,
+    thresholdId: string,
+    payload: UpdateJarThresholdPayload,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.put<
+      ActionJarResponse,
+      UpdateJarThresholdPayload
+    >(
+      `/api/v1/wallets/me/jars/${jarId}/budget-threshold/${thresholdId}`,
+      payload,
+    )
+    return response.data
+  },
+
+  //Xóa ngưỡng cảnh báo cho hũ tiền
+  deleteJarThreshold: async (
+    jarId: string,
+    thresholdId: string,
+  ): Promise<ActionJarResponse> => {
+    const response = await apiService.delete<ActionJarResponse>(
+      `/api/v1/wallets/me/jars/${jarId}/budget-threshold/${thresholdId}`,
     )
     return response.data
   },

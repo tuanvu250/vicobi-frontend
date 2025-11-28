@@ -20,7 +20,9 @@ import {
   RefreshCw,
   Edit,
   Trash,
+  Bell,
 } from 'lucide-react'
+
 import Link from 'next/link'
 import Image from 'next/image'
 import { JarSummary } from '@/components/jars/jar-summary'
@@ -39,6 +41,7 @@ import { ExtendJarModal } from '@/components/modal/jar/extend-jar-modal'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useEffect, useState } from 'react'
 import { EditJarModal } from '@/components/modal/jar/edit-jar-modal'
+import { BudgetThresholdsModal } from '@/components/modal/jar/budget-thresholds-modal'
 
 const container = {
   hidden: { opacity: 0 },
@@ -303,6 +306,16 @@ export default function JarDetailsPage() {
               </Button>
             </ExtendJarModal>
           )}
+
+        <BudgetThresholdsModal jar={jar}>
+          <Button
+            size="lg"
+            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+          >
+            <Bell className="mr-2 h-5 w-5" /> Ngưỡng Cảnh Báo
+          </Button>
+        </BudgetThresholdsModal>
       </motion.div>
 
       {/* Toolbar */}
