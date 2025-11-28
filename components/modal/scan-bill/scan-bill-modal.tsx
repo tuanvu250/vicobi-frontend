@@ -1,0 +1,309 @@
+/* eslint-disable @next/next/no-img-element */
+'use client'
+
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { useDropzone } from 'react-dropzone'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Spinner } from '@/components/ui/spinner'
+import { toast } from 'sonner'
+import { useHealthCheckBill, useScanBill } from '@/hooks/useAIService'
+import { Upload, FileText } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import ReactCrop, {
+  Crop,
+  PixelCrop,
+  centerCrop,
+  makeAspectCrop,
+} from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
+import getCroppedImg from '@/lib/canvasUtils'
+import { errorResponse } from '@/lib/api/services/fetchAIService'
+
+interface ScanBillModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+function centerAspectCrop(
+  mediaWidth: number,
+  mediaHeight: number,
+  aspect: number,
+) {
+  return centerCrop(
+    makeAspectCrop(
+      {
+        unit: '%',
+        width: 90,
+      },
+      aspect,
+      mediaWidth,
+      mediaHeight,
+    ),
+    mediaWidth,
+    mediaHeight,
+  )
+}
+
+export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
+  const router = useRouter()
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [isHealthy, setIsHealthy] = useState(false)
+  const [crop, setCrop] = useState<Crop>()
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  const {
+    data: healthCheck,
+    isLoading: isCheckingHealth,
+    error,
+  } = useHealthCheckBill()
+
+  const { mutate: scanBill, isPending: isScanning } = useScanBill()
+
+  const checkHealth = useCallback(() => {
+    if (error) {
+      toast.error('Lỗi kết nối', {
+        description: 'Không thể kết nối đến dịch vụ AI. Vui lòng thử lại sau.',
+      })
+      setIsHealthy(false)
+      return
+    }
+
+    const healthy =
+      healthCheck?.status === 'healthy' &&
+      healthCheck.gemini_service === true &&
+      healthCheck.bill_service === true &&
+      healthCheck.mongodb === true
+    setIsHealthy(healthy)
+  }, [healthCheck, error])
+
+  useEffect(() => {
+    if (open) {
+      checkHealth()
+    } else {
+      setFile(null)
+      setPreview(null)
+      setCrop(undefined)
+      setCompletedCrop(undefined)
+    }
+  }, [open, checkHealth])
+
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    const { width, height } = e.currentTarget
+    // Initialize crop to cover most of the image, centered
+    setCrop(centerAspectCrop(width, height, 16 / 9))
+  }
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const selectedFile = acceptedFiles[0]
+    if (selectedFile) {
+      setFile(selectedFile)
+      const objectUrl = URL.createObjectURL(selectedFile)
+      setPreview(objectUrl)
+    }
+  }, [])
+
+  const {
+    getRootProps,
+    getInputProps,
+    isDragActive,
+    open: openDropzone,
+  } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
+    },
+    maxFiles: 1,
+    maxSize: 5 * 1024 * 1024, // 5MB
+    disabled: !isHealthy || isScanning,
+    noClick: preview ? true : false,
+    noKeyboard: preview ? true : false,
+    onDropRejected: (fileRejections) => {
+      const error = fileRejections[0]?.errors[0]
+      if (error?.code === 'file-too-large') {
+        toast.error('File quá lớn', {
+          description: 'Vui lòng chọn ảnh có dung lượng dưới 5MB.',
+        })
+      } else {
+        toast.error('Lỗi', {
+          description: 'Không thể tải ảnh lên. Vui lòng thử lại.',
+        })
+      }
+    },
+  })
+
+  const handleProcess = async () => {
+    if (!file || !preview || !completedCrop || !imgRef.current) return
+
+    try {
+      const image = imgRef.current
+      const scaleX = image.naturalWidth / image.width
+      const scaleY = image.naturalHeight / image.height
+
+      const actualCrop = {
+        x: completedCrop.x * scaleX,
+        y: completedCrop.y * scaleY,
+        width: completedCrop.width * scaleX,
+        height: completedCrop.height * scaleY,
+      }
+
+      const croppedImage = await getCroppedImg(preview, actualCrop)
+
+      if (!croppedImage) {
+        toast.error('Lỗi', {
+          description: 'Không thể cắt ảnh.',
+        })
+        return
+      }
+
+      scanBill(croppedImage, {
+        onSuccess: (data) => {
+          toast.success('Xử lý thành công', {
+            description: 'Hóa đơn đã được xử lý thành công.',
+          })
+
+          // Transform BillResponse to TranscriptionResponse format for compatibility
+          const result = {
+            total_amount: {
+              expenses: data.total_amount.expenses,
+              incomes: 0,
+            },
+            transactions: {
+              expenses: data.transactions.expenses,
+              incomes: [],
+            },
+            processing_time: data.processing_time,
+            tokens_used: data.tokens_used,
+            source: 'bill',
+          }
+
+          sessionStorage.setItem(
+            'transaction_ai_result',
+            JSON.stringify(result),
+          )
+          onOpenChange(false)
+          router.push('/services/transaction-ai/result')
+        },
+        onError: (error: errorResponse) => {
+          toast.error('Lỗi', {
+            description: error?.error?.detail || 'Không thể xử lý hóa đơn.',
+          })
+        },
+      })
+    } catch (e) {
+      console.error(e)
+      toast.error('Lỗi', {
+        description: 'Đã xảy ra lỗi khi xử lý ảnh.',
+      })
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle className="text-left text-xl font-bold">
+            Quét hóa đơn
+          </DialogTitle>
+          <p className="text-left text-sm text-gray-400">
+            Tải lên ảnh hóa đơn của bạn. AI sẽ tự động trích xuất thông tin giao
+            dịch.
+          </p>
+          {isCheckingHealth && (
+            <p className="flex items-center gap-2 text-left text-sm text-gray-500">
+              <Spinner className="h-4 w-4" />
+              Đang kiểm tra dịch vụ...
+            </p>
+          )}
+          {!isCheckingHealth && !isHealthy && (
+            <p className="text-left text-sm text-red-500">
+              Dịch vụ AI hiện không khả dụng.
+            </p>
+          )}
+        </DialogHeader>
+
+        <input {...getInputProps()} className="hidden" />
+
+        {preview ? (
+          <div className="mt-4 flex flex-col gap-4">
+            <div className="relative flex w-full justify-center overflow-hidden rounded-md bg-black">
+              <ReactCrop
+                crop={crop}
+                onChange={(_, percentCrop) => setCrop(percentCrop)}
+                onComplete={(c) => setCompletedCrop(c)}
+                className="max-h-[60vh]"
+              >
+                <img
+                  ref={imgRef}
+                  alt="Crop me"
+                  src={preview}
+                  onLoad={onImageLoad}
+                  className="max-h-[60vh] max-w-full object-contain"
+                />
+              </ReactCrop>
+            </div>
+
+            <div className="flex items-center justify-end gap-4">
+              <button
+                onClick={openDropzone}
+                className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+              >
+                <Upload className="h-4 w-4" />
+                Chọn ảnh khác
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div
+            {...getRootProps()}
+            className={cn(
+              'mt-4 flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:bg-gray-100',
+              isDragActive && 'border-primary bg-primary/5',
+              (!isHealthy || isScanning) && 'pointer-events-none opacity-50',
+            )}
+          >
+            <div className="flex flex-col items-center gap-2 p-8 text-center">
+              <div className="rounded-full bg-gray-100 p-4">
+                <Upload className="h-6 w-6 text-gray-500" />
+              </div>
+              <p className="text-sm font-medium text-gray-700">
+                Kéo thả hoặc click để tải lên
+              </p>
+              <p className="text-xs text-gray-500">
+                Hỗ trợ PNG, JPG, JPEG, WEBP (Tối đa 5MB)
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            onClick={() => onOpenChange(false)}
+            className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
+          >
+            Hủy
+          </button>
+          <button
+            onClick={handleProcess}
+            disabled={!isHealthy || !file || isScanning}
+            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {isScanning ? (
+              <Spinner className="h-4 w-4" />
+            ) : (
+              <FileText className="h-4 w-4" />
+            )}
+            {isScanning ? 'Đang xử lý...' : 'Xử lý hóa đơn'}
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
