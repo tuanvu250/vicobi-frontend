@@ -142,7 +142,7 @@ export function TranscriptionEditForm({
                         <FormControl>
                           <Input
                             type="number"
-                            placeholder="SL"
+                            placeholder="Số lượng"
                             {...field}
                             className="shadow-none"
                           />
@@ -233,7 +233,7 @@ export function TranscriptionEditForm({
                         <FormControl>
                           <Input
                             type="number"
-                            placeholder="SL"
+                            placeholder="Số lượng"
                             {...field}
                             className="shadow-none"
                           />

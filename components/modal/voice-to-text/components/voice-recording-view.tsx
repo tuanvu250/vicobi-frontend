@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Mic, X } from 'lucide-react'
+import { CircleStop, Mic } from 'lucide-react'
 
 interface VoiceRecordingViewProps {
   isRecording: boolean
@@ -61,7 +61,11 @@ export function VoiceRecordingView({
           onClick={isRecording ? onStopRecording : onStartRecording}
           disabled={isBlocked}
         >
-          <Mic className="h-4 w-4" />
+          {isRecording ? (
+            <CircleStop className="h-4 w-4" />
+          ) : (
+            <Mic className="h-4 w-4" />
+          )}
           {isRecording ? 'Dừng lại' : 'Bắt đầu'}
         </Button>
 

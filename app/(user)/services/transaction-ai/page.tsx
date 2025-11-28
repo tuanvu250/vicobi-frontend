@@ -58,12 +58,9 @@ export default function TransactionAIPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {/* Voice AI Card - Featured */}
           <Card
-            className="group relative cursor-pointer overflow-hidden border-2 bg-gradient-to-br from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
+            className="group relative cursor-pointer overflow-hidden border-2 from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
             onClick={() => setIsVoiceModalOpen(true)}
           >
-            <div className="absolute right-0 top-0 -mr-8 -mt-8 opacity-10 transition-opacity group-hover:opacity-20">
-              <Mic className="h-48 w-48" />
-            </div>
             <CardHeader className="relative z-10">
               <div className="mb-2 flex items-start justify-between">
                 <div className="rounded-lg bg-gradient-to-br from-primary to-primary/80 p-3 text-primary-foreground">
@@ -111,9 +108,6 @@ export default function TransactionAIPage() {
 
           {/* Bill AI Card - Coming Soon */}
           <Card className="relative overflow-hidden border-2 border-dashed opacity-75 transition-opacity hover:opacity-90 md:row-span-2">
-            <div className="absolute -right-8 -top-8 opacity-5">
-              <Receipt className="h-32 w-32" />
-            </div>
             <CardHeader className="relative z-10">
               <div className="flex items-start justify-between">
                 <div>
