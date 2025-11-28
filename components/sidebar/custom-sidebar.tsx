@@ -27,7 +27,7 @@ const menuItems = [
     icon: Wallet,
   },
   {
-    name: 'Hũ Tiền Của Tôi',
+    name: 'Hũ Của Tôi',
     url: '/services/jar',
     icon: PiggyBank,
   },

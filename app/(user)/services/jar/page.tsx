@@ -88,7 +88,7 @@ export default function JarPage() {
       className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
       <motion.div variants={item} className="flex items-center justify-between">
-        <div>
+        <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Quản Lý Hũ
           </h1>
