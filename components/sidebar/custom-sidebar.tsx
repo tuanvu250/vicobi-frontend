@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   PiggyBank,
+  MessagesSquareIcon,
 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
@@ -25,7 +26,7 @@ const menuItems = [
     icon: Wallet,
   },
   {
-    name: 'Hủ của tôi',
+    name: 'Hũ Tiền Của Tôi',
     url: '/services/jar',
     icon: PiggyBank,
   },
@@ -33,6 +34,11 @@ const menuItems = [
     name: 'Lịch Sử Giao Dịch',
     url: '/services/transaction-history',
     icon: History,
+  },
+  {
+    name: 'AI.',
+    url: '/services/transaction-ai',
+    icon: Bot,
   },
 ]
 
@@ -130,7 +136,8 @@ export function CustomSidebar() {
         <div className="flex-1 overflow-y-auto p-4">
           <nav className="flex flex-col gap-2">
             {menuItems.map((item) => {
-              const isActive = pathname === item.url
+              const isActive =
+                pathname === item.url || pathname?.startsWith(`${item.url}/`)
               const Icon = item.icon
 
               return (
@@ -157,14 +164,16 @@ export function CustomSidebar() {
           {/* Trợ Lý Ảo */}
           <div className="mt-4 border-t border-sidebar-border pt-4">
             <Link
-              href="/services/assistant"
+              href="/services/"
               className={cn(
                 'flex items-center gap-3 rounded-lg bg-sidebar-accent/50 px-4 py-3 font-medium text-sidebar-foreground transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 isCollapsed && 'h-10 w-10 justify-center p-2',
               )}
               title={isCollapsed ? 'Trợ Lý Ảo' : undefined}
             >
-              <Bot className={cn('h-6 w-6', isCollapsed && 'h-5 w-5')} />
+              <MessagesSquareIcon
+                className={cn('h-6 w-6', isCollapsed && 'h-5 w-5')}
+              />
               {!isCollapsed && <span>Trợ Lý Ảo</span>}
             </Link>
           </div>
@@ -174,7 +183,8 @@ export function CustomSidebar() {
         <div className="border-t border-sidebar-border p-4">
           <div className="flex flex-col gap-2">
             {userMenuItems.map((item) => {
-              const isActive = pathname === item.url
+              const isActive =
+                pathname === item.url || pathname?.startsWith(`${item.url}/`)
               const Icon = item.icon
 
               return (

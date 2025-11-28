@@ -53,6 +53,7 @@ interface ExtendJarModalProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   jarId: string
+  color?: string
   onSuccess?: () => void
 }
 
@@ -61,6 +62,7 @@ export function ExtendJarModal({
   open,
   onOpenChange,
   jarId,
+  color,
   onSuccess,
 }: ExtendJarModalProps) {
   const [internalOpen, setInternalOpen] = useState(false)
@@ -131,7 +133,7 @@ export function ExtendJarModal({
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="shadow-none">
                           <SelectValue placeholder="Chọn thời hạn" />
                         </SelectTrigger>
                       </FormControl>
@@ -167,6 +169,7 @@ export function ExtendJarModal({
                       <CurrencyInput
                         value={field.value}
                         onValueChange={field.onChange}
+                        className="shadow-none"
                       />
                     </FormControl>
                     <FormMessage />
@@ -181,7 +184,11 @@ export function ExtendJarModal({
                   <FormItem>
                     <FormLabel>Mô tả</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nhập mô tả" {...field} />
+                      <Input
+                        placeholder="Nhập mô tả"
+                        {...field}
+                        className="shadow-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -195,7 +202,11 @@ export function ExtendJarModal({
                   <FormItem>
                     <FormLabel>Ghi chú (Tùy chọn)</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Nhập ghi chú" {...field} />
+                      <Textarea
+                        placeholder="Nhập ghi chú"
+                        {...field}
+                        className="shadow-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -204,11 +215,20 @@ export function ExtendJarModal({
 
               <DialogFooter className="gap-2 sm:gap-0">
                 <DialogClose asChild>
-                  <Button type="button" variant="outline" className="w-full">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full shadow-none"
+                  >
                     Hủy
                   </Button>
                 </DialogClose>
-                <Button type="submit" disabled={isPending} className="w-full">
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  className="w-full text-white shadow-none hover:opacity-90"
+                  style={{ backgroundColor: color || '#ec4899' }}
+                >
                   {isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}

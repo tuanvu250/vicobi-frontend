@@ -8,12 +8,6 @@ import {
   SyncJarPayload,
   UpdateJarPayload,
 } from '@/lib/api/services/fetchJars'
-import {
-  CreateJarTransactionPayload,
-  JarTransactionsResponse,
-  ParamsTransactionJars,
-  TransactionService,
-} from '@/lib/api/services/fetchTransaction'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const useJars = () => {
@@ -185,48 +179,4 @@ export const useExtendJar = () => {
       console.error('Error extending jar:', error)
     },
   })
-}
-
-export const useCreateJarTransaction = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (payload: CreateJarTransactionPayload) =>
-      TransactionService.createJarTransaction(payload),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
-      queryClient.invalidateQueries({
-        queryKey: ['jar-transactions', variables.jarId],
-      })
-      queryClient.invalidateQueries({ queryKey: ['jars'] })
-    },
-    onError: (error) => {
-      console.error('Error creating jar transaction:', error)
-    },
-  })
-}
-
-export const useGetJarTransactions = (
-  jarId: string,
-  params: ParamsTransactionJars,
-) => {
-  const { isLoading, isError, data, error, refetch, isFetching } = useQuery({
-    queryKey: ['jar-transactions', jarId, params],
-    enabled: !!jarId,
-    queryFn: () => TransactionService.getJarTransactions(jarId, params),
-    select: (data: JarTransactionsResponse) => {
-      return {
-        transactions: data.data.items,
-        pagination: data.data,
-      }
-    },
-  })
-
-  return {
-    isLoading,
-    isError,
-    data,
-    error,
-    refetch,
-    isFetching,
-  }
 }

@@ -1,7 +1,7 @@
 import { refreshToken as callRefreshToken } from './../api/services/authService'
 import { create } from 'zustand'
 import { getCookie, setCookie, deleteCookie } from 'cookies-next'
-import apiService from '@/lib/api/core'
+import apiService, { apiAIService } from '@/lib/api/core'
 import { getAuthCookieConfig } from '@/lib/utils/cookieConfig'
 
 export interface User {
@@ -114,6 +114,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         })
       }
       apiService.setAuthToken(token)
+      apiAIService.setAuthToken(token)
 
       // Schedule token refresh
       get().scheduleTokenRefresh(token)
@@ -130,6 +131,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         secure: cookieConfig.secure,
       })
       apiService.setAuthToken(null)
+      apiAIService.setAuthToken(null)
 
       // Clear timer
       get().clearTokenExpiryTimer()
@@ -163,6 +165,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       })
     }
     apiService.setAuthToken(token)
+    apiAIService.setAuthToken(token)
 
     const decoded = decodeJWT(token)
     let baseUser: User | null = null
@@ -217,6 +220,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       secure: cookieConfig.secure,
     })
     apiService.setAuthToken(null)
+    apiAIService.setAuthToken(null)
 
     // Clear timer
     get().clearTokenExpiryTimer()
@@ -341,6 +345,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           }
 
           apiService.setAuthToken(cookieToken as string)
+          apiAIService.setAuthToken(cookieToken as string)
 
           let userData = null
           const decoded = decodeJWT(cookieToken as string)
@@ -374,6 +379,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           }
         } else {
           apiService.setAuthToken(null)
+          apiAIService.setAuthToken(null)
+
           get().clearTokenExpiryTimer()
           return {
             token: null,
@@ -391,6 +398,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           get().refreshAccessToken()
         } else {
           apiService.setAuthToken(state.token)
+          apiAIService.setAuthToken(state.token)
         }
       }
 
@@ -441,9 +449,11 @@ const initializeAuth = () => {
 
     if (!state.token || state.token !== cookieToken) {
       apiService.setAuthToken(cookieToken as string)
+      apiAIService.setAuthToken(cookieToken as string)
       state.setToken(cookieToken as string, cookieRefreshToken as string)
     } else {
       apiService.setAuthToken(cookieToken as string)
+      apiAIService.setAuthToken(cookieToken as string)
       state.scheduleTokenRefresh(cookieToken as string)
     }
 
