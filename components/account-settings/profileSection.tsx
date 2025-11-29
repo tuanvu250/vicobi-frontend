@@ -107,7 +107,7 @@ export function ProfileSection() {
   }
 
   return (
-    <div className="space-y-6 bg-pink-50 p-8">
+    <div className="min-h-screen space-y-6 bg-pink-50 p-8">
       <div className="mb-8">
         <h1 className="text-balance text-2xl font-semibold">
           Thông tin cá nhân
@@ -122,7 +122,7 @@ export function ProfileSection() {
           {/* Avatar Container */}
           <div className="relative flex-shrink-0">
             {/* Avatar */}
-            <Avatar className="size-32 rounded-full border-2 border-background shadow-lg">
+            <Avatar className="size-32 rounded-full border-2 border-background shadow-none">
               <AvatarImage
                 src={profileResponse?.profile.avatarUrl || ''}
                 alt={profileResponse?.profile.fullName || 'User'}
@@ -139,7 +139,7 @@ export function ProfileSection() {
             <Button
               size="icon"
               variant="secondary"
-              className="absolute bottom-0 right-0 h-10 w-10 rounded-full"
+              className="absolute bottom-0 right-0 h-10 w-10 rounded-full shadow-none"
               onClick={() => {
                 const input = document.createElement('input')
                 input.type = 'file'
@@ -184,6 +184,7 @@ export function ProfileSection() {
             <Label htmlFor="fullName">Họ và tên</Label>
             <Input
               id="fullName"
+              className="shadow-none"
               {...register('fullName')}
               defaultValue={profileResponse?.profile.fullName || ''}
             />
@@ -222,7 +223,7 @@ export function ProfileSection() {
           <div className="flex w-full flex-col gap-2">
             <Label htmlFor="phone">Số điện thoại</Label>
             <Input
-              className="w-full"
+              className="w-full shadow-none"
               defaultValue={profileResponse?.profile.phoneNumber || ''}
               id="phoneNumber"
               {...register('phoneNumber')}
@@ -233,7 +234,7 @@ export function ProfileSection() {
               </p>
             )}
           </div>
-          <div className="flex items-end">
+          <div className="flex justify-end">
             <Button type="submit" className="mt-4" disabled={isUpdatingProfile}>
               {isUpdatingProfile ? 'Đang cập nhật...' : 'Cập nhật hồ sơ'}
             </Button>

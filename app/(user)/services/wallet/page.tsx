@@ -131,9 +131,9 @@ const WalletPage = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="daily">Hôm nay</SelectItem>
-              <SelectItem value="weekly">Tuần này</SelectItem>
-              <SelectItem value="monthly">Tháng này</SelectItem>
-              <SelectItem value="yearly">Năm nay</SelectItem>
+              <SelectItem value="weekly">Trong Tuần</SelectItem>
+              <SelectItem value="monthly">Trong Tháng</SelectItem>
+              <SelectItem value="yearly">Trong Năm</SelectItem>
             </SelectContent>
           </Select>
           <Link href="/services/transaction-history">

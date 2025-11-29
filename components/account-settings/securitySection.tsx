@@ -52,10 +52,13 @@ type ResetFormData = z.infer<typeof ResetSchema>
 export function SecuritySection() {
   const { changePassword, isChangingPassword } = useAuth()
   const { mutate: deleteProfile } = useDeleteUserProfile()
-  const [isPasswordSectionOpen, setIsPasswordSectionOpen] = useState(false)
-  const [isDeleteSectionOpen, setIsDeleteSectionOpen] = useState(false)
-  const [isNotificationSectionOpen, setIsNotificationSectionOpen] =
-    useState(false)
+  const [openSection, setOpenSection] = useState<
+    'password' | 'delete' | 'notification' | null
+  >(null)
+
+  const toggleSection = (section: 'password' | 'delete' | 'notification') => {
+    setOpenSection(openSection === section ? null : section)
+  }
 
   const { data: notificationData } = useNotification()
   const { mutate: updateNotification } = useUpdateNotification()
@@ -98,7 +101,7 @@ export function SecuritySection() {
       <Card>
         <CardHeader
           className="cursor-pointer transition-colors hover:bg-muted/50"
-          onClick={() => setIsPasswordSectionOpen(!isPasswordSectionOpen)}
+          onClick={() => toggleSection('password')}
         >
           <div className="flex items-center justify-between">
             <div>
@@ -108,7 +111,7 @@ export function SecuritySection() {
               </CardDescription>
             </div>
             <motion.div
-              animate={{ rotate: isPasswordSectionOpen ? 180 : 0 }}
+              animate={{ rotate: openSection === 'password' ? 180 : 0 }}
               transition={{ duration: 0.2 }}
             >
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
@@ -116,7 +119,7 @@ export function SecuritySection() {
           </div>
         </CardHeader>
         <AnimatePresence>
-          {isPasswordSectionOpen && (
+          {openSection === 'password' && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -203,7 +206,7 @@ export function SecuritySection() {
       <Card>
         <CardHeader
           className="cursor-pointer transition-colors hover:bg-muted/50"
-          onClick={() => setIsDeleteSectionOpen(!isDeleteSectionOpen)}
+          onClick={() => toggleSection('delete')}
         >
           <div className="flex items-center justify-between">
             <div>
@@ -213,7 +216,7 @@ export function SecuritySection() {
               </CardDescription>
             </div>
             <motion.div
-              animate={{ rotate: isDeleteSectionOpen ? 180 : 0 }}
+              animate={{ rotate: openSection === 'delete' ? 180 : 0 }}
               transition={{ duration: 0.2 }}
             >
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
@@ -221,7 +224,7 @@ export function SecuritySection() {
           </div>
         </CardHeader>
         <AnimatePresence>
-          {isDeleteSectionOpen && (
+          {openSection === 'delete' && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -246,9 +249,7 @@ export function SecuritySection() {
       <Card>
         <CardHeader
           className="cursor-pointer transition-colors hover:bg-muted/50"
-          onClick={() =>
-            setIsNotificationSectionOpen(!isNotificationSectionOpen)
-          }
+          onClick={() => toggleSection('notification')}
         >
           <div className="flex items-center justify-between">
             <div>
@@ -258,7 +259,7 @@ export function SecuritySection() {
               </CardDescription>
             </div>
             <motion.div
-              animate={{ rotate: isNotificationSectionOpen ? 180 : 0 }}
+              animate={{ rotate: openSection === 'notification' ? 180 : 0 }}
               transition={{ duration: 0.2 }}
             >
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
@@ -266,7 +267,7 @@ export function SecuritySection() {
           </div>
         </CardHeader>
         <AnimatePresence>
-          {isNotificationSectionOpen && (
+          {openSection === 'notification' && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -280,7 +281,7 @@ export function SecuritySection() {
                     <div className="flex-1 space-y-1">
                       <Label
                         htmlFor="email-notifications"
-                        className="font-medium"
+                        className="font-medium text-muted-foreground"
                       >
                         Thông báo qua Email
                       </Label>
@@ -302,25 +303,19 @@ export function SecuritySection() {
                     />
                   </div>
 
-                  <div className="space-y-2 rounded-lg border bg-muted/50 p-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground">Email:</span>
-                      <span className="font-medium">
-                        {notificationData?.data.user.email}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground">
-                        Lần cuối cập nhật:
-                      </span>
-                      <span>
-                        {formatDate(notificationData?.data.lastUpdatedAt || '')}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground">Ngôn ngữ:</span>
-                      <span>Việt Nam</span>
-                    </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span>Email:</span>
+                    <span>{notificationData?.data.user.email}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span>Lần cuối cập nhật:</span>
+                    <span>
+                      {formatDate(notificationData?.data.lastUpdatedAt || '')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span>Ngôn ngữ:</span>
+                    <span>Việt Nam</span>
                   </div>
                 </div>
               </CardContent>

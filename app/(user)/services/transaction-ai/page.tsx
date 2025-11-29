@@ -48,8 +48,7 @@ export default function TransactionAIPage() {
               Quản lý giao dịch thông minh hơn
             </h1>
             <p className="text-gray-500">
-              Tạo giao dịch bằng giọng nói hoặc ảnh hóa đơn. <br /> AI sẽ tự
-              động phân tích, phân loại và tổ chức chi tiêu của bạn.
+              AI sẽ tự động phân tích, phân loại và tổ chức chi tiêu của bạn.
             </p>
           </div>
         </div>
@@ -72,10 +71,9 @@ export default function TransactionAIPage() {
                   <div className="h-2 w-2 rounded-full bg-primary/60" />
                 </div>
               </div>
-              <CardTitle className="text-2xl md:text-3xl">Voice AI</CardTitle>
-              <CardDescription className="text-base">
+              <CardTitle className="text-2xl md:text-3xl">
                 Ghi âm và tạo giao dịch
-              </CardDescription>
+              </CardTitle>
             </CardHeader>
             <CardContent className="relative z-10 space-y-6">
               <div className="space-y-3">
@@ -122,10 +120,9 @@ export default function TransactionAIPage() {
                   <div className="h-2 w-2 rounded-full bg-primary/60" />
                 </div>
               </div>
-              <CardTitle className="text-2xl md:text-3xl">Bill AI</CardTitle>
-              <CardDescription className="text-base">
+              <CardTitle className="text-2xl md:text-3xl">
                 Quét hóa đơn tự động
-              </CardDescription>
+              </CardTitle>
             </CardHeader>
             <CardContent className="relative z-10 space-y-6">
               <div className="space-y-3">
