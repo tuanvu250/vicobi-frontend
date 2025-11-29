@@ -103,6 +103,13 @@ export function ActionJarModal({
     },
   })
 
+  const onClose = () => {
+    setIsOpen?.(false)
+    depositForm.reset()
+    withdrawForm.reset()
+    syncForm.reset()
+  }
+
   const onDeposit = (values: ActionFormValues) => {
     depositJar(
       {
@@ -116,6 +123,7 @@ export function ActionJarModal({
       {
         onSuccess: () => {
           toast.success('Nạp tiền thành công')
+          onClose()
         },
         onError: (error) => {
           toast.error(error?.message || 'Nạp tiền thất bại')
@@ -137,6 +145,7 @@ export function ActionJarModal({
       {
         onSuccess: () => {
           toast.success('Rút tiền thành công')
+          onClose()
         },
         onError: (error) => {
           toast.error(error?.message || 'Rút tiền thất bại')
@@ -158,6 +167,7 @@ export function ActionJarModal({
       {
         onSuccess: () => {
           toast.success('Đồng bộ số dư thành công')
+          onClose()
         },
         onError: (error) => {
           toast.error(error?.message || 'Đồng bộ số dư thất bại')

@@ -62,9 +62,15 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
             <Calendar className="h-4 w-4" />
             <p className="text-base font-medium">Thời Gian</p>
           </div>
-          <h3 className="mt-2 text-2xl font-bold text-gray-900">
-            {jar.daysRemaining > 0 ? jar.daysRemaining : 0}
-          </h3>
+          {jar.isDefault ? (
+            <div className="flex items-center">
+              <p className="mt-1 text-5xl font-bold">∞</p>
+            </div>
+          ) : (
+            <h3 className="mt-2 text-2xl font-bold text-gray-900">
+              {jar.daysRemaining > 0 ? jar.daysRemaining : 0}
+            </h3>
+          )}
           <p className="mt-1 text-sm text-gray-500">
             {jar.daysRemaining > 0 ? 'Ngày còn lại' : 'Đã hết hạn'}
           </p>

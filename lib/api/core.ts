@@ -270,17 +270,8 @@ const apiAIService = new ApiService(
   process.env.NEXT_PUBLIC_API_URL_AI || '',
   600000,
   () => {
-    // Handle 401 errors by clearing auth state
-    if (typeof window !== 'undefined') {
-      // Clear auth token from cookies
-      deleteCookie('auth-token', { path: '/' })
-
-      // Clear auth store
-      useAuthStore.getState().logout()
-
-      // Dispatch logout event for other components to listen to
-      window.dispatchEvent(new Event('logout'))
-    }
+    // Do nothing on 401 for AI service to avoid logging out the user from the main app
+    console.warn('AI Service 401 Unauthorized')
   },
 )
 

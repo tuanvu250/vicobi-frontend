@@ -13,7 +13,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from 'sonner'
 import { useHealthCheckBill, useScanBill } from '@/hooks/useAIService'
-import { Upload, FileText } from 'lucide-react'
+import { Upload, FileText, AlertCircleIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactCrop, {
   Crop,
@@ -24,6 +24,7 @@ import ReactCrop, {
 import 'react-image-crop/dist/ReactCrop.css'
 import getCroppedImg from '@/lib/canvasUtils'
 import { errorResponse } from '@/lib/api/services/fetchAIService'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 interface ScanBillModalProps {
   open: boolean
@@ -207,15 +208,25 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden p-0 sm:max-w-[600px]">
+        <DialogHeader className="p-6 pb-2">
           <DialogTitle className="text-left text-xl font-bold">
             Quét hóa đơn
           </DialogTitle>
-          <p className="text-left text-sm text-gray-400">
-            Tải lên ảnh hóa đơn của bạn. AI sẽ tự động trích xuất thông tin giao
-            dịch.
-          </p>
+          {!preview ? (
+            <p className="text-left text-sm text-gray-400">
+              Tải lên ảnh hóa đơn của bạn. AI sẽ tự động trích xuất thông tin
+              giao dịch.
+            </p>
+          ) : (
+            <Alert variant="destructive" className="mt-2">
+              <AlertCircleIcon className="h-4 w-4" />
+              <AlertDescription>
+                Vui lòng cắt ảnh vào các vùng hiển thị rõ mặt hàng và giá cả để
+                dễ dàng trích xuất thông tin
+              </AlertDescription>
+            </Alert>
+          )}
           {isCheckingHealth && (
             <p className="flex items-center gap-2 text-left text-sm text-gray-500">
               <Spinner className="h-4 w-4" />
@@ -229,61 +240,62 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
           )}
         </DialogHeader>
 
-        <input {...getInputProps()} className="hidden" />
+        <div className="flex-1 overflow-y-auto p-6 pt-2">
+          <input {...getInputProps()} className="hidden" />
 
-        {preview ? (
-          <div className="mt-4 flex flex-col gap-4">
-            <div className="relative flex w-full justify-center overflow-hidden rounded-md bg-black">
-              <ReactCrop
-                crop={crop}
-                onChange={(_, percentCrop) => setCrop(percentCrop)}
-                onComplete={(c) => setCompletedCrop(c)}
-                className="max-h-[60vh]"
-              >
-                <img
-                  ref={imgRef}
-                  alt="Crop me"
-                  src={preview}
-                  onLoad={onImageLoad}
-                  className="max-h-[60vh] max-w-full object-contain"
-                />
-              </ReactCrop>
-            </div>
-
-            <div className="flex items-center justify-end gap-4">
-              <button
-                onClick={openDropzone}
-                className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
-              >
-                <Upload className="h-4 w-4" />
-                Chọn ảnh khác
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div
-            {...getRootProps()}
-            className={cn(
-              'mt-4 flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:bg-gray-100',
-              isDragActive && 'border-primary bg-primary/5',
-              (!isHealthy || isScanning) && 'pointer-events-none opacity-50',
-            )}
-          >
-            <div className="flex flex-col items-center gap-2 p-8 text-center">
-              <div className="rounded-full bg-gray-100 p-4">
-                <Upload className="h-6 w-6 text-gray-500" />
+          {preview ? (
+            <div className="flex flex-col gap-4">
+              <div className="relative flex w-full justify-center overflow-hidden rounded-md bg-black">
+                <ReactCrop
+                  crop={crop}
+                  onChange={(_, percentCrop) => setCrop(percentCrop)}
+                  onComplete={(c) => setCompletedCrop(c)}
+                  className="max-h-[60vh]"
+                >
+                  <img
+                    ref={imgRef}
+                    alt="Crop me"
+                    src={preview}
+                    onLoad={onImageLoad}
+                    className="max-h-[60vh] max-w-full object-contain"
+                  />
+                </ReactCrop>
               </div>
-              <p className="text-sm font-medium text-gray-700">
-                Kéo thả hoặc click để tải lên
-              </p>
-              <p className="text-xs text-gray-500">
-                Hỗ trợ PNG, JPG, JPEG, WEBP (Tối đa 5MB)
-              </p>
             </div>
-          </div>
-        )}
+          ) : (
+            <div
+              {...getRootProps()}
+              className={cn(
+                'mt-4 flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:bg-gray-100',
+                isDragActive && 'border-primary bg-primary/5',
+                (!isHealthy || isScanning) && 'pointer-events-none opacity-50',
+              )}
+            >
+              <div className="flex flex-col items-center gap-2 p-8 text-center">
+                <div className="rounded-full bg-gray-100 p-4">
+                  <Upload className="h-6 w-6 text-gray-500" />
+                </div>
+                <p className="text-sm font-medium text-gray-700">
+                  Kéo thả hoặc click để tải lên
+                </p>
+                <p className="text-xs text-gray-500">
+                  Hỗ trợ PNG, JPG, JPEG, WEBP (Tối đa 5MB)
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
 
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="flex justify-end gap-2 p-6 pt-2">
+          {preview && (
+            <button
+              onClick={openDropzone}
+              className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+            >
+              <Upload className="h-4 w-4" />
+              Chọn ảnh khác
+            </button>
+          )}
           <button
             onClick={() => onOpenChange(false)}
             className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"

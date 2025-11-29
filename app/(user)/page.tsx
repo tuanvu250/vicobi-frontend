@@ -30,7 +30,7 @@ export default function Home() {
                 </Button>
                 <Button
                   className="btn-primary w-full"
-                  onClick={() => router.push('/services/dashboard')}
+                  onClick={() => router.push('/services/wallet')}
                 >
                   Tới trang dashboard
                 </Button>

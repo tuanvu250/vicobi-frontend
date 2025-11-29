@@ -842,7 +842,7 @@ export function CreateJarModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
+      <DialogContent className="max-h-[100vh] overflow-y-auto sm:max-w-[500px]">
         <DialogHeader className="mb-[-1rem]">
           <div className="flex items-center gap-2">
             {step > 1 && (
