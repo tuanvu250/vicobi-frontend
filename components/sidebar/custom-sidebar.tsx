@@ -37,7 +37,7 @@ const menuItems = [
     icon: History,
   },
   {
-    name: 'AI.',
+    name: 'AI',
     url: '/services/transaction-ai',
     icon: Bot,
   },
@@ -75,6 +75,22 @@ export function CustomSidebarProvider({
   children: React.ReactNode
 }) {
   const [isCollapsed, setIsCollapsed] = React.useState(false)
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setIsCollapsed(true)
+      } else {
+        setIsCollapsed(false)
+      }
+    }
+
+    // Initial check
+    handleResize()
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   return (
     <SidebarContext.Provider value={{ isCollapsed, setIsCollapsed }}>

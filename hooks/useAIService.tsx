@@ -1,10 +1,11 @@
 import { AIService, errorResponse } from '@/lib/api/services/fetchAIService'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-export function useCheckHealthAIService() {
+export function useCheckHealthAIService(options?: { enabled?: boolean }) {
   const { isLoading, isError, data, error, refetch, isFetching } = useQuery({
     queryKey: ['ai-service-health'],
     queryFn: () => AIService.fetchHealthCheck(),
+    enabled: options?.enabled,
   })
   return {
     isLoading,

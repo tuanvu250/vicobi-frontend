@@ -15,6 +15,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       value === 0 ? '' : new Intl.NumberFormat('vi-VN').format(value),
     )
     const [isFocused, setIsFocused] = useState(false)
+    const [suggestions, setSuggestions] = useState<number[]>([])
     const prevValueRef = useRef(value)
 
     useEffect(() => {
@@ -31,6 +32,15 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       prevValueRef.current = value
     }, [value, isFocused])
 
+    const calculateSuggestions = (val: number) => {
+      if (val === 0) {
+        setSuggestions([])
+        return
+      }
+      const newSuggestions = [val * 1000, val * 10000, val * 100000]
+      setSuggestions(newSuggestions)
+    }
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const inputValue = e.target.value.replace(/[^0-9]/g, '')
 
@@ -39,11 +49,13 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
 
       if (inputValue === '') {
         onValueChange(0)
+        setSuggestions([])
       } else {
         const numberValue = parseInt(inputValue, 10)
 
         if (!isNaN(numberValue) && numberValue <= Number.MAX_SAFE_INTEGER) {
           onValueChange(numberValue)
+          calculateSuggestions(numberValue)
         }
       }
     }
@@ -53,6 +65,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       // Khi focus, chuyển về dạng số thuần
       if (value !== 0) {
         setDisplayValue(value.toString())
+        calculateSuggestions(value)
       }
       props.onFocus?.(e)
     }
@@ -66,6 +79,13 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
         setDisplayValue('')
       }
       props.onBlur?.(e)
+    }
+
+    const handleSuggestionClick = (suggestion: number) => {
+      onValueChange(suggestion)
+      setDisplayValue(suggestion.toString())
+      setSuggestions([])
+      // Keep focus
     }
 
     return (
@@ -90,6 +110,20 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
           }}
           {...props}
         />
+        {isFocused && suggestions.length > 0 && (
+          <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover p-1 text-popover-foreground shadow-none">
+            {suggestions.map((suggestion) => (
+              <div
+                key={suggestion}
+                className="cursor-pointer rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleSuggestionClick(suggestion)}
+              >
+                {new Intl.NumberFormat('vi-VN').format(suggestion)}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     )
   },

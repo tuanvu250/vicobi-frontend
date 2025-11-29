@@ -97,7 +97,7 @@ export default function TransactionHistoryPage() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto min-h-screen w-full space-y-8 p-4 md:p-8"
+      className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
       <motion.div variants={item} className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight text-gray-900">

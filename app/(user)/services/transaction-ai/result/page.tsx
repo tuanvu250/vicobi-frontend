@@ -173,10 +173,10 @@ export default function TransactionResultPage() {
   ]
 
   return (
-    <div className="min-h-screen p-4 md:p-8">
+    <div className="min-h-screen bg-pink-50 p-4 md:p-8">
       <div className="mx-auto max-w-4xl space-y-8">
         {/* Header & Navigation */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="sticky top-0 flex flex-col gap-6 bg-pink-50 py-2 md:flex-row md:items-center md:justify-between">
           <Button
             variant="ghost"
             onClick={() => {
