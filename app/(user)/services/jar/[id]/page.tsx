@@ -173,7 +173,7 @@ export default function JarDetailsPage() {
           <div>
             <div className="flex items-center gap-3">
               <div className="relative h-10 w-10 rounded-full bg-white/20 p-2">
-                {jar.icon ? (
+                {jar.icon || !jar.isDefault ? (
                   <Image
                     src={
                       jar.icon ||
@@ -185,14 +185,13 @@ export default function JarDetailsPage() {
                     unoptimized
                   />
                 ) : (
-                  <div className="h-full w-full rounded-full bg-white/20" />
+                  <div className="h-full w-full rounded-full bg-pink-500" />
                 )}
               </div>
               <h1 className="text-3xl font-bold tracking-tight text-gray-900">
                 {jar.name}
               </h1>
             </div>
-            {/* <p className="text-gray-500">{jar.description}</p> */}
           </div>
         </div>
         <div className="flex gap-2">
@@ -208,18 +207,22 @@ export default function JarDetailsPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setShowEditModal(true)}>
-                <Edit className="mr-2 h-4 w-4" />
-                Chỉnh sửa
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-red-600 focus:text-red-600"
-                onClick={() => setShowDeleteDialog(true)}
-                disabled={isDeleting}
-              >
-                <Trash className="mr-2 h-4 w-4" />
-                Xóa
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem onClick={() => setShowEditModal(true)}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Chỉnh sửa
+                </DropdownMenuItem>
+                {!jar.isDefault && (
+                  <DropdownMenuItem
+                    className="text-red-600 focus:text-red-600"
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={isDeleting}
+                  >
+                    <Trash className="mr-2 h-4 w-4" />
+                    Xóa
+                  </DropdownMenuItem>
+                )}
+              </>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -248,21 +251,23 @@ export default function JarDetailsPage() {
       <JarSummary jar={jar} />
 
       {/* Actions */}
-      <motion.div variants={item} className="space-y-2">
-        <div className="flex justify-between text-sm font-medium text-gray-700">
-          <span>Tiến độ</span>
-          <span>{jar.progressPercent}%</span>
-        </div>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
-          <div
-            className="h-full transition-all duration-500 ease-in-out"
-            style={{
-              width: `${Math.min(jar.progressPercent, 100)}%`,
-              backgroundColor: jar.color || '#ec4899',
-            }}
-          />
-        </div>
-      </motion.div>
+      {!jar.isDefault && (
+        <motion.div variants={item} className="space-y-2">
+          <div className="flex justify-between text-sm font-medium text-gray-700">
+            <span>Tiến độ</span>
+            <span>{jar.progressPercent}%</span>
+          </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
+            <div
+              className="h-full transition-all duration-500 ease-in-out"
+              style={{
+                width: `${Math.min(jar.progressPercent, 100)}%`,
+                backgroundColor: jar.color || '#ec4899',
+              }}
+            />
+          </div>
+        </motion.div>
+      )}
 
       {/* Actions */}
       <motion.div variants={item} className="flex flex-col gap-2 md:flex-row">
@@ -298,7 +303,8 @@ export default function JarDetailsPage() {
         {jar.endDate &&
           jar.expiryNotifiedAt &&
           new Date() >= new Date(jar.endDate) &&
-          new Date() <= new Date(jar.expiryNotifiedAt) && (
+          new Date() <= new Date(jar.expiryNotifiedAt) &&
+          !jar.isDefault && (
             <ExtendJarModal jar={jar} color={jar.color}>
               <Button
                 size="lg"
@@ -310,15 +316,17 @@ export default function JarDetailsPage() {
             </ExtendJarModal>
           )}
 
-        <BudgetThresholdsModal jar={jar}>
-          <Button
-            size="lg"
-            className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
-            style={{ backgroundColor: jar.color || '#ec4899' }}
-          >
-            <Bell className="mr-2 h-5 w-5" /> Ngưỡng Cảnh Báo
-          </Button>
-        </BudgetThresholdsModal>
+        {!jar.isDefault && (
+          <BudgetThresholdsModal jar={jar}>
+            <Button
+              size="lg"
+              className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+              style={{ backgroundColor: jar.color || '#ec4899' }}
+            >
+              <Bell className="mr-2 h-5 w-5" /> Ngưỡng Cảnh Báo
+            </Button>
+          </BudgetThresholdsModal>
+        )}
       </motion.div>
 
       {/* Toolbar */}

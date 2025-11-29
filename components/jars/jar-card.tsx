@@ -134,14 +134,16 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
-                <Calendar className="h-3 w-3" />
-                <span>
-                  {jar.daysRemaining > 0
-                    ? `${jar.daysRemaining} ngày còn lại`
-                    : 'Hũ đã hết hạn'}
-                </span>
-              </div>
+              {!jar.isDefault && (
+                <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
+                  <Calendar className="h-3 w-3" />
+                  <span>
+                    {jar.daysRemaining > 0
+                      ? `${jar.daysRemaining} ngày còn lại`
+                      : 'Hũ đã hết hạn'}
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
         </Link>
