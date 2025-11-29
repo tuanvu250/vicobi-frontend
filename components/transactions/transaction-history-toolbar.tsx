@@ -113,9 +113,9 @@ export const TransactionHistoryToolbar = ({
               <SelectTrigger className="w-[140px] shadow-none">
                 <SelectValue placeholder="Nguồn tiền" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="wallet">Ví</SelectItem>
-                <SelectItem value="jars">Hũ</SelectItem>
+              <SelectContent className="shadow-none">
+                <SelectItem value="wallet">Giao dịch ví</SelectItem>
+                <SelectItem value="jars">Giao dịch hũ</SelectItem>
               </SelectContent>
             </Select>
             <DatePicker
@@ -143,11 +143,11 @@ export const TransactionHistoryToolbar = ({
             <SelectTrigger className="w-[180px] shadow-none">
               <SelectValue placeholder="Chọn thời gian" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="daily">Ngày hôm nay</SelectItem>
-              <SelectItem value="weekly">Tuần này</SelectItem>
-              <SelectItem value="monthly">Tháng này</SelectItem>
-              <SelectItem value="yearly">Năm này</SelectItem>
+            <SelectContent className="shadow-none">
+              <SelectItem value="daily">Hôm nay</SelectItem>
+              <SelectItem value="weekly">Trong Tuần</SelectItem>
+              <SelectItem value="monthly">Trong Tháng</SelectItem>
+              <SelectItem value="yearly">Trong Năm</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -195,7 +195,7 @@ const PriceRangeFilter = ({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="justify-start text-left font-normal shadow-none hover:bg-gray-100 md:w-full"
+          className="justify-start bg-pink-50 text-left font-normal shadow-none md:w-full"
         >
           {minAmount !== undefined && maxAmount !== undefined ? (
             <>

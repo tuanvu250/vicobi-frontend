@@ -49,7 +49,7 @@ export function VoiceRecordingModal({
     data: healthCheck,
     isLoading: isCheckingHealth,
     error,
-  } = useCheckHealthAIService()
+  } = useCheckHealthAIService({ enabled: open })
   const { mutate: processAudioFile, isPending: isProcessing } =
     useProcessAudioFile()
 

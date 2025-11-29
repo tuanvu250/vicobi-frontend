@@ -49,15 +49,19 @@ export function BudgetThresholdsModal({
       return
     }
 
-    const limit = jar.jarType === 1 ? jar.allocatedAmount : jar.targetAmount // 1 is Expense
-
-    if (amount > limit) {
-      toast.error(
-        `Ngưỡng không được lớn hơn ${
-          jar.jarType === 1 ? 'số tiền ban đầu' : 'mục tiêu'
-        }`,
-      )
-      return
+    if (jar.jarType === 1) {
+      const limit = Math.min(jar.currentBalance, jar.allocatedAmount)
+      if (amount > limit) {
+        toast.error(
+          'Ngưỡng cảnh báo không thể lớn hơn số dư hiện tại hoặc số tiền đã phân bổ',
+        )
+        return
+      }
+    } else {
+      if (amount > jar.targetAmount) {
+        toast.error('Ngưỡng không được lớn hơn mục tiêu')
+        return
+      }
     }
 
     const newThresholds = [...(jar.budgetThresholds || []), { amount }]
@@ -211,14 +215,19 @@ function ThresholdItem({
       toast.error('Vui lòng nhập số tiền hợp lệ')
       return
     }
-    const limit = jar.jarType === 1 ? jar.allocatedAmount : jar.targetAmount
-    if (amount > limit) {
-      toast.error(
-        `Ngưỡng không được lớn hơn ${
-          jar.jarType === 1 ? 'số tiền ban đầu' : 'mục tiêu'
-        }`,
-      )
-      return
+    if (jar.jarType === 1) {
+      const limit = Math.min(jar.currentBalance, jar.allocatedAmount)
+      if (amount > limit) {
+        toast.error(
+          'Ngưỡng cảnh báo không thể lớn hơn số dư hiện tại hoặc số tiền đã phân bổ',
+        )
+        return
+      }
+    } else {
+      if (amount > jar.targetAmount) {
+        toast.error('Ngưỡng không được lớn hơn mục tiêu')
+        return
+      }
     }
 
     if (!threshold.id) return

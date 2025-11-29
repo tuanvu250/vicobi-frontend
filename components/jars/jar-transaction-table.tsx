@@ -14,11 +14,13 @@ import {
   JarTransaction,
   WalletTransaction,
 } from '@/lib/api/services/fetchTransaction'
-import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
+import { formatInTimeZone } from 'date-fns-tz'
 import { ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { format } from 'date-fns'
 
 interface JarTransactionTableProps {
   transactions: (JarTransaction | WalletTransaction)[]
@@ -28,8 +30,6 @@ interface JarTransactionTableProps {
   isLoading: boolean
   color?: string
 }
-
-import { Skeleton } from '@/components/ui/skeleton'
 
 export const JarTransactionTable = ({
   transactions,
@@ -143,6 +143,7 @@ export const JarTransactionTable = ({
             <TableRow>
               <TableHead>Ngày</TableHead>
               <TableHead>Mô tả</TableHead>
+              <TableHead className="text-center">Ghi chú</TableHead>
               <TableHead className="text-center">Số lượng</TableHead>
               <TableHead className="text-right">Số tiền</TableHead>
             </TableRow>
@@ -171,6 +172,9 @@ export const JarTransactionTable = ({
                   </TableCell>
                   <TableCell className="text-right">
                     <Skeleton className="ml-auto h-4 w-24" />
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Skeleton className="mx-auto h-4 w-24" />
                   </TableCell>
                 </TableRow>
               ))
@@ -201,9 +205,12 @@ export const JarTransactionTable = ({
                           })}
                         </span>
                         <span className="text-xs text-gray-500">
-                          {format(new Date(transaction.date), 'HH:mm', {
-                            locale: vi,
-                          })}
+                          {formatInTimeZone(
+                            transaction.date,
+                            'UTC', // hoặc 'Asia/Ho_Chi_Minh'
+                            'HH:mm',
+                            { locale: vi },
+                          )}
                         </span>
                       </div>
                     </TableCell>
@@ -223,6 +230,9 @@ export const JarTransactionTable = ({
                           )}
                         </div>
                       </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {transaction.note ? transaction.note : '-'}
                     </TableCell>
                     <TableCell className="text-center font-medium">
                       {transaction.quantity || 1}
