@@ -206,7 +206,7 @@ export default function JarDetailsPage() {
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="shadow-none">
               <>
                 <DropdownMenuItem onClick={() => setShowEditModal(true)}>
                   <Edit className="mr-2 h-4 w-4" />

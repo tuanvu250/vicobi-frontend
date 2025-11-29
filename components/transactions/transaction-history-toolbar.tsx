@@ -113,9 +113,9 @@ export const TransactionHistoryToolbar = ({
               <SelectTrigger className="w-[140px] shadow-none">
                 <SelectValue placeholder="Nguồn tiền" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="wallet">Giao dịch Ví</SelectItem>
-                <SelectItem value="jars">Giao dịch Hũ</SelectItem>
+              <SelectContent className="shadow-none">
+                <SelectItem value="wallet">Giao dịch ví</SelectItem>
+                <SelectItem value="jars">Giao dịch hũ</SelectItem>
               </SelectContent>
             </Select>
             <DatePicker
@@ -143,7 +143,7 @@ export const TransactionHistoryToolbar = ({
             <SelectTrigger className="w-[180px] shadow-none">
               <SelectValue placeholder="Chọn thời gian" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="shadow-none">
               <SelectItem value="daily">Hôm nay</SelectItem>
               <SelectItem value="weekly">Trong Tuần</SelectItem>
               <SelectItem value="monthly">Trong Tháng</SelectItem>

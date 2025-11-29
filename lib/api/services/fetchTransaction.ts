@@ -180,6 +180,7 @@ export const TransactionService = {
       `/api/v1/transactions/jars/search`,
       requestParams,
     )
+    console.log('Giao dịch của hũ: ', response.data)
     return response.data
   },
 
