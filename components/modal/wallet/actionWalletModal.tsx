@@ -147,7 +147,7 @@ export function ActionWalletModal({
   const onSync = (values: SyncFormValues) => {
     syncMutation(
       {
-        actualTotalBalance: values.actualTotalBalance,
+        actualBalance: values.actualTotalBalance,
         description: values.description,
         note: values.note || null,
       },

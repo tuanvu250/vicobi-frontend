@@ -107,7 +107,7 @@ export function ProfileSection() {
   }
 
   return (
-    <div className="min-h-screen space-y-6 bg-pink-50 p-8">
+    <div className="min-h-screen space-y-6 bg-pink-50 p-4 md:p-8">
       <div className="mb-8">
         <h1 className="text-balance text-2xl font-semibold">
           Thông tin cá nhân
@@ -115,14 +115,14 @@ export function ProfileSection() {
       </div>
 
       <form
-        className="mx-auto w-1/2 space-y-6"
+        className="mx-auto w-full space-y-6 md:w-2/3 lg:w-1/2"
         onSubmit={handleSubmit(onSubmit)}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col items-center gap-4 md:flex-row md:gap-2">
           {/* Avatar Container */}
           <div className="relative flex-shrink-0">
             {/* Avatar */}
-            <Avatar className="size-32 rounded-full border-2 border-background shadow-none">
+            <Avatar className="size-24 rounded-full border-2 border-background shadow-none md:size-32">
               <AvatarImage
                 src={profileResponse?.profile.avatarUrl || ''}
                 alt={profileResponse?.profile.fullName || 'User'}
@@ -140,7 +140,7 @@ export function ProfileSection() {
               size="icon"
               variant="secondary"
               type="button"
-              className="absolute bottom-0 right-0 h-10 w-10 rounded-full shadow-none"
+              className="absolute bottom-0 right-0 h-8 w-8 rounded-full shadow-none md:h-10 md:w-10"
               onClick={() => {
                 const input = document.createElement('input')
                 input.type = 'file'
@@ -164,8 +164,8 @@ export function ProfileSection() {
             </Button>
           </div>
 
-          <div className="ml-4 flex w-full flex-col justify-between md:flex-row md:items-center">
-            <div>
+          <div className="flex w-full flex-col items-center md:ml-4 md:flex-row md:justify-between">
+            <div className="text-center md:text-left">
               <h2 className="text-lg font-medium">
                 {profileResponse?.profile.fullName || 'User'}
               </h2>
@@ -222,7 +222,7 @@ export function ProfileSection() {
 
         <div className="flex flex-col gap-4">
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="phone">Số điện thoại</Label>
+            <Label htmlFor="phoneNumber">Số điện thoại</Label>
             <Input
               className="w-full shadow-none"
               defaultValue={profileResponse?.profile.phoneNumber || ''}

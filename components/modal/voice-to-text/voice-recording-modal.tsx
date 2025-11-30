@@ -240,6 +240,7 @@ export function VoiceRecordingModal({
               onStartRecording={startRecording}
               onStopRecording={stopRecording}
               onClose={() => onOpenChange(false)}
+              isHealthy={isHealthy}
             />
           ) : (
             <>

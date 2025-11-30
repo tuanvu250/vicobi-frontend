@@ -99,7 +99,7 @@ export interface ActionJarPayload {
 }
 
 export interface SyncJarPayload {
-  actualCurrentBalance: number
+  actualBalance: number
   description: string
   note: string | null
 }

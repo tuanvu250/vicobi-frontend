@@ -159,7 +159,7 @@ export function ActionJarModal({
       {
         jarId,
         payload: {
-          actualCurrentBalance: values.actualTotalBalance,
+          actualBalance: values.actualTotalBalance,
           description: values.description,
           note: values.note || null,
         },

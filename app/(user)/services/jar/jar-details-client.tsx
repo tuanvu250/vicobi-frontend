@@ -1,7 +1,7 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
-import { useGetJarById, useDeleteJar, useJarStatsMinMax } from '@/hooks/useJars'
+import { useRouter } from 'next/navigation'
+import { useGetJarById, useDeleteJar } from '@/hooks/useJars'
 import { useJarTransactionSearch } from '@/hooks/useTransactions'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ExtendJarModal } from '@/components/modal/jar/extend-jar-modal'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { EditJarModal } from '@/components/modal/jar/edit-jar-modal'
 import { BudgetThresholdsModal } from '@/components/modal/jar/budget-thresholds-modal'
 
