@@ -174,7 +174,7 @@ export function ExtendJarModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-w-[350px] rounded-lg sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-center text-xl">Gia hạn hũ</DialogTitle>
           <DialogDescription className="text-center">

@@ -99,7 +99,7 @@ export interface ActionJarPayload {
 }
 
 export interface SyncJarPayload {
-  actualCurrentBalance: number
+  actualBalance: number
   description: string
   note: string | null
 }
@@ -141,6 +141,13 @@ export interface MinMaxJarResponse {
     maxPrice: number
     minPrice: number
   }
+  metadata: Record<string, unknown> | null
+}
+
+export interface ErrorResponse {
+  isSuccess: boolean
+  message: string
+  data: unknown | null
   metadata: Record<string, unknown> | null
 }
 

@@ -8,6 +8,7 @@ interface VoiceRecordingViewProps {
   onStartRecording: () => void
   onStopRecording: () => void
   onClose: () => void
+  isHealthy: boolean
 }
 
 export function VoiceRecordingView({
@@ -17,6 +18,7 @@ export function VoiceRecordingView({
   onStartRecording,
   onStopRecording,
   onClose,
+  isHealthy,
 }: VoiceRecordingViewProps) {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -59,7 +61,7 @@ export function VoiceRecordingView({
           variant={isRecording ? 'destructive' : 'default'}
           className="h-12 w-full gap-2 shadow-none"
           onClick={isRecording ? onStopRecording : onStartRecording}
-          disabled={isBlocked}
+          disabled={isBlocked || !isHealthy}
         >
           {isRecording ? (
             <CircleStop className="h-4 w-4" />

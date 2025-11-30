@@ -104,52 +104,56 @@ export const TransactionHistoryToolbar = ({
             />
           </div>
           <div className="flex flex-1 flex-col gap-2 md:flex-row">
-            <Select
-              value={source}
-              onValueChange={(value) =>
-                onSourceChange(value as 'wallet' | 'jars')
-              }
-            >
-              <SelectTrigger className="w-[140px] shadow-none">
-                <SelectValue placeholder="Nguồn tiền" />
-              </SelectTrigger>
-              <SelectContent className="shadow-none">
-                <SelectItem value="wallet">Giao dịch ví</SelectItem>
-                <SelectItem value="jars">Giao dịch hũ</SelectItem>
-              </SelectContent>
-            </Select>
-            <DatePicker
-              date={fromDate}
-              setDate={onFromDateChange}
-              maxDate={toDate}
-            />
-            <DatePicker
-              date={toDate}
-              setDate={onToDateChange}
-              minDate={fromDate}
-            />
-            <PriceRangeFilter
-              minAmount={minAmount}
-              maxAmount={maxAmount}
-              onMinAmountChange={onMinAmountChange}
-              onMaxAmountChange={onMaxAmountChange}
-              statsMin={statsMin}
-              statsMax={statsMax}
-            />
+            <div className="flex gap-2">
+              <Select
+                value={source}
+                onValueChange={(value) =>
+                  onSourceChange(value as 'wallet' | 'jars')
+                }
+              >
+                <SelectTrigger className="w-full shadow-none">
+                  <SelectValue placeholder="Nguồn tiền" />
+                </SelectTrigger>
+                <SelectContent className="shadow-none">
+                  <SelectItem value="wallet">Giao dịch ví</SelectItem>
+                  <SelectItem value="jars">Giao dịch hũ</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={period} onValueChange={handlePeriodChange}>
+                <SelectTrigger className="w-full shadow-none">
+                  <SelectValue placeholder="Chọn thời gian" />
+                </SelectTrigger>
+                <SelectContent className="shadow-none">
+                  <SelectItem value="daily">Hôm nay</SelectItem>
+                  <SelectItem value="weekly">Trong Tuần</SelectItem>
+                  <SelectItem value="monthly">Trong Tháng</SelectItem>
+                  <SelectItem value="yearly">Trong Năm</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <DatePicker
+                date={fromDate}
+                setDate={onFromDateChange}
+                maxDate={toDate}
+              />
+              <DatePicker
+                date={toDate}
+                setDate={onToDateChange}
+                minDate={fromDate}
+              />
+            </div>
+            <div className="flex-1">
+              <PriceRangeFilter
+                minAmount={minAmount}
+                maxAmount={maxAmount}
+                onMinAmountChange={onMinAmountChange}
+                onMaxAmountChange={onMaxAmountChange}
+                statsMin={statsMin}
+                statsMax={statsMax}
+              />
+            </div>
           </div>
-        </div>
-        <div className="flex gap-2">
-          <Select value={period} onValueChange={handlePeriodChange}>
-            <SelectTrigger className="w-[180px] shadow-none">
-              <SelectValue placeholder="Chọn thời gian" />
-            </SelectTrigger>
-            <SelectContent className="shadow-none">
-              <SelectItem value="daily">Hôm nay</SelectItem>
-              <SelectItem value="weekly">Trong Tuần</SelectItem>
-              <SelectItem value="monthly">Trong Tháng</SelectItem>
-              <SelectItem value="yearly">Trong Năm</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
     </div>

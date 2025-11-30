@@ -6,6 +6,8 @@ import {
   useSidebarState,
 } from '@/components/sidebar/custom-sidebar'
 
+import { cn } from '@/lib/utils'
+
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebarState()
 
@@ -13,8 +15,10 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <CustomSidebar />
       <main
-        className="flex-1 transition-all duration-300"
-        style={{ marginLeft: isCollapsed ? '4rem' : '16rem' }}
+        className={cn(
+          'mb-16 flex-1 transition-all duration-300 lg:mb-0',
+          isCollapsed ? 'lg:ml-16' : 'lg:ml-64',
+        )}
       >
         <div className="flex flex-1 flex-col gap-4">{children}</div>
       </main>
