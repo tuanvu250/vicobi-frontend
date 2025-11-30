@@ -139,6 +139,7 @@ export function ProfileSection() {
             <Button
               size="icon"
               variant="secondary"
+              type="button"
               className="absolute bottom-0 right-0 h-10 w-10 rounded-full shadow-none"
               onClick={() => {
                 const input = document.createElement('input')

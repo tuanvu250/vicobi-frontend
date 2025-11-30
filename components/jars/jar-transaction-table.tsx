@@ -132,7 +132,7 @@ export const JarTransactionTable = ({
       type === EnumWalletTransactionType.Refund ||
       type === EnumWalletTransactionType.ReturnFromJar
     const prefix = isPositive ? '+' : '-'
-    return `${prefix}₫${amount.toLocaleString()}`
+    return `${prefix}₫${Math.abs(amount).toLocaleString()}`
   }
 
   return (

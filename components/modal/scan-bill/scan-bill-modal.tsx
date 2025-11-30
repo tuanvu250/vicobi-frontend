@@ -24,7 +24,7 @@ import ReactCrop, {
 import 'react-image-crop/dist/ReactCrop.css'
 import getCroppedImg from '@/lib/canvasUtils'
 import { errorResponse } from '@/lib/api/services/fetchAIService'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 interface ScanBillModalProps {
   open: boolean
