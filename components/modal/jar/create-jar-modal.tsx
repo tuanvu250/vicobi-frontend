@@ -86,7 +86,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Du Lịch',
     purpose: EnumJarPurpose.Travel,
     icon: 'https://cdn.emoji.yajihum.dev/travel-and-place/126.png',
-    color: '#3B82F6',
+    color: '#EDB886',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -94,7 +94,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Mua Sắm',
     purpose: EnumJarPurpose.Shopping,
     icon: 'https://cdn.emoji.yajihum.dev/objects/252.png',
-    color: '#EC4899',
+    color: '#699091',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -102,7 +102,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Học Tập',
     purpose: EnumJarPurpose.Education,
     icon: 'https://cdn.emoji.yajihum.dev/objects/40.png',
-    color: '#6366F1',
+    color: '#005FAA',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -110,7 +110,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Sức Khỏe',
     purpose: EnumJarPurpose.Health,
     icon: 'https://cdn.emoji.yajihum.dev/smilieys/138.png',
-    color: '#EF4444',
+    color: '#DC7783',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -118,7 +118,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Giải Trí',
     purpose: EnumJarPurpose.Entertainment,
     icon: 'https://cdn.emoji.yajihum.dev/activity/64.png',
-    color: '#A855F7',
+    color: '#AE78AB',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -126,7 +126,7 @@ const EXPENSE_TEMPLATES: JarTemplate[] = [
     name: 'Chi Tiêu Hàng Ngày',
     purpose: EnumJarPurpose.Daily,
     icon: 'https://cdn.emoji.yajihum.dev/objects/130.png',
-    color: '#14B8A6',
+    color: '#E4E594',
     description: 'Tạo mục tiêu nhanh chóng',
     type: EnumJarType.Expense,
   },
@@ -364,8 +364,8 @@ export function CreateJarModal({
           onSuccess?.()
           handleOpenChange(false)
         },
-        onError: () => {
-          toast.error('Tạo hũ thất bại')
+        onError: (error) => {
+          toast.error('Tạo hũ thất bại', { description: error.message })
         },
       },
     )
@@ -784,7 +784,8 @@ export function CreateJarModal({
                               <CurrencyInput
                                 value={field.value || 0}
                                 onValueChange={field.onChange}
-                                placeholder="Nhập số tiền cảnh báo"
+                                placeholder="0"
+                                className="shadow-none"
                               />
                             </FormControl>
                             <FormMessage />
@@ -842,7 +843,7 @@ export function CreateJarModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[100vh] overflow-y-auto sm:max-w-[500px]">
+      <DialogContent className="max-h-[100vh] max-w-[350px] overflow-y-auto rounded-lg sm:max-w-[500px]">
         <DialogHeader className="mb-[-1rem]">
           <div className="flex items-center gap-2">
             {step > 1 && (

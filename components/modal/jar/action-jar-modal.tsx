@@ -201,7 +201,7 @@ export function ActionJarModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="custom-table-border max-w-[350px] rounded-lg sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-center text-xl">
             {getTitle()}

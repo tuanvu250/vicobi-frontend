@@ -144,6 +144,13 @@ export interface MinMaxJarResponse {
   metadata: Record<string, unknown> | null
 }
 
+export interface ErrorResponse {
+  isSuccess: boolean
+  message: string
+  data: unknown | null
+  metadata: Record<string, unknown> | null
+}
+
 export const JarService = {
   // Tạo hũ tiền mới
   createNewJar: async (

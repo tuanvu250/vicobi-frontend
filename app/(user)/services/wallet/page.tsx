@@ -118,7 +118,7 @@ const WalletPage = () => {
       <WalletActions />
 
       {/* Stats Section */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex items-center gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Thống kê

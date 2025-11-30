@@ -181,7 +181,7 @@ export function EditJarModal({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
+      <DialogContent className="max-h-[90vh] max-w-[350px] overflow-y-auto rounded-lg sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Chỉnh Sửa Hũ</DialogTitle>
         </DialogHeader>

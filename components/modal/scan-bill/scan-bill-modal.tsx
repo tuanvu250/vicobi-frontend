@@ -208,7 +208,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden p-0 sm:max-w-[600px]">
+      <DialogContent className="flex max-h-[90vh] max-w-[350px] flex-col overflow-hidden p-0 sm:max-w-[600px]">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="text-left text-xl font-bold">
             Quét hóa đơn

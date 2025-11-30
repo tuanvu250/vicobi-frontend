@@ -58,10 +58,12 @@ const item = {
   show: { opacity: 1, y: 0 },
 }
 
-export default function JarDetailsPage() {
-  const params = useParams()
+interface JarDetailsClientProps {
+  jarId: string
+}
+
+export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
   const router = useRouter()
-  const jarId = params.id as string
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
 
@@ -139,6 +141,13 @@ export default function JarDetailsPage() {
 
   const jar = jarData.jar
 
+  const checkExpired =
+    jar.endDate &&
+    jar.expiryNotifiedAt &&
+    new Date() >= new Date(jar.endDate) &&
+    new Date() <= new Date(jar.expiryNotifiedAt) &&
+    !jar.isDefault
+
   const handleDeleteJar = () => {
     deleteJar(jarId, {
       onSuccess: () => {
@@ -162,7 +171,7 @@ export default function JarDetailsPage() {
       {/* Header Section */}
       <motion.div
         variants={item}
-        className="z-100 sticky top-0 flex items-center justify-between bg-pink-50 py-2"
+        className="flex items-center justify-between py-2"
       >
         <div className="flex items-center gap-4">
           <Link href="/services/jar">
@@ -194,57 +203,62 @@ export default function JarDetailsPage() {
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="rounded-lg border-none text-white shadow-none hover:opacity-90"
-                style={{ backgroundColor: jar.color || '#ec4899' }}
-              >
-                <MoreHorizontal className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="shadow-none">
-              <>
-                <DropdownMenuItem onClick={() => setShowEditModal(true)}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Chỉnh sửa
-                </DropdownMenuItem>
-                {!jar.isDefault && (
+        {!jar.isDefault && (
+          <div className="flex gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-lg border-none text-white shadow-none hover:opacity-90"
+                  style={{ backgroundColor: jar.color || '#ec4899' }}
+                >
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="shadow-none">
+                <>
                   <DropdownMenuItem
-                    className="text-red-600 focus:text-red-600"
-                    onClick={() => setShowDeleteDialog(true)}
-                    disabled={isDeleting}
+                    onClick={() => setShowEditModal(true)}
+                    disabled={checkExpired || false}
                   >
-                    <Trash className="mr-2 h-4 w-4" />
-                    Xóa
+                    <Edit className="mr-2 h-4 w-4" />
+                    Chỉnh sửa
                   </DropdownMenuItem>
-                )}
-              </>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  {!jar.isDefault && (
+                    <DropdownMenuItem
+                      className="text-red-600 focus:text-red-600"
+                      onClick={() => setShowDeleteDialog(true)}
+                      disabled={isDeleting}
+                    >
+                      <Trash className="mr-2 h-4 w-4" />
+                      Xóa
+                    </DropdownMenuItem>
+                  )}
+                </>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-          <ConfirmDialog
-            open={showDeleteDialog}
-            onOpenChange={setShowDeleteDialog}
-            title="Bạn có chắc chắn muốn xóa hũ này?"
-            description="Hành động này không thể hoàn tác. Hũ và tất cả giao dịch liên quan sẽ bị xóa vĩnh viễn."
-            onConfirm={handleDeleteJar}
-            confirmText="Xóa"
-            cancelText="Hủy"
-            variant="destructive"
-            isLoading={isDeleting}
-          />
+            <ConfirmDialog
+              open={showDeleteDialog}
+              onOpenChange={setShowDeleteDialog}
+              title="Bạn có chắc chắn muốn xóa hũ này?"
+              description="Hành động này không thể hoàn tác. Hũ và tất cả giao dịch liên quan sẽ bị xóa vĩnh viễn."
+              onConfirm={handleDeleteJar}
+              confirmText="Xóa"
+              cancelText="Hủy"
+              variant="destructive"
+              isLoading={isDeleting}
+            />
 
-          <EditJarModal
-            jar={jar}
-            color={jar.color}
-            open={showEditModal}
-            onOpenChange={setShowEditModal}
-          />
-        </div>
+            <EditJarModal
+              jar={jar}
+              color={jar.color}
+              open={showEditModal}
+              onOpenChange={setShowEditModal}
+            />
+          </div>
+        )}
       </motion.div>
 
       {/* Summary Cards */}
@@ -270,12 +284,13 @@ export default function JarDetailsPage() {
       )}
 
       {/* Actions */}
-      <motion.div variants={item} className="flex flex-col gap-2 md:flex-row">
+      <motion.div variants={item} className="grid grid-cols-2 gap-2 md:flex">
         <ActionJarModal mode="deposit" jarId={jarId} color={jar.color}>
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
             style={{ backgroundColor: jar.color || '#ec4899' }}
+            disabled={checkExpired || false}
           >
             <Plus className="mr-2 h-5 w-5" /> Nạp Tiền
           </Button>
@@ -296,26 +311,11 @@ export default function JarDetailsPage() {
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
             style={{ backgroundColor: jar.color || '#ec4899' }}
+            disabled={jar.isDefault || checkExpired || false}
           >
             <RefreshCw className="mr-2 h-5 w-5" /> Đồng Bộ
           </Button>
         </ActionJarModal>
-        {jar.endDate &&
-          jar.expiryNotifiedAt &&
-          new Date() >= new Date(jar.endDate) &&
-          new Date() <= new Date(jar.expiryNotifiedAt) &&
-          !jar.isDefault && (
-            <ExtendJarModal jar={jar} color={jar.color}>
-              <Button
-                size="lg"
-                className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
-                style={{ backgroundColor: jar.color || '#ec4899' }}
-              >
-                <Clock className="mr-2 h-5 w-5" /> Gia hạn Hũ
-              </Button>
-            </ExtendJarModal>
-          )}
-
         {!jar.isDefault && (
           <BudgetThresholdsModal jar={jar}>
             <Button
@@ -327,16 +327,26 @@ export default function JarDetailsPage() {
             </Button>
           </BudgetThresholdsModal>
         )}
+        {checkExpired && (
+          <ExtendJarModal jar={jar} color={jar.color}>
+            <Button
+              size="lg"
+              className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
+              style={{ backgroundColor: jar.color || '#ec4899' }}
+            >
+              <Clock className="mr-2 h-5 w-5" /> Gia hạn Hũ
+            </Button>
+          </ExtendJarModal>
+        )}
       </motion.div>
 
       {/* Toolbar */}
       <motion.div variants={item}>
         <JarToolbar
-          jarId={jarId}
+          jar={jar}
           searchQuery={searchQuery}
           onSearch={setSearchQuery}
           color={jar.color}
-          jarType={jar.jarType}
           fromDate={fromDate}
           toDate={toDate}
           minAmount={minAmount}
@@ -345,6 +355,7 @@ export default function JarDetailsPage() {
           onToDateChange={setToDate}
           onMinAmountChange={setMinAmount}
           onMaxAmountChange={setMaxAmount}
+          checkExpired={checkExpired || false}
         />
       </motion.div>
 

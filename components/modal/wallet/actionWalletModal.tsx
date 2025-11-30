@@ -189,7 +189,7 @@ export function ActionWalletModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-w-[350px] rounded-lg sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-center text-xl">
             {getTitle()}
@@ -217,6 +217,7 @@ export function ActionWalletModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -230,7 +231,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -243,7 +248,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -251,14 +260,18 @@ export function ActionWalletModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
                   <Button
                     type="submit"
                     disabled={depositLoading}
-                    className="w-full"
+                    className="w-full shadow-none"
                   >
                     {depositLoading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -287,6 +300,7 @@ export function ActionWalletModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -300,7 +314,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -313,7 +331,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -321,14 +343,18 @@ export function ActionWalletModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
                   <Button
                     type="submit"
                     disabled={withdrawLoading}
-                    className="w-full"
+                    className="w-full shadow-none"
                   >
                     {withdrawLoading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -357,6 +383,7 @@ export function ActionWalletModal({
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
+                          className="shadow-none"
                         />
                       </FormControl>
                       <FormMessage className="text-center" />
@@ -370,7 +397,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nhập mô tả" {...field} />
+                        <Input
+                          placeholder="Nhập mô tả"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -383,7 +414,11 @@ export function ActionWalletModal({
                     <FormItem>
                       <FormLabel>Ghi chú (tùy chọn)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Nhập ghi chú" {...field} />
+                        <Textarea
+                          placeholder="Nhập ghi chú"
+                          {...field}
+                          className="shadow-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -391,14 +426,18 @@ export function ActionWalletModal({
                 />
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full shadow-none"
+                    >
                       Hủy
                     </Button>
                   </DialogClose>
                   <Button
                     type="submit"
                     disabled={syncLoading}
-                    className="w-full"
+                    className="w-full shadow-none"
                   >
                     {syncLoading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

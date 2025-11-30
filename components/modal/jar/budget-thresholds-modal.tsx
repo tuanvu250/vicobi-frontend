@@ -111,7 +111,7 @@ export function BudgetThresholdsModal({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="custom-table-border max-w-[350px] rounded-lg sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Ngưỡng Cảnh Báo</DialogTitle>
           <DialogDescription>
@@ -251,7 +251,7 @@ function ThresholdItem({
   }
 
   return (
-    <div className="flex items-center justify-between rounded-lg border p-3">
+    <div className="custom-table-border flex items-center justify-between rounded-lg p-3">
       <div className="flex items-center gap-3">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-100 text-yellow-600">
           <AlertTriangle className="h-4 w-4" />
