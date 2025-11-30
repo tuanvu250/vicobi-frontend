@@ -30,37 +30,39 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { EnumJarTransactionType } from '@/lib/api/services/fetchTransaction'
-import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { EnumJarType, Jar } from '@/lib/api/services/fetchJars'
 import { useCreateJarTransaction } from '@/hooks/useTransactions'
 
-const transactionSchema = z.object({
-  amount: z.number().min(1, 'Số tiền phải lớn hơn 0'),
-  quantity: z.number().min(1, 'Số lượng phải lớn hơn 0'),
-  description: z.string().min(1, 'Vui lòng nhập mô tả'),
-  note: z.string().optional(),
-})
+const createTransactionSchema = (allocatedAmount: number) =>
+  z.object({
+    amount: z
+      .number()
+      .min(1, 'Số tiền phải lớn hơn 0')
+      .max(allocatedAmount, `Số tiền không được vượt quá số dư hiện tại`),
+    quantity: z.number().min(1, 'Số lượng phải lớn hơn 0'),
+    description: z.string().min(1, 'Vui lòng nhập mô tả'),
+    note: z.string().optional(),
+  })
 
-type TransactionFormValues = z.infer<typeof transactionSchema>
+type TransactionFormValues = z.infer<ReturnType<typeof createTransactionSchema>>
 
 interface CreateTransactionModalProps {
+  jar: Jar
   children?: React.ReactNode
-  jarId: string
   color?: string
-  jarType: EnumJarType
 }
 
 export function CreateTransactionModal({
+  jar,
   children,
-  jarId,
   color,
-  jarType,
 }: CreateTransactionModalProps) {
   const [open, setOpen] = useState(false)
 
   const { mutate: createTransaction, isPending } = useCreateJarTransaction()
 
   const form = useForm<TransactionFormValues>({
-    resolver: zodResolver(transactionSchema),
+    resolver: zodResolver(createTransactionSchema(jar.currentBalance)),
     defaultValues: {
       amount: 0,
       quantity: 1,
@@ -74,13 +76,13 @@ export function CreateTransactionModal({
     // JarType.Income (0) -> TransactionType.Income (1)
     // JarType.Expense (1) -> TransactionType.Expense (0)
     const transactionType =
-      jarType === EnumJarType.Income
+      jar.jarType === EnumJarType.Income
         ? EnumJarTransactionType.Income
         : EnumJarTransactionType.Expense
 
     createTransaction(
       {
-        jarId,
+        jarId: jar.id,
         jarTransactionType: transactionType,
         transactionRequest: {
           amount: values.amount,
@@ -105,7 +107,7 @@ export function CreateTransactionModal({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-w-[350px] rounded-lg border-none sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-center text-xl">
             Tạo giao dịch mới

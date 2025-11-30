@@ -23,7 +23,7 @@ export interface ActionWalletPayload {
 }
 
 export interface SyncWalletPayload {
-  actualTotalBalance: number
+  actualBalance: number
   description: string
   note: string | null
 }

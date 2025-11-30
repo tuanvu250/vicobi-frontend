@@ -20,7 +20,7 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
       {/* Current Balance */}
       <Card
         className="rounded-2xl border-none text-white shadow-none"
-        style={{ backgroundColor: jar.color || '#E9D5B7' }}
+        style={{ backgroundColor: jar.color || '#ec4899' }}
       >
         <CardContent className="flex flex-col justify-center p-6">
           <p className="text-base font-medium text-white/80">Số Dư Hiện Tại</p>
@@ -71,10 +71,13 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
               {jar.daysRemaining > 0 ? jar.daysRemaining : 0}
             </h3>
           )}
+
           <p className="mt-1 text-sm text-gray-500">
-            {jar.daysRemaining > 0 ? 'Ngày còn lại' : 'Đã hết hạn'}
+            {jar.daysRemaining > 0 || jar.isDefault
+              ? 'Ngày còn lại'
+              : 'Đã hết hạn'}
           </p>
-          {jar.endDate && (
+          {jar.endDate && !jar.isDefault && (
             <p className="mt-1 text-xs text-gray-400">
               Đến ngày {new Date(jar.endDate).toLocaleDateString('vi-VN')}
             </p>

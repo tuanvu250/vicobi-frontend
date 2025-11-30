@@ -13,9 +13,19 @@ import {
 import { Plus } from 'lucide-react'
 import { JarCard } from '@/components/jars/jar-card'
 import { CreateJarModal } from '@/components/modal/jar/create-jar-modal'
+import { useSearchParams } from 'next/navigation'
+import JarDetailsClient from './jar-details-client'
+import { Suspense } from 'react'
 
-export default function JarPage() {
+function JarPageContent() {
+  const searchParams = useSearchParams()
+  const id = searchParams.get('id')
+
   const { data, isLoading, error, refetch, isFetching } = useJars()
+
+  if (id) {
+    return <JarDetailsClient jarId={id} />
+  }
 
   if (isLoading || isFetching) {
     return (
@@ -143,5 +153,24 @@ export default function JarPage() {
         )}
       </motion.div>
     </motion.div>
+  )
+}
+
+export default function JarPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-pink-500 border-t-transparent"></div>
+            <p className="animate-pulse text-gray-500">
+              Đang tải dữ liệu hũ...
+            </p>
+          </div>
+        </div>
+      }
+    >
+      <JarPageContent />
+    </Suspense>
   )
 }
