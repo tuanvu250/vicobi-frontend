@@ -3,10 +3,12 @@ import { cn } from '@/lib/utils'
 
 interface TranscriptionResultViewProps {
   result: TranscriptionResponse
+  audioData?: string
 }
 
 export function TranscriptionResultView({
   result,
+  audioData,
 }: TranscriptionResultViewProps) {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('vi-VN', {
@@ -38,6 +40,12 @@ export function TranscriptionResultView({
           </p>
         </div>
       </div>
+
+      {audioData && (
+        <audio controls className="w-full rounded-full border" src={audioData}>
+          Trình duyệt của bạn không hỗ trợ dạng audio này.
+        </audio>
+      )}
 
       {result.source !== 'bill' && result.transactions.incomes.length > 0 && (
         <div>

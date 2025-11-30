@@ -58,7 +58,7 @@ const SendEmailGetOTP = () => {
             className="flex items-center gap-2 hover:underline"
           >
             <ArrowLeft size={16} />
-            Quay lại trang chủ
+            Quay lại đăng nhập
           </Link>
         </div>
         {/* Header */}

@@ -66,12 +66,21 @@ export function VoiceRecordingModal({
         toast.success('Xử lý thành công', {
           description: 'File ghi âm đã được xử lý thành công.',
         })
-        sessionStorage.setItem(
-          'transaction_ai_result',
-          JSON.stringify({ ...data, source: 'voice' }),
-        )
-        onOpenChange(false)
-        router.push('/services/transaction-ai/result')
+        const reader = new FileReader()
+        reader.readAsDataURL(file)
+        reader.onloadend = () => {
+          const base64Audio = reader.result as string
+          sessionStorage.setItem(
+            'transaction_ai_result',
+            JSON.stringify({
+              ...data,
+              source: 'voice',
+              audioData: base64Audio,
+            }),
+          )
+          onOpenChange(false)
+          router.push('/services/transaction-ai/result')
+        }
       },
       onError: () => {
         toast.error('Lỗi', {
