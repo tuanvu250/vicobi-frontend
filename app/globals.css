@@ -217,4 +217,15 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  .custom-table-border {
+    border-color: var(--table-border-color);
+  }
+
+  .custom-table-border tr,
+  .custom-table-border th,
+  .custom-table-border td {
+    border-color: var(--table-border-color);
+  }
+
 }

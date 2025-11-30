@@ -209,7 +209,7 @@ export function VoiceRecordingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-[600px]">
+      <DialogContent className="max-h-[80vh] max-w-[350px] overflow-y-auto rounded-lg sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle className="text-left text-xl font-bold">
             Ghi âm giao dịch
@@ -240,6 +240,7 @@ export function VoiceRecordingModal({
               onStartRecording={startRecording}
               onStopRecording={stopRecording}
               onClose={() => onOpenChange(false)}
+              isHealthy={isHealthy}
             />
           ) : (
             <>

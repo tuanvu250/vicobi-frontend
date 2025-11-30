@@ -50,10 +50,10 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
   return (
     <>
       <motion.div variants={item}>
-        <Link href={`/services/jar/${jar.id}`}>
+        <Link href={`/services/jar?id=${jar.id}`}>
           <Card
             className="h-full rounded-2xl border-none shadow-none transition-transform hover:scale-105"
-            style={{ backgroundColor: jar.color || '#E9D5B7' }}
+            style={{ backgroundColor: jar.color || '#ec4899' }}
           >
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
@@ -134,16 +134,14 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
                 </div>
               </div>
 
-              {!jar.isDefault && (
-                <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
-                  <Calendar className="h-3 w-3" />
-                  <span>
-                    {jar.daysRemaining > 0
-                      ? `${jar.daysRemaining} ngày còn lại`
-                      : 'Hũ đã hết hạn'}
-                  </span>
-                </div>
-              )}
+              <div className="mt-4 flex items-center gap-2 text-xs text-white/80">
+                <Calendar className="h-3 w-3" />
+                <span>
+                  {jar.daysRemaining > 0
+                    ? `${jar.daysRemaining} ngày còn lại`
+                    : 'Hũ đã hết hạn'}
+                </span>
+              </div>
             </CardContent>
           </Card>
         </Link>

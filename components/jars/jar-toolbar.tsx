@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Plus, Search } from 'lucide-react'
 import { CreateTransactionModal } from '../modal/transaction/create-transaction-modal'
-import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { EnumJarType, Jar } from '@/lib/api/services/fetchJars'
 import { DatePicker } from '@/components/ui/date-picker'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import {
@@ -17,11 +17,10 @@ import { useState, useEffect } from 'react'
 import { useJarStatsMinMax } from '@/hooks/useJars'
 
 interface JarToolbarProps {
-  jarId: string
+  jar: Jar
   searchQuery: string
   onSearch: (query: string) => void
   color?: string
-  jarType: EnumJarType
   fromDate: Date | undefined
   toDate: Date | undefined
   minAmount: number | undefined
@@ -30,14 +29,14 @@ interface JarToolbarProps {
   onToDateChange: (date: Date | undefined) => void
   onMinAmountChange: (amount: number) => void
   onMaxAmountChange: (amount: number) => void
+  checkExpired: boolean
 }
 
 export const JarToolbar = ({
-  jarId,
+  jar,
   searchQuery,
   onSearch,
   color,
-  jarType,
   fromDate,
   toDate,
   minAmount,
@@ -46,12 +45,13 @@ export const JarToolbar = ({
   onToDateChange,
   onMinAmountChange,
   onMaxAmountChange,
+  checkExpired,
 }: JarToolbarProps) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-1 flex-col gap-4 md:flex-row md:items-center">
-          <div className="relative w-full md:max-w-[300px]">
+          <div className="relative w-full md:max-w-[500px]">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
             <Input
               value={searchQuery}
@@ -60,7 +60,7 @@ export const JarToolbar = ({
               onChange={(e) => onSearch(e.target.value)}
             />
           </div>
-          <div className="flex flex-1 flex-col gap-2 md:flex-row">
+          <div className="flex flex-1 gap-2">
             <DatePicker
               date={fromDate}
               setDate={onFromDateChange}
@@ -71,21 +71,22 @@ export const JarToolbar = ({
               setDate={onToDateChange}
               minDate={fromDate}
             />
-            <PriceRangeFilter
-              jarId={jarId}
-              color={color}
-              minAmount={minAmount}
-              maxAmount={maxAmount}
-              onMinAmountChange={onMinAmountChange}
-              onMaxAmountChange={onMaxAmountChange}
-            />
           </div>
         </div>
         <div className="flex gap-2">
-          <CreateTransactionModal jarId={jarId} color={color} jarType={jarType}>
+          <PriceRangeFilter
+            jarId={jar.id}
+            color={color}
+            minAmount={minAmount}
+            maxAmount={maxAmount}
+            onMinAmountChange={onMinAmountChange}
+            onMaxAmountChange={onMaxAmountChange}
+          />
+          <CreateTransactionModal jar={jar} color={color}>
             <Button
               className="w-full text-white shadow-none hover:opacity-90 md:w-auto"
               style={{ backgroundColor: color || '#ec4899' }}
+              disabled={checkExpired || jar.isDefault}
             >
               <Plus className="mr-2 h-4 w-4" /> Tạo Giao Dịch
             </Button>

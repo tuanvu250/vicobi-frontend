@@ -13,13 +13,13 @@ export const WalletActions = () => {
   }
 
   return (
-    <motion.div variants={item} className="grid gap-4 md:grid-cols-3">
+    <motion.div variants={item} className="grid grid-cols-3 gap-2 md:gap-4">
       <ActionWalletModal mode="deposit">
         <Button
           size="lg"
           className="w-full rounded-2xl bg-pink-500 text-white shadow-none hover:bg-pink-600"
         >
-          <Plus className="mr-2 h-5 w-5" /> Nạp Tiền Vào Ví
+          <Plus className="mr-2 h-5 w-5" /> Nạp Tiền
         </Button>
       </ActionWalletModal>
 
