@@ -94,7 +94,7 @@ export const TransactionHistoryToolbar = ({
     <div className="space-y-4">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-1 flex-col gap-4 md:flex-row md:items-center">
-          <div className="relative w-full md:max-w-[300px]">
+          <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
             <Input
               value={searchQuery}

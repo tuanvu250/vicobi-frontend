@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Mic, Newspaper } from 'lucide-react'
+import { Mic, Newspaper, RefreshCw } from 'lucide-react'
 import { WalletSummary } from '@/components/wallet/wallet-summary'
 import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
@@ -27,7 +27,7 @@ import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-reco
 import Link from 'next/link'
 
 const WalletPage = () => {
-  const { data, isLoading, error } = useMyWallet()
+  const { data, isLoading, error, refetch, isFetching } = useMyWallet()
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
 
   const { mutateAsync: getTransactionStats, data: statsData } =
@@ -104,6 +104,22 @@ const WalletPage = () => {
           </h1>
           <p className="text-gray-500">Quản lý toàn bộ tài chính của bạn</p>
         </div>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => {
+            refetch()
+            getTransactionStats(
+              timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly',
+            )
+          }}
+          disabled={isFetching || isLoading}
+          className="shadow-none"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+          />
+        </Button>
       </motion.div>
 
       {/* Summary Cards */}

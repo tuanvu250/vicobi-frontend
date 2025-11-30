@@ -72,6 +72,8 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
     data: jarData,
     isLoading: isJarLoading,
     error: jarError,
+    refetch,
+    isFetching: isJarFetching,
   } = useGetJarById(jarId)
 
   const {
@@ -96,6 +98,7 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
     pagination,
     isLoading: isTransactionsLoading,
     isFetching: isTransactionsFetching,
+    refetch: refetchTransactions,
   } = useJarTransactionSearch(jarId)
 
   const filteredTransactions = transactions
@@ -203,62 +206,91 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
             </div>
           </div>
         </div>
-        {!jar.isDefault && (
-          <div className="flex gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-lg border-none text-white shadow-none hover:opacity-90"
-                  style={{ backgroundColor: jar.color || '#ec4899' }}
-                >
-                  <MoreHorizontal className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="shadow-none">
-                <>
-                  <DropdownMenuItem
-                    onClick={() => setShowEditModal(true)}
-                    disabled={checkExpired || false}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-lg border-none text-white shadow-none hover:opacity-90"
+            style={{ backgroundColor: jar.color || '#ec4899' }}
+            onClick={() => {
+              refetch()
+              refetchTransactions()
+            }}
+            disabled={
+              isJarLoading ||
+              isTransactionsLoading ||
+              isTransactionsFetching ||
+              isJarFetching
+            }
+          >
+            <RefreshCw
+              className={`h-5 w-5 ${
+                isJarLoading ||
+                isTransactionsLoading ||
+                isTransactionsFetching ||
+                isJarFetching
+                  ? 'animate-spin'
+                  : ''
+              }`}
+            />
+          </Button>
+          {!jar.isDefault && (
+            <div className="flex gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-lg border-none text-white shadow-none hover:opacity-90"
+                    style={{ backgroundColor: jar.color || '#ec4899' }}
                   >
-                    <Edit className="mr-2 h-4 w-4" />
-                    Chỉnh sửa
-                  </DropdownMenuItem>
-                  {!jar.isDefault && (
+                    <MoreHorizontal className="h-5 w-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="shadow-none">
+                  <>
                     <DropdownMenuItem
-                      className="text-red-600 focus:text-red-600"
-                      onClick={() => setShowDeleteDialog(true)}
-                      disabled={isDeleting}
+                      onClick={() => setShowEditModal(true)}
+                      disabled={checkExpired || false}
                     >
-                      <Trash className="mr-2 h-4 w-4" />
-                      Xóa
+                      <Edit className="mr-2 h-4 w-4" />
+                      Chỉnh sửa
                     </DropdownMenuItem>
-                  )}
-                </>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    {!jar.isDefault && (
+                      <DropdownMenuItem
+                        className="text-red-600 focus:text-red-600"
+                        onClick={() => setShowDeleteDialog(true)}
+                        disabled={isDeleting}
+                      >
+                        <Trash className="mr-2 h-4 w-4" />
+                        Xóa
+                      </DropdownMenuItem>
+                    )}
+                  </>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-            <ConfirmDialog
-              open={showDeleteDialog}
-              onOpenChange={setShowDeleteDialog}
-              title="Bạn có chắc chắn muốn xóa hũ này?"
-              description="Hành động này không thể hoàn tác. Hũ và tất cả giao dịch liên quan sẽ bị xóa vĩnh viễn."
-              onConfirm={handleDeleteJar}
-              confirmText="Xóa"
-              cancelText="Hủy"
-              variant="destructive"
-              isLoading={isDeleting}
-            />
+              <ConfirmDialog
+                open={showDeleteDialog}
+                onOpenChange={setShowDeleteDialog}
+                title="Bạn có chắc chắn muốn xóa hũ này?"
+                description="Hành động này không thể hoàn tác. Hũ và tất cả giao dịch liên quan sẽ bị xóa vĩnh viễn."
+                onConfirm={handleDeleteJar}
+                confirmText="Xóa"
+                cancelText="Hủy"
+                variant="destructive"
+                isLoading={isDeleting}
+              />
 
-            <EditJarModal
-              jar={jar}
-              color={jar.color}
-              open={showEditModal}
-              onOpenChange={setShowEditModal}
-            />
-          </div>
-        )}
+              <EditJarModal
+                jar={jar}
+                color={jar.color}
+                open={showEditModal}
+                onOpenChange={setShowEditModal}
+              />
+            </div>
+          )}
+        </div>
       </motion.div>
 
       {/* Summary Cards */}
