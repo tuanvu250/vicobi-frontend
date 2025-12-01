@@ -26,7 +26,7 @@ export const signUp = (
 ) => {
   const defaultRoleAttribute = {
     Name: 'custom:role',
-    Value: 'user',
+    Value: 'member',
   }
 
   const roleExists = attributes.some((attr) => attr.Name === 'custom:role')
@@ -98,7 +98,6 @@ export const authenticateUser = (email: string, password: string) => {
   return new Promise((resolve, reject) => {
     cognitoUser.authenticateUser(authDetails, {
       onSuccess: (session) => {
-        console.log('Authentication successful:', session)
         resolve({
           idToken: session.getIdToken().getJwtToken(),
           accessToken: session.getAccessToken().getJwtToken(),
