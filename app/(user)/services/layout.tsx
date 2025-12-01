@@ -5,6 +5,7 @@ import {
   CustomSidebarProvider,
   useSidebarState,
 } from '@/components/sidebar/custom-sidebar'
+import AuthGuard from '@/lib/providers/AuthGuard'
 
 import { cn } from '@/lib/utils'
 
@@ -32,8 +33,10 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   return (
-    <CustomSidebarProvider>
-      <LayoutContent>{children}</LayoutContent>
-    </CustomSidebarProvider>
+    <AuthGuard>
+      <CustomSidebarProvider>
+        <LayoutContent>{children}</LayoutContent>
+      </CustomSidebarProvider>
+    </AuthGuard>
   )
 }

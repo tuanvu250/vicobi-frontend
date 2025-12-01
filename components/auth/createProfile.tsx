@@ -68,7 +68,6 @@ export default function CreateProfile() {
     updateAvatar(file, {
       onSuccess: (data) => {
         setAvatarUrl(data.data)
-        console.log('Avatar URL:', data.data)
       },
     })
   }

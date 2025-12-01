@@ -12,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { TransactionHistoryToolbar } from '@/components/transactions/transaction-history-toolbar'
 import { JarTransactionTable } from '@/components/jars/jar-transaction-table'
 import { useEffect, useState } from 'react'
@@ -59,6 +61,7 @@ export default function TransactionHistoryPage() {
 
     // Data
     transactions,
+    refetch,
     pagination,
     isLoading,
     isFetching,
@@ -99,13 +102,26 @@ export default function TransactionHistoryPage() {
       animate="show"
       className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
-      <motion.div variants={item} className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-          Lịch sử giao dịch
-        </h1>
-        <p className="text-gray-500">
-          Xem và quản lý tất cả các giao dịch của bạn
-        </p>
+      <motion.div variants={item} className="flex items-center justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Lịch sử giao dịch
+          </h1>
+          <p className="text-gray-500">
+            Xem và quản lý tất cả các giao dịch của bạn
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => refetch()}
+          disabled={isFetching || isLoading}
+          className="shadow-none"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+          />
+        </Button>
       </motion.div>
 
       {/* Toolbar */}
