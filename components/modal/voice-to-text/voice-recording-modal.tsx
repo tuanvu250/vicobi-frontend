@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Loader2 } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from 'sonner'
 
@@ -99,11 +98,7 @@ export function VoiceRecordingModal({
       return
     }
 
-    const healthy =
-      healthCheck?.status === 'healthy' &&
-      healthCheck.gemini_service === true &&
-      healthCheck.voice_service === true &&
-      healthCheck.mongodb === true
+    const healthy = healthCheck?.status === 'healthy'
     setIsHealthy(healthy)
   }, [healthCheck, error])
 

@@ -13,13 +13,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from 'sonner'
 import { useHealthCheckBill, useScanBill } from '@/hooks/useAIService'
-import {
-  Upload,
-  FileText,
-  AlertCircleIcon,
-  X,
-  CircleQuestionMarkIcon,
-} from 'lucide-react'
+import { Upload, FileText, X, CircleQuestionMarkIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactCrop, {
   Crop,
@@ -84,11 +78,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
       return
     }
 
-    const healthy =
-      healthCheck?.status === 'healthy' &&
-      healthCheck.gemini_service === true &&
-      healthCheck.bill_service === true &&
-      healthCheck.mongodb === true
+    const healthy = healthCheck?.status === 'healthy'
     setIsHealthy(healthy)
   }, [healthCheck, error])
 
