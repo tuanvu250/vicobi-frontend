@@ -107,6 +107,8 @@
 
 ## Cài Đặt
 
+### Phương Pháp 1: Cài Đặt Thông Thường
+
 1. **Clone repository**
 
    ```bash
@@ -143,6 +145,33 @@
    ```bash
    npm run prepare
    ```
+
+### Phương Pháp 2: Sử Dụng Docker 🐳
+
+Docker là cách nhanh nhất để chạy ứng dụng mà không cần cài đặt Node.js hay dependencies!
+
+1. **Cài đặt môi trường**
+
+   ```bash
+   cp .env.example .env
+   # Chỉnh sửa file .env với cấu hình của bạn
+   ```
+
+2. **Khởi động ứng dụng**
+
+   ```bash
+   # Sử dụng script nhanh (Windows)
+   .\docker-quick-start.ps1 start
+
+   # Hoặc dùng docker-compose trực tiếp
+   docker-compose up -d
+   ```
+
+3. **Truy cập ứng dụng**
+
+   Mở trình duyệt: `http://localhost:3000`
+
+Xem [DOCKER.md](./DOCKER.md) để biết hướng dẫn chi tiết về Docker setup, cấu hình, và deployment.
 
 ## Cấu Hình
 
