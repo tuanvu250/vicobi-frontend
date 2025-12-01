@@ -1,38 +1,43 @@
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { deleteCookie } from 'cookies-next';
-import { useAuthStore } from '@/lib/store/authStore';
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from 'axios'
+import { deleteCookie } from 'cookies-next'
+import { useAuthStore } from '@/lib/store/authStore'
 
 // API error response data structure
 export interface ApiErrorData {
-  message?: string;
-  code?: string | number;
-  [key: string]: unknown;
+  message?: string
+  code?: string | number
+  [key: string]: unknown
 }
 
 // Error interface
 export interface ApiError {
-  status?: number;
-  message: string;
-  error?: ApiErrorData;
+  status?: number
+  message: string
+  error?: ApiErrorData
 }
 
 // Response wrapper
 export interface ApiResponse<T> {
-  data: T;
-  status: number;
-  headers: Record<string, string>;
+  data: T
+  status: number
+  headers: Record<string, string>
 }
 
 // Request parameters object
 export interface RequestParams {
-  [key: string]: string | number | boolean | undefined | null | string[];
+  [key: string]: string | number | boolean | undefined | null | string[]
 }
 
 // API service class
 export class ApiService {
-  private client: AxiosInstance;
-  private authToken: string | null = null;
-  private onAuthError?: () => void;
+  private client: AxiosInstance
+  private authToken: string | null = null
+  private onAuthError?: () => void
 
   constructor(baseURL: string, timeout = 10000, onAuthError?: () => void) {
     this.client = axios.create({
@@ -41,101 +46,98 @@ export class ApiService {
         'Content-Type': 'application/json',
       },
       timeout,
-    });
+    })
 
-    this.onAuthError = onAuthError;
-    this.setupInterceptors();
+    this.onAuthError = onAuthError
+    this.setupInterceptors()
   }
 
   // Set auth token
   setAuthToken(token: string | null): void {
-    this.authToken = token;
+    this.authToken = token
   }
 
   // Setup request/response interceptors
   private setupInterceptors(): void {
     // Request interceptor
     this.client.interceptors.request.use(
-      config => {
+      (config) => {
         // Add auth header if token exists
         if (this.authToken) {
-          config.headers.Authorization = `Bearer ${this.authToken}`;
+          config.headers.Authorization = `Bearer ${this.authToken}`
         }
 
         // Handle FormData automatically
         if (config.data instanceof FormData) {
-          delete config.headers['Content-Type'];
+          delete config.headers['Content-Type']
         }
 
-        return config;
+        return config
       },
-      error => Promise.reject(error)
-    );
+      (error) => Promise.reject(error),
+    )
 
     // Response interceptor
     this.client.interceptors.response.use(
-      response => response,
+      (response) => response,
       (error: AxiosError<ApiErrorData>) => {
         // Handle authentication errors
         if (error.response?.status === 401 && this.onAuthError) {
-          this.onAuthError();
+          this.onAuthError()
         }
 
         // Standardize error format
         const apiError: ApiError = {
           status: error.response?.status,
-          message: error.response?.data?.message || error.message || 'Unknown error occurred',
+          message:
+            error.response?.data?.message ||
+            error.message ||
+            'Unknown error occurred',
           error: error.response?.data || { message: error.message },
-        };
+        }
 
-        return Promise.reject(apiError);
-      }
-    );
+        return Promise.reject(apiError)
+      },
+    )
   }
 
   // Process parameters for GET requests
   private createParams(params?: RequestParams): URLSearchParams | undefined {
-    if (!params) return undefined;
+    if (!params) return undefined
 
-    const urlParams = new URLSearchParams();
+    const urlParams = new URLSearchParams()
 
-    const orderedKeys = Object.keys(params).sort((a, b) => {
-      if (a === 'ward' && b !== 'ward') return -1;
-      if (b === 'ward' && a !== 'ward') return 1;
-      if (a === 'city' && b !== 'city') return -1;
-      if (b === 'city' && a !== 'city') return 1;
-      return a.localeCompare(b);
-    });
-
-    orderedKeys.forEach(key => {
-      const value = params[key];
-      if (value === undefined || value === null) return;
+    Object.keys(params).forEach((key) => {
+      const value = params[key]
+      if (value === undefined || value === null) return
 
       if (Array.isArray(value)) {
-        value.forEach(item => urlParams.append(key, String(item)));
+        value.forEach((item) => urlParams.append(key, String(item)))
       } else {
-        urlParams.append(key, String(value));
+        urlParams.append(key, String(value))
       }
-    });
+    })
 
-    return urlParams;
+    return urlParams
   }
 
   // Generic request method
-  private async request<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  private async request<T>(
+    config: AxiosRequestConfig,
+  ): Promise<ApiResponse<T>> {
     // Handle FormData in config.data
     if (config.data instanceof FormData) {
       // FormData will be handled by the interceptor which removes Content-Type
       // to let the browser set the correct boundary
     }
 
-    const response: AxiosResponse<T> = await this.client(config);
+    const response: AxiosResponse<T> = await this.client(config)
 
     return {
       data: response.data,
       status: response.status,
       headers: response.headers as Record<string, string>,
-    };
+    }
   }
 
   // GET request
@@ -144,63 +146,63 @@ export class ApiService {
       method: 'GET',
       url,
       params: this.createParams(params),
-    });
+    })
   }
 
   async getBlob(url: string, params?: RequestParams): Promise<Blob> {
     const response = await this.client.get(url, {
       params: this.createParams(params),
       responseType: 'blob',
-    });
-    return response.data;
+    })
+    return response.data
   }
 
   // POST request
   async post<T, D = Record<string, unknown> | FormData>(
     url: string,
-    data?: D
+    data?: D,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({
       method: 'POST',
       url,
       data,
-    });
+    })
   }
 
   // PUT request
   async put<T, D = Record<string, unknown> | FormData>(
     url: string,
-    data?: D
+    data?: D,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({
       method: 'PUT',
       url,
       data,
-    });
+    })
   }
 
   // DELETE request - supports both body data and URL params
   async delete<T, D = Record<string, unknown>>(
     url: string,
-    dataOrParams?: D | RequestParams
+    dataOrParams?: D | RequestParams,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({
       method: 'DELETE',
       url,
       data: dataOrParams,
-    });
+    })
   }
 
   // PATCH request
   async patch<T, D = Record<string, unknown> | FormData>(
     url: string,
-    data?: D
+    data?: D,
   ): Promise<ApiResponse<T>> {
     return this.request<T>({
       method: 'PATCH',
       url,
       data,
-    });
+    })
   }
 
   // Upload file(s)
@@ -209,24 +211,24 @@ export class ApiService {
     files: File | File[],
     fieldName = 'file',
     additionalData?: Record<string, string | number | boolean>,
-    onProgress?: (percentage: number) => void
+    onProgress?: (percentage: number) => void,
   ): Promise<ApiResponse<T>> {
-    const formData = new FormData();
+    const formData = new FormData()
 
     // Add file(s)
     if (Array.isArray(files)) {
-      files.forEach(file => formData.append(fieldName, file));
+      files.forEach((file) => formData.append(fieldName, file))
     } else {
-      formData.append(fieldName, files);
+      formData.append(fieldName, files)
     }
 
     // Add additional data
     if (additionalData) {
       Object.entries(additionalData).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
-          formData.append(key, String(value));
+          formData.append(key, String(value))
         }
-      });
+      })
     }
 
     return this.request<T>({
@@ -234,30 +236,45 @@ export class ApiService {
       url,
       data: formData,
       onUploadProgress: onProgress
-        ? progressEvent => {
+        ? (progressEvent) => {
             const percentage = Math.round(
-              (progressEvent.loaded * 100) / (progressEvent.total || 100)
-            );
-            onProgress(percentage);
+              (progressEvent.loaded * 100) / (progressEvent.total || 100),
+            )
+            onProgress(percentage)
           }
         : undefined,
-    });
+    })
   }
 }
 
 // Create and export the default API service instance
-const apiService = new ApiService(process.env.NEXT_PUBLIC_API_URL_BACKEND || '', 600000, () => {
-  // Handle 401 errors by clearing auth state
-  if (typeof window !== 'undefined') {
-    // Clear auth token from cookies
-    deleteCookie('auth-token', { path: '/' });
+const apiService = new ApiService(
+  process.env.NEXT_PUBLIC_API_URL_BACKEND || '',
+  600000,
+  () => {
+    // Handle 401 errors by clearing auth state
+    if (typeof window !== 'undefined') {
+      // Clear auth token from cookies
+      deleteCookie('auth-token', { path: '/' })
 
-    // Clear auth store
-    useAuthStore.getState().logout();
+      // Clear auth store
+      useAuthStore.getState().logout()
 
-    // Dispatch logout event for other components to listen to
-    window.dispatchEvent(new Event('logout'));
-  }
-});
+      // Dispatch logout event for other components to listen to
+      window.dispatchEvent(new Event('logout'))
+    }
+  },
+)
 
-export default apiService;
+const apiAIService = new ApiService(
+  process.env.NEXT_PUBLIC_API_URL_AI || '',
+  600000,
+  () => {
+    // Do nothing on 401 for AI service to avoid logging out the user from the main app
+    console.warn('AI Service 401 Unauthorized')
+  },
+)
+
+export { apiAIService }
+
+export default apiService

@@ -1,102 +1,312 @@
-# vicobi-frontend
+# Vicobi Frontend
 
-## Getting started
+Ứng dụng Next.js hiện đại cho quản lý tài chính cá nhân với xử lý giao dịch bằng AI, ngân sách dựa trên hũ (jar), và quản lý ví toàn diện.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Mục Lục
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Tính Năng](#tính-năng)
+- [Công Nghệ](#công-nghệ)
+- [Yêu Cầu](#yêu-cầu)
+- [Cài Đặt](#cài-đặt)
+- [Cấu Trúc Dự Án](#cấu-trúc-dự-án)
+- [Tích Hợp API](#tích-hợp-api)
 
-## Add your files
+## Tính Năng
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### 🔐 Xác Thực & Quản Lý Người Dùng
+
+- Tích hợp AWS Cognito cho xác thực bảo mật
+- Đăng ký đa bước với xác minh OTP
+- Luồng đặt lại và khôi phục mật khẩu
+- Tạo và quản lý hồ sơ
+
+### 💰 Quản Lý Tiền
+
+- **Hệ Thống Hũ**: Ngân sách theo danh mục với các hũ tùy chỉnh
+- **Quản Lý Ví**: Hỗ trợ đa ví với theo dõi giao dịch
+- **Lịch Sử Giao Dịch**: Nhật ký giao dịch toàn diện với lọc và tìm kiếm
+- **Quét Hóa Đơn**: Nhận diện và xử lý hóa đơn bằng OCR
+
+### 🤖 Tính Năng AI
+
+- Nhập giao dịch bằng giọng nói chuyển văn bản
+- Phân loại giao dịch hỗ trợ bởi AI
+- Phân tích giao dịch thông minh từ hóa đơn
+- Xử lý giao dịch bằng ngôn ngữ tự nhiên
+
+## Công Nghệ
+
+### Framework Cốt Lõi
+
+- **Next.js 16.0.1** - React framework với App Router
+- **React 19.2.0** - Thư viện UI
+- **TypeScript 5.x** - An toàn kiểu dữ liệu
+
+### Xác Thực
+
+- **AWS Cognito** - Xác thực và ủy quyền người dùng
+- **Amazon Cognito Identity JS** - Cognito SDK
+
+### Quản Lý State
+
+- **Zustand 5.0.8** - Quản lý state nhẹ
+- **Redux Toolkit 2.10.1** - Quản lý state phức tạp
+- **React Query (TanStack Query) 5.90.8** - Quản lý state server
+
+### UI Components & Styling
+
+- **Tailwind CSS 3.4.18** - CSS framework utility-first
+- **shadcn/ui** - Thư viện component tái sử dụng
+- **Radix UI** - Component primitives accessible
+- **Framer Motion 12.23.24** - Thư viện animation
+- **Lucide React** - Thư viện icon
+
+### Forms & Validation
+
+- **React Hook Form 7.66.0** - Quản lý form
+- **Zod 4.1.12** - Validation schema
+- **@hookform/resolvers** - Resolvers validation form
+
+### Tiện Ích
+
+- **Axios 1.13.2** - HTTP client
+- **date-fns 4.1.0** - Xử lý ngày tháng
+- **class-variance-authority** - Component variants
+- **clsx** - Conditional classnames
+
+### Công Cụ Phát Triển
+
+- **ESLint** - Code linting
+- **Prettier** - Code formatting
+- **Husky** - Git hooks
+- **Commitlint** - Commit message linting
+- **lint-staged** - Chạy linters trên staged files
+
+## Yêu Cầu
+
+- **Node.js**: Phiên bản 24.10.1 trở lên
+- **npm/yarn/pnpm**: Trình quản lý package
+- **AWS Account**: Để cài đặt xác thực Cognito
+- **Backend API**: Truy cập vào dịch vụ backend Vicobi
+
+## Cài Đặt
+
+### Phương Pháp 1: Cài Đặt Thông Thường
+
+1. **Clone repository**
+
+   ```bash
+   git clone https://gitlab.com/vicobi/vicobi-frontend.git
+   cd vicobi-frontend
+   ```
+
+2. **Cài đặt dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Thiết lập biến môi trường**
+
+   Tạo file `.env.local` trong thư mục root:
+
+   ```env
+   # Cấu hình AWS Cognito
+   NEXT_PUBLIC_AWS_REGION=your-aws-region
+   NEXT_PUBLIC_COGNITO_USER_POOL_ID=your-user-pool-id
+   NEXT_PUBLIC_COGNITO_CLIENT_ID=your-client-id
+   NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID=your-identity-pool-id
+
+   # API Endpoints
+   NEXT_PUBLIC_API_BASE_URL=https://api.vicobi.com
+   NEXT_PUBLIC_AI_SERVICE_URL=https://ai-api.vicobi.com
+
+   # Cài đặt ứng dụng
+   NEXT_PUBLIC_APP_ENV=development
+   ```
+
+4. **Chạy dự án**
+
+   ```bash
+   npm run dev
+   ```
+
+5. **Truy cập ứng dụng**
+
+   Mở trình duyệt: `http://localhost:3000`
+
+6. **Build cho Production**
+   ```bash
+   npm run build
+   npm start
+   ```
+
+### Phương Pháp 2: Sử Dụng Docker 🐳
+
+Docker là cách nhanh nhất để chạy ứng dụng mà không cần cài đặt Node.js hay dependencies!
+
+1. **Cài đặt môi trường**
+
+   ```bash
+   cp .env.example .env
+   # Chỉnh sửa file .env với cấu hình của bạn
+   ```
+
+2. **Khởi động ứng dụng**
+
+   ```bash
+   # Dùng docker-compose trực tiếp
+   docker-compose up -d
+   ```
+
+3. **Truy cập ứng dụng**
+
+   Mở trình duyệt: `http://localhost:3000`
+
+4. **Các lệnh Docker hữu ích:**
+
+```bash
+# Dừng ứng dụng
+docker-compose down
+
+# Xem logs
+docker-compose logs -f
+
+# Rebuild khi có thay đổi code
+docker-compose up -d --build
+
+# Xóa containers và volumes
+docker-compose down -v
+```
+
+### Thiết Lập AWS Cognito
+
+1. Tạo User Pool trong AWS Cognito
+2. Cấu hình cài đặt app client
+3. Thiết lập các thuộc tính bắt buộc (email, phone_number, v.v.)
+4. Cấu hình MFA và chính sách mật khẩu
+5. Cập nhật `.env.local` với thông tin Cognito của bạn
+
+### Cấu Hình API
+
+Ứng dụng kết nối đến hai dịch vụ chính:
+
+- **Backend API**: REST API chính cho business logic
+- **AI Service**: Tính năng và xử lý bằng AI
+
+Cập nhật các URL API trong `.env.local` để phù hợp với môi trường của bạn.
+
+## Cấu Trúc Dự Án
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/vicobi/vicobi-frontend.git
-git branch -M main
-git push -uf origin main
+vicobi-frontend/
+├── app/                          # Next.js App Router
+│   ├── (admin)/                  # Routes admin (được bảo vệ)
+│   ├── (user)/                   # Routes user (được bảo vệ)
+│   │   ├── page.tsx             # Dashboard người dùng
+│   │   ├── (public)/            # Trang public
+│   │   └── services/            # Dịch vụ người dùng
+│   ├── auth/                    # Routes xác thực
+│   │   ├── login/
+│   │   ├── register/
+│   │   ├── verify-otp/
+│   │   ├── forgot-password/
+│   │   └── reset-password/
+│   ├── layout.tsx               # Layout gốc
+│   └── globals.css              # Styles toàn cục
+│
+├── components/                   # React components
+│   ├── ui/                      # UI components tái sử dụng (shadcn/ui)
+│   │   ├── button.tsx
+│   │   ├── input.tsx
+│   │   ├── dialog.tsx
+│   │   └── ...
+│   ├── auth/                    # Components xác thực
+│   ├── jars/                    # Components quản lý hũ
+│   ├── wallet/                  # Components ví
+│   ├── transactions/            # Components giao dịch
+│   ├── transaction-ai/          # Xử lý giao dịch AI
+│   ├── modal/                   # Modal dialogs
+│   ├── sidebar/                 # Sidebar navigation
+│   └── landing/                 # Components landing page
+│
+├── hooks/                       # Custom React hooks
+│   ├── useAuth.tsx              # Hook xác thực
+│   ├── useWallet.tsx            # Hook quản lý ví
+│   ├── useJars.tsx              # Hook quản lý hũ
+│   ├── useTransactions.tsx      # Hook giao dịch
+│   └── useAIService.tsx         # Hook dịch vụ AI
+│
+├── lib/                         # Thư viện tiện ích
+│   ├── api/                     # Tích hợp API
+│   │   ├── core.ts             # API service class
+│   │   └── services/           # Service endpoints
+│   │       ├── authService.ts
+│   │       ├── fetchWallet.ts
+│   │       ├── fetchJars.ts
+│   │       ├── fetchTransaction.ts
+│   │       └── fetchAIService.ts
+│   ├── store/                   # Quản lý state
+│   │   ├── authStore.ts        # Auth state (Zustand)
+│   │   └── apiStore.ts         # API state
+│   ├── providers/               # Context providers
+│   └── utils/                   # Utility functions
+│
+├── utils/                       # Helper utilities
+│   ├── const/                   # Hằng số
+│   ├── date/                    # Tiện ích ngày tháng
+│   ├── email/                   # Tiện ích email
+│   └── numbers/                 # Định dạng số
+│
+├── public/                      # Static assets
+├── docs/                        # Tài liệu
+│
+├── next.config.mjs              # Cấu hình Next.js
+├── tailwind.config.ts           # Cấu hình Tailwind CSS
+├── tsconfig.json                # Cấu hình TypeScript
+├── components.json              # Cấu hình shadcn/ui
+├── commitlint.config.js         # Cấu hình Commitlint
+└── package.json                 # Dependencies và scripts
 ```
 
-## Integrate with your tools
+## Tích Hợp API
 
-- [ ] [Set up project integrations](https://gitlab.com/vicobi/vicobi-frontend/-/settings/integrations)
+### API Services
 
-## Collaborate with your team
+Ứng dụng sử dụng class `ApiService` tùy chỉnh cho HTTP requests:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```typescript
+// lib/api/core.ts
+import { ApiService } from '@/lib/api/core'
 
-## Test and Deploy
+const api = new ApiService(baseURL, timeout, onAuthError)
+api.setAuthToken(token)
+```
 
-Use the built-in continuous integration in GitLab.
+### Service Modules
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+- **authService**: Đăng nhập, đăng ký, xác minh OTP
+- **fetchWallet**: Các thao tác CRUD ví
+- **fetchJars**: Quản lý hũ và ngân sách
+- **fetchTransaction**: Lịch sử và chi tiết giao dịch
+- **fetchAIService**: Xử lý giao dịch bằng AI
+- **fetchUsers**: Hồ sơ và cài đặt người dùng
+- **fetchNotification**: Quản lý thông báo
+
+### Custom Hooks
+
+React Query hooks cho việc fetch dữ liệu:
+
+```typescript
+// Ví dụ sử dụng
+import { useWallet } from '@/hooks/useWallet'
+
+const { data, isLoading, error } = useWallet()
+```
 
 ---
 
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-
-Choose a self-explaining name for your project.
-
-## Description
-
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-
-Show your appreciation to those who have contributed to the project.
-
-## License
-
-For open source projects, say how it is licensed.
+**Được xây dựng với ❤️ bởi Vicobi Team**
 
 ## Project status
 

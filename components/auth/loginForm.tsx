@@ -41,14 +41,20 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (UserProfileResponse?.isSuccess) {
-      router.push('/services/dashboard')
+      router.push('/services/wallet')
     }
   }, [UserProfileResponse, router])
 
   const onSubmit = async (data: LoginFormData) => {
     clearError()
-    login({ email: data.email, password: data.password })
-    refetch()
+    login(
+      { email: data.email, password: data.password },
+      {
+        onSuccess: () => {
+          refetch()
+        },
+      },
+    )
   }
 
   return (

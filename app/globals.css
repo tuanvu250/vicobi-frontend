@@ -16,7 +16,7 @@
     --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
-    --primary: 328.9091 87.3016% 75.2941%;
+    --primary: 328.2530 91.8200% 58.1972%;
     --primary-foreground: 0 0% 100%;
     --secondary: 183.1579 61.2903% 81.7647%;
     --secondary-foreground: 0 0% 20%;
@@ -195,6 +195,7 @@
   body {
     letter-spacing: var(--tracking-normal);
   }
+
   .theme {
     --font-sans: Manrope, ui-sans-serif, sans-serif, system-ui;
     --font-mono: Fira Code, monospace;
@@ -212,7 +213,19 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
+  .custom-table-border {
+    border-color: var(--table-border-color);
+  }
+
+  .custom-table-border tr,
+  .custom-table-border th,
+  .custom-table-border td {
+    border-color: var(--table-border-color);
+  }
+
 }

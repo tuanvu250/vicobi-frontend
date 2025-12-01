@@ -59,7 +59,6 @@ export const useCreateUserProfile = () => {
       UserService.createUserProfile(profileData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] })
-      router.push('/')
     },
     onError: (error) => {
       console.error('Error creating user profile:', error)

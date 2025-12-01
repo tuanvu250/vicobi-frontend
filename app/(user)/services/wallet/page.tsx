@@ -1,102 +1,171 @@
 'use client'
 
 import { useMyWallet } from '@/hooks/useWallet'
+import { motion } from 'framer-motion'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Mic, Newspaper, RefreshCw } from 'lucide-react'
+import { WalletSummary } from '@/components/wallet/wallet-summary'
+import { WalletActions } from '@/components/wallet/wallet-actions'
+import { MonthlyStats } from './components/monthly-stats'
+import { useEffect, useState } from 'react'
+import { useGetTransactionStats } from '@/hooks/useTransactions'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
+import Link from 'next/link'
 
 const WalletPage = () => {
-  const { data, isLoading, error } = useMyWallet()
+  const { data, isLoading, error, refetch, isFetching } = useMyWallet()
+  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
+
+  const { mutateAsync: getTransactionStats, data: statsData } =
+    useGetTransactionStats()
+  const [timeRange, setTimeRange] = useState('monthly')
+
+  useEffect(() => {
+    getTransactionStats(timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly')
+  }, [timeRange])
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p>Đang tải dữ liệu...</p>
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-pink-500 border-t-transparent"></div>
+          <p className="animate-pulse text-gray-500">Đang tải dữ liệu ví...</p>
+        </div>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p className="text-red-500">Lỗi: {error.message}</p>
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <Card className="w-full max-w-md border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-600">Đã xảy ra lỗi</CardTitle>
+            <CardDescription>
+              Không thể tải thông tin ví của bạn.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">{error.message}</p>
+            <Button
+              variant="outline"
+              className="mt-4 w-full border-red-200 text-red-600 hover:bg-red-100"
+              onClick={() => window.location.reload()}
+            >
+              Thử lại
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     )
   }
 
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 },
+  }
+
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Ví của tôi</h1>
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
+    >
+      {/* Header Section */}
+      <motion.div variants={item} className="flex items-center justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Ví Của Tôi
+          </h1>
+          <p className="text-gray-500">Quản lý toàn bộ tài chính của bạn</p>
+        </div>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => {
+            refetch()
+            getTransactionStats(
+              timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly',
+            )
+          }}
+          disabled={isFetching || isLoading}
+          className="shadow-none"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+          />
+        </Button>
+      </motion.div>
 
-      {/* Thông tin ví */}
-      <div className="mb-6 rounded-lg bg-white p-6 shadow">
-        <h2 className="mb-4 text-xl font-semibold">{data?.walletData.name}</h2>
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <p className="text-gray-600">Tổng số dư</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.totalBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
-          <div>
-            <p className="text-gray-600">Đã phân bổ</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.allocatedBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
-          <div>
-            <p className="text-gray-600">Khả dụng</p>
-            <p className="text-2xl font-bold">
-              {data?.walletData.availableBalance.toLocaleString()}{' '}
-              {data?.walletData.currency}
-            </p>
-          </div>
+      {/* Summary Cards */}
+      <WalletSummary
+        totalBalance={data?.walletData.totalBalance || 0}
+        allocatedBalance={data?.walletData.allocatedBalance || 0}
+        availableBalance={data?.walletData.availableBalance || 0}
+        currency={'₫'}
+      />
+
+      {/* Action Buttons */}
+      <WalletActions />
+
+      {/* Stats Section */}
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex items-center gap-4">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            Thống kê
+          </h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <Select value={timeRange} onValueChange={setTimeRange}>
+            <SelectTrigger className="w-[180px] bg-white shadow-none">
+              <SelectValue placeholder="Chọn thời gian" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">Hôm nay</SelectItem>
+              <SelectItem value="weekly">Trong Tuần</SelectItem>
+              <SelectItem value="monthly">Trong Tháng</SelectItem>
+              <SelectItem value="yearly">Trong Năm</SelectItem>
+            </SelectContent>
+          </Select>
+          <Link href="/services/transaction-history">
+            <Button variant="outline" className="shadow-none">
+              Xem chi tiết
+            </Button>
+          </Link>
         </div>
       </div>
+      <MonthlyStats stats={statsData?.data} />
 
-      {/* Danh sách hũ tiền */}
-      <div>
-        <h2 className="mb-4 text-xl font-semibold">Hũ tiền</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {data?.moneyJars.map((jar) => (
-            <div
-              key={jar.id}
-              className="rounded-lg bg-white p-4 shadow transition-colors hover:bg-pink-50"
-            >
-              <h3 className="mb-2 font-semibold">{jar.name}</h3>
-              <div className="space-y-2">
-                <div>
-                  <p className="text-sm text-gray-600">Số dư hiện tại</p>
-                  <p className="font-bold">
-                    {jar.currentBalance.toLocaleString()} VND
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Mục tiêu</p>
-                  <p className="font-bold">
-                    {jar.targetAmount.toLocaleString()} VND
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Tiến độ</p>
-                  <div className="h-2 w-full rounded-full bg-gray-200">
-                    <div
-                      className="h-2 rounded-full bg-pink-500"
-                      style={{ width: `${jar.progressPercent}%` }}
-                    ></div>
-                  </div>
-                  <p className="mt-1 text-sm">{jar.progressPercent}%</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">
-                    Còn {jar.daysRemaining} ngày
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      <VoiceRecordingModal
+        open={isVoiceModalOpen}
+        onOpenChange={setIsVoiceModalOpen}
+      />
+    </motion.div>
   )
 }
 
