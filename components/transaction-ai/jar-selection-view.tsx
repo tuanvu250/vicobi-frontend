@@ -123,7 +123,7 @@ export function JarSelectionView({
                   <SelectTrigger className="shadow-none">
                     <SelectValue placeholder="Chọn hũ thu nhập" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="shadow-none">
                     {incomeJars.map((jar) => (
                       <SelectItem key={jar.id} value={jar.id}>
                         <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export function JarSelectionView({
                   <SelectTrigger className="shadow-none">
                     <SelectValue placeholder="Chọn hũ chi tiêu" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="shadow-none">
                     {expenseJars.map((jar) => (
                       <SelectItem key={jar.id} value={jar.id}>
                         <div className="flex items-center gap-2">

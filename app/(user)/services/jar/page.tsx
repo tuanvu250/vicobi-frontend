@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Plus } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { JarCard } from '@/components/jars/jar-card'
 import { CreateJarModal } from '@/components/modal/jar/create-jar-modal'
 import { useSearchParams } from 'next/navigation'
@@ -106,11 +106,24 @@ function JarPageContent() {
             Theo dõi và quản lý các hũ chi tiêu của bạn
           </p>
         </div>
-        <CreateJarModal existingJars={allJars} onSuccess={() => refetch()}>
-          <Button className="bg-pink-500 text-white hover:bg-pink-600">
-            <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => refetch()}
+            disabled={isFetching || isLoading}
+            className="shadow-none"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+            />
           </Button>
-        </CreateJarModal>
+          <CreateJarModal existingJars={allJars} onSuccess={() => refetch()}>
+            <Button className="bg-pink-500 text-white shadow-none hover:bg-pink-600">
+              <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
+            </Button>
+          </CreateJarModal>
+        </div>
       </motion.div>
 
       {/* Income Jars Section */}

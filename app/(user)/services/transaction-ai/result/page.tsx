@@ -273,7 +273,11 @@ export default function TransactionResultPage() {
                       />
                     ) : (
                       <div className="space-y-8">
-                        <TranscriptionResultView result={result} />
+                        <TranscriptionResultView
+                          result={result}
+                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                          audioData={(result as any).audioData}
+                        />
                         <div className="flex justify-center gap-4">
                           <Button
                             variant="outline"
