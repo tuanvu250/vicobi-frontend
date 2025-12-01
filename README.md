@@ -8,14 +8,8 @@
 - [Công Nghệ](#công-nghệ)
 - [Yêu Cầu](#yêu-cầu)
 - [Cài Đặt](#cài-đặt)
-- [Cấu Hình](#cấu-hình)
 - [Cấu Trúc Dự Án](#cấu-trúc-dự-án)
-- [Scripts Khả Dụng](#scripts-khả-dụng)
-- [Quy Trình Phát Triển](#quy-trình-phát-triển)
 - [Tích Hợp API](#tích-hợp-api)
-- [Hệ Thống Thiết Kế](#hệ-thống-thiết-kế)
-- [Triển Khai](#triển-khai)
-- [Đóng Góp](#đóng-góp)
 
 ## Tính Năng
 
@@ -25,30 +19,20 @@
 - Đăng ký đa bước với xác minh OTP
 - Luồng đặt lại và khôi phục mật khẩu
 - Tạo và quản lý hồ sơ
-- Cài đặt tài khoản với kiểm soát bảo mật
 
 ### 💰 Quản Lý Tiền
 
 - **Hệ Thống Hũ**: Ngân sách theo danh mục với các hũ tùy chỉnh
 - **Quản Lý Ví**: Hỗ trợ đa ví với theo dõi giao dịch
 - **Lịch Sử Giao Dịch**: Nhật ký giao dịch toàn diện với lọc và tìm kiếm
-- **Phân Tích Trực Quan**: Biểu đồ và đồ thị cho thông tin chi tiêu
 - **Quét Hóa Đơn**: Nhận diện và xử lý hóa đơn bằng OCR
 
 ### 🤖 Tính Năng AI
 
 - Nhập giao dịch bằng giọng nói chuyển văn bản
 - Phân loại giao dịch hỗ trợ bởi AI
-- Đề xuất phân bổ hũ tự động
-- Phân tích giao dịch thông minh từ biên lai
+- Phân tích giao dịch thông minh từ hóa đơn
 - Xử lý giao dịch bằng ngôn ngữ tự nhiên
-
-### 🎨 Giao Diện Người Dùng
-
-- Thiết kế Neobrutalist với viền đậm và màu sắc rực rỡ
-- Bố cục responsive hoàn toàn cho mobile và desktop
-- Hiệu ứng mượt mà với Framer Motion
-- Thành phần accessible xây dựng với Radix UI
 
 ## Công Nghệ
 
@@ -141,9 +125,20 @@
    NEXT_PUBLIC_APP_ENV=development
    ```
 
-4. **Khởi tạo Husky (cho Git hooks)**
+4. **Chạy dự án**
+
    ```bash
-   npm run prepare
+   npm run dev
+   ```
+
+5. **Truy cập ứng dụng**
+
+   Mở trình duyệt: `http://localhost:3000`
+
+6. **Build cho Production**
+   ```bash
+   npm run build
+   npm start
    ```
 
 ### Phương Pháp 2: Sử Dụng Docker 🐳
@@ -160,10 +155,7 @@ Docker là cách nhanh nhất để chạy ứng dụng mà không cần cài đ
 2. **Khởi động ứng dụng**
 
    ```bash
-   # Sử dụng script nhanh (Windows)
-   .\docker-quick-start.ps1 start
-
-   # Hoặc dùng docker-compose trực tiếp
+   # Dùng docker-compose trực tiếp
    docker-compose up -d
    ```
 
@@ -171,9 +163,21 @@ Docker là cách nhanh nhất để chạy ứng dụng mà không cần cài đ
 
    Mở trình duyệt: `http://localhost:3000`
 
-Xem [DOCKER.md](./DOCKER.md) để biết hướng dẫn chi tiết về Docker setup, cấu hình, và deployment.
+4. **Các lệnh Docker hữu ích:**
 
-## Cấu Hình
+```bash
+# Dừng ứng dụng
+docker-compose down
+
+# Xem logs
+docker-compose logs -f
+
+# Rebuild khi có thay đổi code
+docker-compose up -d --build
+
+# Xóa containers và volumes
+docker-compose down -v
+```
 
 ### Thiết Lập AWS Cognito
 
@@ -265,83 +269,6 @@ vicobi-frontend/
 └── package.json                 # Dependencies và scripts
 ```
 
-## Scripts Khả Dụng
-
-```bash
-# Phát triển
-npm run dev              # Khởi động server phát triển (localhost:3000)
-npm run build            # Build cho production
-npm run start            # Khởi động server production
-
-# Chất lượng Code
-npm run lint             # Chạy ESLint
-npm run lint:fix         # Tự động sửa lỗi ESLint
-npm run type-check       # Chạy kiểm tra kiểu TypeScript
-npm run format           # Format code với Prettier
-
-# Git Hooks
-npm run prepare          # Khởi tạo Husky hooks
-```
-
-### Development Server
-
-Server phát triển chạy trên `http://localhost:3000` với:
-
-- Hot Module Replacement (HMR)
-- Fast Refresh
-- React Query DevTools
-- Kiểm tra lỗi TypeScript
-
-## Quy Trình Phát Triển
-
-### Git Workflow
-
-Dự án này sử dụng **Husky** cho Git hooks và **Commitlint** cho conventional commits.
-
-#### Pre-commit Hook
-
-Tự động chạy khi `git commit`:
-
-- Kiểm tra ESLint và tự động sửa trên staged files
-- Format với Prettier
-- Kiểm tra kiểu TypeScript
-
-#### Format Commit Message
-
-Tuân theo [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-<type>: <description>
-
-Ví dụ:
-feat: thêm nhập giao dịch bằng giọng nói
-fix: sửa lỗi CORS trong wallet API
-docs: cập nhật hướng dẫn cài đặt
-chore: cấu hình husky và eslint
-refactor: tái cấu trúc auth store
-style: format components với prettier
-perf: tối ưu hiệu suất render biểu đồ
-test: thêm unit tests cho login form
-```
-
-**Các type được chấp nhận:**
-
-- `feat` - Tính năng mới
-- `fix` - Sửa bug
-- `docs` - Thay đổi tài liệu
-- `style` - Format code (không ảnh hưởng logic)
-- `refactor` - Tái cấu trúc code
-- `perf` - Cải thiện hiệu suất
-- `test` - Thêm tests
-- `chore` - Các thay đổi khác (config, dependencies)
-
-### Code Style
-
-- **ESLint**: Áp dụng quy tắc chất lượng code
-- **Prettier**: Xử lý format code
-- **TypeScript**: Bật chế độ strict
-- **Tailwind CSS**: Phương pháp utility-first với theme tùy chỉnh
-
 ## Tích Hợp API
 
 ### API Services
@@ -376,108 +303,6 @@ import { useWallet } from '@/hooks/useWallet'
 
 const { data, isLoading, error } = useWallet()
 ```
-
-## Hệ Thống Thiết Kế
-
-### Theme
-
-Ứng dụng sử dụng hệ thống thiết kế **Neobrutalist** với:
-
-- Viền đen đậm (3-4px)
-- Bảng màu rực rỡ
-- Bóng đổ mạnh
-- Độ tương phản cao
-- Hình dạng hình học
-
-### Color Tokens
-
-Được định nghĩa trong `globals.css` sử dụng CSS variables:
-
-```css
---background: 0 0% 100% --foreground: 0 0% 3.9% --primary: 0 0% 9%
-  --secondary: 0 0% 96.1% --accent: 0 0% 96.1% --destructive: 0 84.2% 60.2%;
-```
-
-### Component Library
-
-**shadcn/ui** components với tùy chỉnh:
-
-- Button variants (default, destructive, outline, ghost)
-- Form components với validation
-- Dialog và modal patterns
-- Data tables với sắp xếp và lọc
-- Biểu đồ và trực quan hóa
-
-### Responsive Design
-
-- Phương pháp mobile-first
-- Breakpoints: `sm`, `md`, `lg`, `xl`, `2xl`
-- Custom hook `use-mobile` cho logic responsive
-
-## Triển Khai
-
-### Static Export
-
-Ứng dụng được cấu hình cho static export:
-
-```javascript
-// next.config.mjs
-const nextConfig = {
-  output: 'export',
-  trailingSlash: true,
-  images: {
-    unoptimized: true,
-  },
-}
-```
-
-### Quy Trình Build
-
-```bash
-npm run build
-```
-
-Lệnh này tạo thư mục `out/` chứa các file tĩnh sẵn sàng để triển khai.
-
-### Tùy Chọn Triển Khai
-
-- **AWS S3 + CloudFront**: Static hosting với CDN
-- **Vercel**: Triển khai một cú nhấp chuột cho Next.js
-- **Netlify**: Triển khai tự động từ Git
-- **GitHub Pages**: Static hosting miễn phí
-
-### Biến Môi Trường
-
-Đảm bảo tất cả biến môi trường `NEXT_PUBLIC_*` được thiết lập trong nền tảng triển khai của bạn.
-
-## Đóng Góp
-
-### Bắt Đầu
-
-1. Fork repository
-2. Tạo branch tính năng: `git checkout -b feat/your-feature`
-3. Thực hiện thay đổi tuân theo hướng dẫn code style
-4. Commit sử dụng conventional commits: `git commit -m "feat: thêm tính năng mới"`
-5. Push lên fork của bạn: `git push origin feat/your-feature`
-6. Mở merge request
-
-### Hướng Dẫn Pull Request
-
-- Tuân theo cấu trúc và patterns code hiện có
-- Thêm/cập nhật tests nếu có thể
-- Cập nhật tài liệu khi cần thiết
-- Đảm bảo tất cả checks pass (lint, type-check)
-- Cung cấp mô tả rõ ràng về các thay đổi
-- Tham chiếu đến các issues liên quan
-
-### Quy Trình Code Review
-
-Tất cả merge requests yêu cầu:
-
-- Pass CI/CD checks
-- Approval từ code review
-- Không có merge conflicts
-- Tài liệu được cập nhật
 
 ---
 
