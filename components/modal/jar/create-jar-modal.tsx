@@ -374,10 +374,18 @@ export function CreateJarModal({
   const getAvailableTemplates = () => {
     if (selectedType === EnumJarType.Income) {
       return INCOME_TEMPLATES.filter(
-        (t) => !existingJars.some((j) => j.purpose === t.purpose),
+        (t) =>
+          !existingJars.some(
+            (j) => j.purpose === t.purpose && j.jarType === t.type,
+          ),
       )
     }
-    return EXPENSE_TEMPLATES
+    return EXPENSE_TEMPLATES.filter(
+      (t) =>
+        !existingJars.some(
+          (j) => j.purpose === t.purpose && j.jarType === t.type,
+        ),
+    )
   }
 
   const renderStepContent = () => {

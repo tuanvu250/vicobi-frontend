@@ -16,7 +16,7 @@ export default function Hero() {
             transition={{ duration: 0.5 }}
             className="max-w-3xl"
           >
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-5xl lg:text-6xl">
               Quản lý tài chính <br />
               <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
                 Thông minh & Hiệu quả

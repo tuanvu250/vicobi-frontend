@@ -32,7 +32,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section className="bg-muted/30 py-20 lg:py-32">
+    <section id="features" className="bg-muted/30 py-20 lg:py-32">
       <div className="container mx-auto px-4">
         <div className="mb-16 text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">

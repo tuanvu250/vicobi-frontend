@@ -13,7 +13,13 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from 'sonner'
 import { useHealthCheckBill, useScanBill } from '@/hooks/useAIService'
-import { Upload, FileText, AlertCircleIcon } from 'lucide-react'
+import {
+  Upload,
+  FileText,
+  AlertCircleIcon,
+  X,
+  CircleQuestionMarkIcon,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactCrop, {
   Crop,
@@ -58,6 +64,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
   const [isHealthy, setIsHealthy] = useState(false)
   const [crop, setCrop] = useState<Crop>()
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
+  const [showInstruction, setShowInstruction] = useState(true)
   const imgRef = useRef<HTMLImageElement>(null)
 
   const {
@@ -93,6 +100,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
       setPreview(null)
       setCrop(undefined)
       setCompletedCrop(undefined)
+      setShowInstruction(true)
     }
   }, [open, checkHealth])
 
@@ -219,13 +227,23 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
               giao dịch.
             </p>
           ) : (
-            <Alert variant="destructive" className="mt-2">
-              <AlertCircleIcon className="h-4 w-4" />
-              <AlertDescription>
-                Vui lòng cắt ảnh vào các vùng hiển thị rõ mặt hàng và giá cả để
-                dễ dàng trích xuất thông tin
-              </AlertDescription>
-            </Alert>
+            showInstruction && (
+              <Alert className="mt-2 border-blue-200 bg-blue-50 text-blue-800">
+                <CircleQuestionMarkIcon className="h-4 w-4 text-blue-600" />
+                <div className="flex items-start justify-between gap-2">
+                  <AlertDescription className="text-blue-800">
+                    Vui lòng cắt ảnh vào các vùng hiển thị rõ mặt hàng và giá cả
+                    để dễ dàng trích xuất thông tin
+                  </AlertDescription>
+                  <button
+                    onClick={() => setShowInstruction(false)}
+                    className="-mr-2 -mt-1 rounded-full p-1 hover:bg-blue-100"
+                  >
+                    <X className="h-4 w-4 text-blue-600" />
+                  </button>
+                </div>
+              </Alert>
+            )
           )}
           {isCheckingHealth && (
             <p className="flex items-center gap-2 text-left text-sm text-gray-500">
