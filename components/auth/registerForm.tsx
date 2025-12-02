@@ -65,12 +65,17 @@ export default function RegisterPage() {
 
   const onSubmit = (data: RegisterFormData) => {
     clearError()
-    signUp({ email: data.email, password: data.password })
-    const resetToken = createResetToken(data.email)
-
-    setTimeout(() => {
-      router.push(`/auth/verify-otp?token=${resetToken}`)
-    }, 2000)
+    signUp(
+      { email: data.email, password: data.password },
+      {
+        onSuccess: () => {
+          const resetToken = createResetToken(data.email)
+          setTimeout(() => {
+            router.push(`/auth/verify-otp?token=${resetToken}`)
+          }, 2000)
+        },
+      },
+    )
   }
 
   return (
