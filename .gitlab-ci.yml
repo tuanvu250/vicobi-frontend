@@ -7,54 +7,44 @@ stages:
 variables:
   NODE_VERSION: '20'
   S3_PATH: 'Vicobi/FrontEnd-Vicobi'
+  # Best Practice: Dùng biến chuẩn của AWS CLI để không cần aws configure
+  # Đảm bảo AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY đã set trong GitLab Settings
 
-# Cache node_modules for faster builds
+# Cấu hình Cache toàn cục
 cache:
-  key:
-    files:
-      - package-lock.json
+  key: ${CI_COMMIT_REF_SLUG} # Cache riêng cho từng branch
   paths:
     - node_modules/
+  policy: pull-push
 
-# Install dependencies
 install_dependencies:
   stage: install
   image: node:20-alpine
   script:
     - echo "Installing dependencies..."
     - npm ci --legacy-peer-deps
+  # Chỉ push cache khi install thành công
   cache:
-    key:
-      files:
-        - package-lock.json
+    key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules/
-  artifacts:
-    paths:
-      - node_modules/
-    expire_in: 1 hour
+    policy: push
   only:
     - main
     - tags
 
-# Build Next.js static export
 build:
   stage: build
   image: node:20-alpine
-  dependencies:
-    - install_dependencies
-  variables:
-    NEXT_PUBLIC_API_URL_BACKEND: $NEXT_PUBLIC_API_URL_BACKEND
-    NEXT_PUBLIC_API_URL_AI: $NEXT_PUBLIC_API_URL_AI
-    NEXT_PUBLIC_COGNITO_REGION: $NEXT_PUBLIC_COGNITO_REGION
-    NEXT_PUBLIC_COGNITO_USER_POOL_ID: $NEXT_PUBLIC_COGNITO_USER_POOL_ID
-    NEXT_PUBLIC_COGNITO_APP_CLIENT_ID: $NEXT_PUBLIC_COGNITO_APP_CLIENT_ID
+  # Sử dụng cache đã pull từ stage trước, không cần artifacts node_modules
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
   script:
     - echo "Building Next.js application..."
-    - echo "NEXT_PUBLIC_API_URL_BACKEND=$NEXT_PUBLIC_API_URL_BACKEND"
-    - echo "NEXT_PUBLIC_COGNITO_USER_POOL_ID=$NEXT_PUBLIC_COGNITO_USER_POOL_ID"
     - npm run build
-    - echo "Build completed successfully"
   artifacts:
     paths:
       - out/
@@ -63,7 +53,6 @@ build:
     - main
     - tags
 
-# Deploy to S3
 deploy_to_s3:
   stage: deploy
   image:
@@ -71,49 +60,34 @@ deploy_to_s3:
     entrypoint: ['']
   dependencies:
     - build
-  before_script:
-    - apk add --no-cache aws-cli
-    - aws --version
   script:
-    - echo "Deploying to S3 bucket ${S3_BUCKET} at path ${S3_PATH}..."
-    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
-    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
-    - aws configure set region $AWS_REGION
+    - echo "Deploying to S3 bucket ${S3_BUCKET}..."
+    # AWS CLI tự đọc biến môi trường AWS_*, không cần cấu hình thủ công
+    - aws --version
     - |
-      # Sync static assets with long cache (1 year)
       aws s3 sync out/_next/static/ s3://${S3_BUCKET}/${S3_PATH}/_next/static/ \
         --cache-control "public, max-age=31536000, immutable" \
         --delete
     - |
-      # Sync other assets with shorter cache
       aws s3 sync out/ s3://${S3_BUCKET}/${S3_PATH}/ \
         --exclude "_next/static/*" \
         --cache-control "public, max-age=0, must-revalidate" \
         --delete
-    - echo "Deployment to S3 completed"
   only:
     - main
     - tags
 
-# Invalidate CloudFront cache
 invalidate_cloudfront:
   stage: invalidate
   image:
     name: amazon/aws-cli:latest
     entrypoint: ['']
-  dependencies: []
-  before_script:
-    - apk add --no-cache aws-cli
   script:
-    - echo "Invalidating CloudFront distribution ${CLOUDFRONT_DISTRIBUTION_ID}..."
-    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
-    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
-    - aws configure set region $AWS_REGION
+    - echo "Invalidating CloudFront..."
     - |
       aws cloudfront create-invalidation \
         --distribution-id ${CLOUDFRONT_DISTRIBUTION_ID} \
         --paths "/*"
-    - echo "CloudFront invalidation initiated"
   only:
     - main
     - tags
