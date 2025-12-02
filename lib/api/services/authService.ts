@@ -8,8 +8,8 @@ import {
 } from 'amazon-cognito-identity-js'
 
 const poolData = {
-  UserPoolId: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID!,
-  ClientId: process.env.NEXT_PUBLIC_COGNITO_APP_CLIENT_ID!,
+  UserPoolId: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID || '',
+  ClientId: process.env.NEXT_PUBLIC_COGNITO_APP_CLIENT_ID || '',
 }
 
 export interface CognitoError {
@@ -17,7 +17,17 @@ export interface CognitoError {
   message: string
 }
 
-export const userPool = new CognitoUserPool(poolData)
+// Lazy initialization to avoid errors during build time
+let userPoolInstance: CognitoUserPool | null = null
+
+export const getUserPool = () => {
+  if (!userPoolInstance) {
+    userPoolInstance = new CognitoUserPool(poolData)
+  }
+  return userPoolInstance
+}
+
+export const userPool = getUserPool()
 
 export const signUp = (
   email: string,
