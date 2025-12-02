@@ -44,8 +44,6 @@ build:
     policy: pull
   script:
     - echo "Building Next.js application..."
-    # Debug: In ra để kiểm tra (Masked biến nhạy cảm trong GitLab UI nếu cần)
-    - echo "Build with UserPoolId ending in... ${NEXT_PUBLIC_COGNITO_USER_POOL_ID: -4}" 
     - npm run build
   artifacts:
     paths:
