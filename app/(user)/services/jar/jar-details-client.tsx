@@ -21,6 +21,7 @@ import {
   Edit,
   Trash,
   Bell,
+  CircleHelp,
 } from 'lucide-react'
 
 import Link from 'next/link'
@@ -42,6 +43,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useState } from 'react'
 import { EditJarModal } from '@/components/modal/jar/edit-jar-modal'
 import { BudgetThresholdsModal } from '@/components/modal/jar/budget-thresholds-modal'
+import { useJarTour } from '@/hooks/useJarTour'
 
 const container = {
   hidden: { opacity: 0 },
@@ -66,6 +68,7 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
   const router = useRouter()
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
+  const { startTour } = useJarTour()
 
   const { mutate: deleteJar, isPending: isDeleting } = useDeleteJar()
   const {
@@ -183,7 +186,7 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
             </Button>
           </Link>
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" id="jar-header">
               <div className="relative h-10 w-10 rounded-full bg-white/20 p-2">
                 {jar.icon || !jar.isDefault ? (
                   <Image
@@ -207,6 +210,19 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={startTour}
+            className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+            style={{
+              backgroundColor: 'transparent',
+              borderColor: jar.color || '#ec4899',
+              color: jar.color || '#ec4899',
+            }}
+          >
+            <span className="hidden md:inline">Hướng dẫn</span>
+            <CircleHelp className="h-5 w-5 md:hidden" />
+          </Button>
           <Button
             variant="outline"
             size="icon"
@@ -294,7 +310,9 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
       </motion.div>
 
       {/* Summary Cards */}
-      <JarSummary jar={jar} />
+      <div id="jar-summary">
+        <JarSummary jar={jar} />
+      </div>
 
       {/* Actions */}
       {!jar.isDefault && (
@@ -316,7 +334,11 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
       )}
 
       {/* Actions */}
-      <motion.div variants={item} className="grid grid-cols-2 gap-2 md:flex">
+      <motion.div
+        variants={item}
+        className="grid grid-cols-2 gap-2 md:flex"
+        id="jar-actions"
+      >
         <ActionJarModal
           mode="deposit"
           jarId={jarId}
@@ -397,7 +419,7 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
       </motion.div>
 
       {/* Toolbar */}
-      <motion.div variants={item}>
+      <motion.div variants={item} id="jar-toolbar">
         <JarToolbar
           jar={jar}
           searchQuery={searchQuery}
@@ -420,7 +442,7 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
       </motion.div>
 
       {/* Transaction Table */}
-      <motion.div variants={item}>
+      <motion.div variants={item} id="jar-transaction-table">
         <JarTransactionTable
           transactions={filteredTransactions}
           page={page}

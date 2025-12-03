@@ -10,11 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Mic, Newspaper, RefreshCw, CircleHelp } from 'lucide-react'
+import { RefreshCw, CircleHelp } from 'lucide-react'
 import { WalletSummary } from '@/components/wallet/wallet-summary'
 import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useGetTransactionStats } from '@/hooks/useTransactions'
 import {
   Select,
@@ -23,14 +23,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useWalletTour } from '@/hooks/useWalletTour'
 
 const WalletPage = () => {
   const { data, isLoading, error, refetch, isFetching } = useMyWallet()
-  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
   const { startTour } = useWalletTour()
 
   const { mutateAsync: getTransactionStats, data: statsData } =
@@ -156,6 +154,8 @@ const WalletPage = () => {
         currency={'₫'}
       />
 
+      <WalletActions />
+
       {/* Stats Section */}
       <div
         id="wallet-transaction-stats"
@@ -188,11 +188,6 @@ const WalletPage = () => {
       <div id="wallet-monthly-stats">
         <MonthlyStats stats={statsData?.data} />
       </div>
-
-      <VoiceRecordingModal
-        open={isVoiceModalOpen}
-        onOpenChange={setIsVoiceModalOpen}
-      />
     </motion.div>
   )
 }
