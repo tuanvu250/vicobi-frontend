@@ -386,7 +386,13 @@ function getChangePasswordErrorMessage(code?: string): string {
 export function useAuth() {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const { logout: storeLogout, token, isAuthenticated, user } = useAuthStore()
+  const {
+    logout: storeLogout,
+    token,
+    isAuthenticated,
+    user,
+    isInitialized,
+  } = useAuthStore()
 
   // Import all auth hooks
   const loginHook = useLogin()
@@ -455,6 +461,7 @@ export function useAuth() {
     user,
     token,
     isAuthenticated,
+    isInitialized: user ? true : isAuthenticated ? true : isInitialized,
 
     // Combined loading state
     isLoading:

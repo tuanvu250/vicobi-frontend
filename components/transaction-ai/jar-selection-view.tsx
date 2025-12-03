@@ -131,16 +131,14 @@ export function JarSelectionView({
                             className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full"
                             style={{ backgroundColor: jar.color + '20' }}
                           >
-                            {!jar.isDefault && (
-                              <Image
-                                src={jar.icon}
-                                alt={jar.name}
-                                width={24}
-                                height={24}
-                                className="h-full w-full object-cover"
-                                unoptimized
-                              />
-                            )}
+                            <Image
+                              src={jar.icon}
+                              alt={jar.name}
+                              width={24}
+                              height={24}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
                           </div>
                           <span>{jar.name}</span>
                         </div>
@@ -192,16 +190,14 @@ export function JarSelectionView({
                             className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full"
                             style={{ backgroundColor: jar.color + '20' }}
                           >
-                            {!jar.isDefault && (
-                              <Image
-                                src={jar.icon}
-                                alt={jar.name}
-                                width={24}
-                                height={24}
-                                className="h-full w-full object-cover"
-                                unoptimized
-                              />
-                            )}
+                            <Image
+                              src={jar.icon}
+                              alt={jar.name}
+                              width={24}
+                              height={24}
+                              className="h-full w-full object-cover"
+                              unoptimized
+                            />
                           </div>
                           <span>{jar.name}</span>
                         </div>

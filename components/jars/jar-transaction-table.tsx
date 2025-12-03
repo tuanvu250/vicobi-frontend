@@ -108,17 +108,42 @@ export const JarTransactionTable = ({
     }
   }
 
-  const formatAmount = (
-    amount: number,
-    type: EnumJarTransactionType | EnumWalletTransactionType,
-  ) => {
+  const formatJarAmount = (amount: number, type: EnumJarTransactionType) => {
     const isPositive =
       type === EnumJarTransactionType.Income ||
-      type === EnumJarTransactionType.Deposit ||
+      type === EnumJarTransactionType.Deposit
+
+    const isNeutral =
+      type === EnumJarTransactionType.Reconcile ||
+      type === EnumJarTransactionType.Unknown
+
+    if (isNeutral) {
+      return `₫${Math.abs(amount).toLocaleString()}`
+    }
+
+    const prefix = isPositive ? '+' : '-'
+    return `${prefix}₫${Math.abs(amount).toLocaleString()}`
+  }
+
+  const formatWalletAmount = (
+    amount: number,
+    type: EnumWalletTransactionType,
+  ) => {
+    const isPositive =
       type === EnumWalletTransactionType.Deposit ||
       type === EnumWalletTransactionType.Added ||
       type === EnumWalletTransactionType.Refund ||
       type === EnumWalletTransactionType.ReturnFromJar
+
+    const isNeutral =
+      type === EnumWalletTransactionType.Reconcile ||
+      type === EnumWalletTransactionType.ReconcileJar ||
+      type === EnumWalletTransactionType.Unknown
+
+    if (isNeutral) {
+      return `₫${Math.abs(amount).toLocaleString()}`
+    }
+
     const prefix = isPositive ? '+' : '-'
     return `${prefix}₫${Math.abs(amount).toLocaleString()}`
   }
@@ -269,7 +294,15 @@ export const JarTransactionTable = ({
                           : getJarTransactionColor(item.jarTransactionType)
                       }`}
                     >
-                      {formatAmount(transaction.amount, transactionType)}
+                      {'walletTransactionType' in item
+                        ? formatWalletAmount(
+                            item.transactionResponse.amount,
+                            item.walletTransactionType,
+                          )
+                        : formatJarAmount(
+                            item.transactionResponse.amount,
+                            item.jarTransactionType,
+                          )}
                     </TableCell>
                   </TableRow>
                 )
@@ -343,7 +376,15 @@ export const JarTransactionTable = ({
                         : getJarTransactionColor(item.jarTransactionType)
                     }`}
                   >
-                    {formatAmount(transaction.amount, transactionType)}
+                    {'walletTransactionType' in item
+                      ? formatWalletAmount(
+                          item.transactionResponse.amount,
+                          item.walletTransactionType,
+                        )
+                      : formatJarAmount(
+                          item.transactionResponse.amount,
+                          item.jarTransactionType,
+                        )}
                   </div>
                 </div>
 
