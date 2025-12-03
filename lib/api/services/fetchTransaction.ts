@@ -175,12 +175,10 @@ export const TransactionService = {
     params: ParamsTransactionJars,
   ): Promise<JarTransactionsResponse> => {
     const requestParams = convertParams(params)
-    console.log('Params: ', requestParams)
     const response = await apiService.get<JarTransactionsResponse>(
       `/api/v1/transactions/jars/search`,
       requestParams,
     )
-    console.log('Giao dịch của hũ: ', response.data)
     return response.data
   },
 
@@ -194,7 +192,6 @@ export const TransactionService = {
       `/api/v1/transactions/jars/${jarId}/search`,
       requestParams,
     )
-    console.log('Giao dịch của hũ chi tiết: ', response.data)
     return response.data
   },
 
@@ -214,7 +211,6 @@ export const TransactionService = {
   createJarTransactionAIIcomes: async (
     payload: CreateJarTransactionAIPayload,
   ): Promise<ActionTransactionResponse> => {
-    console.log('Nạp hũ thu nhập: ', payload)
     const response = await apiService.post<
       ActionTransactionResponse,
       CreateJarTransactionAIPayload
@@ -240,7 +236,6 @@ export const TransactionService = {
     const response = await apiService.get<TransactionStatsResponse>(
       `/api/v1/reports/transactions?type=${type}`,
     )
-    console.log('Stats: ', response.data)
     return response.data
   },
 }

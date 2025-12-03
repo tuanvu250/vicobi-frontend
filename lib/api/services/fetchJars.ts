@@ -168,7 +168,6 @@ export const JarService = {
     jarId: string,
     jarData: Partial<UpdateJarPayload>,
   ): Promise<ActionJarResponse> => {
-    console.log('Updating jar with data:', jarData)
     const response = await apiService.put<ActionJarResponse>(
       `/api/v1/wallets/me/jars/${jarId}`,
       jarData,
@@ -189,7 +188,6 @@ export const JarService = {
     const response = await apiService.get<JarsResponse>(
       '/api/v1/wallets/me/jars',
     )
-    console.log('Tất cả hũ:', response.data)
     return response.data
   },
 
@@ -242,7 +240,6 @@ export const JarService = {
     jarId: string,
     payload: ExtendJarDurationPayload,
   ): Promise<ActionJarResponse> => {
-    console.log('Gia hạn thời gian sử dụng của hũ tiền:', payload)
     const response = await apiService.put<
       ActionJarResponse,
       ExtendJarDurationPayload
