@@ -70,7 +70,6 @@ export function useLogin() {
       setLogin(response.idToken, response.refreshToken)
 
       setError(null)
-      toast.success('Đăng nhập thành công!')
     },
     onError: (error: CognitoError) => {
       const errorMessage = getLoginErrorMessage(error.code)
