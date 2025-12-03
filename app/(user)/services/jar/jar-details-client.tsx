@@ -317,7 +317,15 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
 
       {/* Actions */}
       <motion.div variants={item} className="grid grid-cols-2 gap-2 md:flex">
-        <ActionJarModal mode="deposit" jarId={jarId} color={jar.color}>
+        <ActionJarModal
+          mode="deposit"
+          jarId={jarId}
+          color={jar.color}
+          isSuccess={() => {
+            refetch()
+            refetchTransactions()
+          }}
+        >
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -328,7 +336,15 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
           </Button>
         </ActionJarModal>
 
-        <ActionJarModal mode="withdraw" jarId={jarId} color={jar.color}>
+        <ActionJarModal
+          mode="withdraw"
+          jarId={jarId}
+          color={jar.color}
+          isSuccess={() => {
+            refetch()
+            refetchTransactions()
+          }}
+        >
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -338,7 +354,15 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
           </Button>
         </ActionJarModal>
 
-        <ActionJarModal mode="sync" jarId={jarId} color={jar.color}>
+        <ActionJarModal
+          mode="sync"
+          jarId={jarId}
+          color={jar.color}
+          isSuccess={() => {
+            refetch()
+            refetchTransactions()
+          }}
+        >
           <Button
             size="lg"
             className="w-full rounded-2xl text-white shadow-none hover:opacity-90"
@@ -388,6 +412,10 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
           onMinAmountChange={setMinAmount}
           onMaxAmountChange={setMaxAmount}
           checkExpired={checkExpired || false}
+          onTransactionCreated={() => {
+            refetch()
+            refetchTransactions()
+          }}
         />
       </motion.div>
 

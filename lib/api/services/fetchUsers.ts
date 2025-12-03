@@ -48,7 +48,6 @@ export const UserService = {
   createUserProfile: async (
     profileData: Partial<CreateUserProfilePayload>,
   ): Promise<UserProfileResponse> => {
-    console.log('Creating user profile with data:', profileData)
     const response = await apiService.post<UserProfileResponse>(
       '/api/v1/users/profile',
       profileData,
@@ -70,7 +69,6 @@ export const UserService = {
   updateUserProfile: async (
     profileData: Partial<CreateUserProfilePayload>,
   ): Promise<UserProfileResponse> => {
-    console.log('Updating user profile with data:', profileData)
     const response = await apiService.put<UserProfileResponse>(
       `/api/v1/users/me`,
       profileData,

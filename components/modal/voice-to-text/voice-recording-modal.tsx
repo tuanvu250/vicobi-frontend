@@ -177,6 +177,15 @@ export function VoiceRecordingModal({
     }
   }, [open, checkHealth, isRecording, stopRecording])
 
+  useEffect(() => {
+    if (isRecording && duration >= 20) {
+      stopRecording()
+      toast.info('Kết thúc ghi âm', {
+        description: 'Đã đạt giới hạn 20 giây.',
+      })
+    }
+  }, [duration, isRecording, stopRecording])
+
   const startRecording = () => {
     if (isBlocked) {
       toast.error('Quyền truy cập bị từ chối', {
@@ -221,6 +230,9 @@ export function VoiceRecordingModal({
           <p className="text-left text-sm text-gray-400">
             Nói mô tả giao dịch của bạn. AI sẽ tự động phân tích và tạo ghi
             nhận.
+          </p>
+          <p className="text-left text-xs text-amber-500">
+            * Thời gian ghi âm tối đa là 20 giây.
           </p>
           {isCheckingHealth && (
             <p className="flex items-center gap-2 text-left text-sm text-gray-500">

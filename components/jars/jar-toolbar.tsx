@@ -30,6 +30,7 @@ interface JarToolbarProps {
   onMinAmountChange: (amount: number) => void
   onMaxAmountChange: (amount: number) => void
   checkExpired: boolean
+  onTransactionCreated?: () => void
 }
 
 export const JarToolbar = ({
@@ -46,6 +47,7 @@ export const JarToolbar = ({
   onMinAmountChange,
   onMaxAmountChange,
   checkExpired,
+  onTransactionCreated,
 }: JarToolbarProps) => {
   return (
     <div className="space-y-4">
@@ -82,15 +84,21 @@ export const JarToolbar = ({
             onMinAmountChange={onMinAmountChange}
             onMaxAmountChange={onMaxAmountChange}
           />
-          <CreateTransactionModal jar={jar} color={color}>
-            <Button
-              className="w-full text-white shadow-none hover:opacity-90 md:w-auto"
-              style={{ backgroundColor: color || '#ec4899' }}
-              disabled={checkExpired || jar.isDefault}
+          {!jar.isDefault && (
+            <CreateTransactionModal
+              jar={jar}
+              color={color}
+              onSuccess={onTransactionCreated}
             >
-              <Plus className="mr-2 h-4 w-4" /> Tạo Giao Dịch
-            </Button>
-          </CreateTransactionModal>
+              <Button
+                className="w-full text-white shadow-none hover:opacity-90 md:w-auto"
+                style={{ backgroundColor: color || '#ec4899' }}
+                disabled={checkExpired}
+              >
+                <Plus className="mr-2 h-4 w-4" /> Tạo Giao Dịch
+              </Button>
+            </CreateTransactionModal>
+          )}
         </div>
       </div>
     </div>

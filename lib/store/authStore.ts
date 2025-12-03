@@ -81,6 +81,7 @@ interface AuthState {
   user: User | null
   isAuthenticated: boolean
   isLoading: boolean
+  isInitialized: boolean
   tokenExpiryTimer: NodeJS.Timeout | null
 
   // Actions
@@ -102,6 +103,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   isLoading: false,
+  isInitialized: false,
   tokenExpiryTimer: null,
 
   setToken: (token, refreshToken) => {
@@ -376,6 +378,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             refreshToken: (cookieRefreshToken as string) || null,
             user: userData,
             isAuthenticated: true,
+            isInitialized: true,
           }
         } else {
           apiService.setAuthToken(null)
@@ -387,6 +390,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             refreshToken: null,
             user: null,
             isAuthenticated: false,
+            isInitialized: true,
           }
         }
       }
@@ -402,7 +406,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       }
 
-      return { isAuthenticated: storeHasToken }
+      return { isAuthenticated: storeHasToken, isInitialized: true }
     })
   },
 
