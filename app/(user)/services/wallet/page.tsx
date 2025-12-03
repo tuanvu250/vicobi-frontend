@@ -14,7 +14,7 @@ import { Mic, Newspaper, RefreshCw, CircleHelp } from 'lucide-react'
 import { WalletSummary } from '@/components/wallet/wallet-summary'
 import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGetTransactionStats } from '@/hooks/useTransactions'
 import {
   Select,
@@ -156,9 +156,6 @@ const WalletPage = () => {
         currency={'₫'}
       />
 
-      {/* Action Buttons */}
-      <WalletActions />
-
       {/* Stats Section */}
       <div
         id="wallet-transaction-stats"
@@ -188,7 +185,9 @@ const WalletPage = () => {
           </Link>
         </div>
       </div>
-      <MonthlyStats stats={statsData?.data} />
+      <div id="wallet-monthly-stats">
+        <MonthlyStats stats={statsData?.data} />
+      </div>
 
       <VoiceRecordingModal
         open={isVoiceModalOpen}

@@ -22,7 +22,11 @@ export const WalletSummary = ({
   }
 
   return (
-    <motion.div variants={item} className="grid gap-4 md:grid-cols-3">
+    <motion.div
+      id="wallet-summary"
+      variants={item}
+      className="grid gap-4 md:grid-cols-3"
+    >
       {/* Total Money - Pink */}
       <Card
         id="wallet-total-balance"

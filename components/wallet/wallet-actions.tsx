@@ -6,15 +6,23 @@ import { Plus, RefreshCw } from 'lucide-react'
 
 import { ActionWalletModal } from '@/components/modal/wallet/actionWalletModal'
 
-export const WalletActions = () => {
+interface WalletActionsProps {
+  onDepositSuccess?: () => void
+}
+
+export const WalletActions = ({ onDepositSuccess }: WalletActionsProps) => {
   const item = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
   }
 
   return (
-    <motion.div variants={item} className="grid grid-cols-3 gap-2 md:gap-4">
-      <ActionWalletModal mode="deposit">
+    <motion.div
+      id="wallet-actions"
+      variants={item}
+      className="grid grid-cols-3 gap-2 md:gap-4"
+    >
+      <ActionWalletModal mode="deposit" onSuccess={onDepositSuccess}>
         <Button
           id="wallet-action-deposit"
           size="lg"
