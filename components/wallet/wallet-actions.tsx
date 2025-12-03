@@ -16,6 +16,7 @@ export const WalletActions = () => {
     <motion.div variants={item} className="grid grid-cols-3 gap-2 md:gap-4">
       <ActionWalletModal mode="deposit">
         <Button
+          id="wallet-action-deposit"
           size="lg"
           className="w-full rounded-2xl bg-pink-500 text-white shadow-none hover:bg-pink-600"
         >
@@ -25,6 +26,7 @@ export const WalletActions = () => {
 
       <ActionWalletModal mode="withdraw">
         <Button
+          id="wallet-action-withdraw"
           size="lg"
           className="w-full rounded-2xl bg-pink-500 text-white shadow-none hover:bg-pink-600"
         >
@@ -34,6 +36,7 @@ export const WalletActions = () => {
 
       <ActionWalletModal mode="sync">
         <Button
+          id="wallet-action-sync"
           size="lg"
           className="w-full rounded-2xl bg-pink-500 text-white shadow-none hover:bg-pink-600"
         >
