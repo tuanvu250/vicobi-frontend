@@ -13,7 +13,13 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from 'sonner'
 import { useHealthCheckBill, useScanBill } from '@/hooks/useAIService'
-import { Upload, FileText, X, CircleQuestionMarkIcon } from 'lucide-react'
+import {
+  Upload,
+  FileText,
+  X,
+  CircleQuestionMarkIcon,
+  Camera,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactCrop, {
   Crop,
@@ -25,6 +31,7 @@ import 'react-image-crop/dist/ReactCrop.css'
 import getCroppedImg from '@/lib/canvasUtils'
 import { errorResponse } from '@/lib/api/services/fetchAIService'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 
 interface ScanBillModalProps {
   open: boolean
@@ -59,7 +66,11 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
   const [crop, setCrop] = useState<Crop>()
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
   const [showInstruction, setShowInstruction] = useState(true)
+  const [isCameraOpen, setIsCameraOpen] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
 
   const {
     data: healthCheck,
@@ -82,6 +93,14 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
     setIsHealthy(healthy)
   }, [healthCheck, error])
 
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+    }
+    setIsCameraOpen(false)
+  }, [])
+
   useEffect(() => {
     if (open) {
       checkHealth()
@@ -91,8 +110,56 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
       setCrop(undefined)
       setCompletedCrop(undefined)
       setShowInstruction(true)
+      stopCamera()
     }
-  }, [open, checkHealth])
+  }, [open, checkHealth, stopCamera])
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      })
+      streamRef.current = stream
+      setIsCameraOpen(true)
+    } catch (err) {
+      console.error('Error accessing camera:', err)
+      toast.error('Lỗi camera', {
+        description:
+          'Không thể truy cập camera. Vui lòng kiểm tra quyền truy cập.',
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (isCameraOpen && streamRef.current && videoRef.current) {
+      videoRef.current.srcObject = streamRef.current
+    }
+  }, [isCameraOpen])
+
+  const captureImage = () => {
+    if (!videoRef.current || !canvasRef.current) return
+
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    const context = canvas.getContext('2d')
+
+    if (context) {
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const file = new File([blob], 'camera-capture.jpg', {
+            type: 'image/jpeg',
+          })
+          setFile(file)
+          setPreview(URL.createObjectURL(file))
+          stopCamera()
+        }
+      }, 'image/jpeg')
+    }
+  }
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     const { width, height } = e.currentTarget
@@ -211,13 +278,14 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
           <DialogTitle className="text-left text-xl font-bold">
             Quét hóa đơn
           </DialogTitle>
-          {!preview ? (
+          {!preview && !isCameraOpen ? (
             <p className="text-left text-sm text-gray-400">
-              Tải lên ảnh hóa đơn của bạn. AI sẽ tự động trích xuất thông tin
-              giao dịch.
+              Tải lên ảnh hóa đơn của bạn hoặc chụp trực tiếp. AI sẽ tự động
+              trích xuất thông tin giao dịch.
             </p>
           ) : (
-            showInstruction && (
+            showInstruction &&
+            preview && (
               <Alert className="mt-2 border-blue-200 bg-blue-50 text-blue-800">
                 <CircleQuestionMarkIcon className="h-4 w-4 text-blue-600" />
                 <div className="flex items-start justify-between gap-2">
@@ -251,7 +319,33 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
         <div className="flex-1 overflow-y-auto p-6 pt-2">
           <input {...getInputProps()} className="hidden" />
 
-          {preview ? (
+          {isCameraOpen ? (
+            <div className="relative flex flex-col items-center gap-4">
+              <div className="relative w-full overflow-hidden rounded-md bg-black">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="h-[60vh] w-full object-contain"
+                />
+              </div>
+              <canvas ref={canvasRef} className="hidden" />
+              <div className="flex w-full justify-center gap-4">
+                <Button
+                  variant="outline"
+                  className="shadow-none"
+                  onClick={stopCamera}
+                >
+                  Hủy
+                </Button>
+                <Button className="shadow-none" onClick={captureImage}>
+                  <Camera className="mr-2 h-4 w-4" />
+                  Chụp ảnh
+                </Button>
+              </div>
+            </div>
+          ) : preview ? (
             <div className="flex flex-col gap-4">
               <div className="relative flex w-full justify-center overflow-hidden rounded-md bg-black">
                 <ReactCrop
@@ -271,58 +365,84 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
               </div>
             </div>
           ) : (
-            <div
-              {...getRootProps()}
-              className={cn(
-                'mt-4 flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:bg-gray-100',
-                isDragActive && 'border-primary bg-primary/5',
-                (!isHealthy || isScanning) && 'pointer-events-none opacity-50',
-              )}
-            >
-              <div className="flex flex-col items-center gap-2 p-8 text-center">
-                <div className="rounded-full bg-gray-100 p-4">
-                  <Upload className="h-6 w-6 text-gray-500" />
+            <div className="flex flex-col gap-4">
+              <div
+                {...getRootProps()}
+                className={cn(
+                  'flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:bg-gray-100',
+                  isDragActive && 'border-primary bg-primary/5',
+                  (!isHealthy || isScanning) &&
+                    'pointer-events-none opacity-50',
+                )}
+              >
+                <div className="flex flex-col items-center gap-2 p-8 text-center">
+                  <div className="rounded-full bg-gray-100 p-4">
+                    <Upload className="h-6 w-6 text-gray-500" />
+                  </div>
+                  <p className="text-sm font-medium text-gray-700">
+                    Kéo thả hoặc click để tải lên
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Hỗ trợ PNG, JPG, JPEG, WEBP (Tối đa 5MB)
+                  </p>
                 </div>
-                <p className="text-sm font-medium text-gray-700">
-                  Kéo thả hoặc click để tải lên
-                </p>
-                <p className="text-xs text-gray-500">
-                  Hỗ trợ PNG, JPG, JPEG, WEBP (Tối đa 5MB)
-                </p>
               </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    Hoặc
+                  </span>
+                </div>
+              </div>
+
+              <Button
+                variant="secondary"
+                className="w-full shadow-none"
+                onClick={startCamera}
+                disabled={!isHealthy || isScanning}
+              >
+                <Camera className="mr-2 h-4 w-4" />
+                Chụp ảnh từ camera
+              </Button>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 p-6 pt-2">
-          {preview && (
-            <button
-              onClick={openDropzone}
-              className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
-            >
-              <Upload className="h-4 w-4" />
-              Chọn ảnh khác
-            </button>
-          )}
-          <button
-            onClick={() => onOpenChange(false)}
-            className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
-          >
-            Hủy
-          </button>
-          <button
-            onClick={handleProcess}
-            disabled={!isHealthy || !file || isScanning}
-            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-          >
-            {isScanning ? (
-              <Spinner className="h-4 w-4" />
-            ) : (
-              <FileText className="h-4 w-4" />
+        {!isCameraOpen && (
+          <div className="flex justify-end gap-2 p-6 pt-2">
+            {preview && (
+              <button
+                onClick={openDropzone}
+                className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+              >
+                <Upload className="h-4 w-4" />
+                Chọn ảnh khác
+              </button>
             )}
-            {isScanning ? 'Đang xử lý...' : 'Xử lý hóa đơn'}
-          </button>
-        </div>
+            <button
+              onClick={() => onOpenChange(false)}
+              className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
+            >
+              Hủy
+            </button>
+            <button
+              onClick={handleProcess}
+              disabled={!isHealthy || !file || isScanning}
+              className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            >
+              {isScanning ? (
+                <Spinner className="h-4 w-4" />
+              ) : (
+                <FileText className="h-4 w-4" />
+              )}
+              {isScanning ? 'Đang xử lý...' : 'Xử lý hóa đơn'}
+            </button>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   )
