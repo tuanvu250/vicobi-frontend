@@ -10,16 +10,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Plus, RefreshCw } from 'lucide-react'
+import { Plus, RefreshCw, CircleHelp } from 'lucide-react'
 import { JarCard } from '@/components/jars/jar-card'
 import { CreateJarModal } from '@/components/modal/jar/create-jar-modal'
 import { useSearchParams } from 'next/navigation'
 import JarDetailsClient from './jar-details-client'
 import { Suspense } from 'react'
+import { useJarListTour } from '@/hooks/useJarListTour'
 
 function JarPageContent() {
   const searchParams = useSearchParams()
   const id = searchParams.get('id')
+  const { startTour } = useJarListTour()
 
   const { data, isLoading, error, refetch, isFetching } = useJars()
 
@@ -98,7 +100,7 @@ function JarPageContent() {
       className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
       <motion.div variants={item} className="flex items-center justify-between">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2" id="jar-list-header">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Quản Lý Hũ
           </h1>
@@ -107,6 +109,14 @@ function JarPageContent() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={startTour}
+            className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+          >
+            <span className="hidden md:inline">Hướng dẫn</span>
+            <CircleHelp className="h-5 w-5 md:hidden" />
+          </Button>
           <Button
             variant="outline"
             size="icon"
@@ -119,7 +129,10 @@ function JarPageContent() {
             />
           </Button>
           <CreateJarModal existingJars={allJars} onSuccess={() => refetch()}>
-            <Button className="bg-pink-500 text-white shadow-none hover:bg-pink-600">
+            <Button
+              id="jar-list-add-btn"
+              className="bg-pink-500 text-white shadow-none hover:bg-pink-600"
+            >
               <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
             </Button>
           </CreateJarModal>
@@ -127,7 +140,7 @@ function JarPageContent() {
       </motion.div>
 
       {/* Income Jars Section */}
-      <motion.div variants={item} className="space-y-4">
+      <motion.div variants={item} className="space-y-4" id="jar-list-income">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Thu Nhập</h2>
@@ -142,7 +155,7 @@ function JarPageContent() {
       </motion.div>
 
       {/* Expense Jars Section */}
-      <motion.div variants={item} className="space-y-4">
+      <motion.div variants={item} className="space-y-4" id="jar-list-expense">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Chi Tiêu</h2>

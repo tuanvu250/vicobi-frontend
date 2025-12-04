@@ -354,6 +354,7 @@ export function CreateJarModal({
         walletId: walletData?.walletData.id || '',
         startDate: values.startDate.toISOString().split('T')[0],
         endDate: values.endDate?.toISOString().split('T')[0] || null,
+        icon: values.icon || 'https://cdn.emoji.yajihum.dev/smilieys/12.png',
         allocatedAmount: values.allocatedAmount || 0,
         targetAmount: values.targetAmount || 0,
         budgetThresholds: values.budgetThresholds || [],
