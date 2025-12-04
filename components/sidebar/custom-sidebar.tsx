@@ -200,8 +200,14 @@ export function CustomSidebar() {
                   {!isCollapsed && (
                     <span className="hidden text-base font-medium lg:inline">
                       {item.name}
+                      {item.name === 'Trợ Lý AI' && (
+                        <p className="text-xs text-amber-500">
+                          * Đang phát triển
+                        </p>
+                      )}
                     </span>
                   )}
+
                   <span className="text-[10px] lg:hidden">
                     {item.shortName}
                   </span>

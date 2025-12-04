@@ -5,13 +5,7 @@ import {
   useAllJarsTransactionSearch,
 } from '@/hooks/useTransactions'
 import { motion } from 'framer-motion'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TransactionHistoryToolbar } from '@/components/transactions/transaction-history-toolbar'
@@ -76,24 +70,6 @@ export default function TransactionHistoryPage() {
     setToDate(endOfMonth(now))
     getStats('monthly') // Default to monthly stats to get min/max for the initial view
   }, [setFromDate, setToDate, getStats])
-
-  if (error) {
-    return (
-      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
-        <Card className="w-full max-w-md border-red-200 bg-red-50">
-          <CardHeader>
-            <CardTitle className="text-red-600">Đã xảy ra lỗi</CardTitle>
-            <CardDescription>Không thể tải lịch sử giao dịch.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600">
-              {error?.message || 'Vui lòng thử lại sau'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
 
   return (
     <motion.div

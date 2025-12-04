@@ -2,21 +2,21 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Mic, Receipt, Sparkles } from 'lucide-react'
+import { Mic, Receipt, Sparkles, CircleHelp } from 'lucide-react'
 import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 import { ScanBillModal } from '@/components/modal/scan-bill/scan-bill-modal'
+import { useAIServiceTour } from '@/hooks/useAIServiceTour'
+import { useJars } from '@/hooks/useJars'
+import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { toast } from 'sonner'
 
 export default function TransactionAIPage() {
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
   const [isScanBillModalOpen, setIsScanBillModalOpen] = useState(false)
+  const { startTour } = useAIServiceTour()
+  const { data: jarsData } = useJars()
 
   const container = {
     hidden: { opacity: 0 },
@@ -33,6 +33,50 @@ export default function TransactionAIPage() {
     show: { opacity: 1, y: 0 },
   }
 
+  const handleVoiceAIClick = () => {
+    if (!jarsData?.jars) return
+
+    const expenseJars = jarsData.jars.Expense || []
+    const incomeJars = jarsData.jars.Income || []
+
+    const hasValidExpenseJar = expenseJars.some((jar) => jar.currentBalance > 0)
+    const hasValidIncomeJar = incomeJars.some(
+      (jar) => jar.isDefault || jar.currentBalance < jar.targetAmount,
+    )
+
+    if (!hasValidExpenseJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ chi tiêu có số dư > 0 để sử dụng tính năng này',
+      )
+      return
+    }
+
+    if (!hasValidIncomeJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ thu nhập chưa đạt mục tiêu để sử dụng tính năng này',
+      )
+      return
+    }
+
+    setIsVoiceModalOpen(true)
+  }
+
+  const handleBillAIClick = () => {
+    if (!jarsData?.jars) return
+
+    const expenseJars = jarsData.jars.Expense || []
+    const hasValidExpenseJar = expenseJars.some((jar) => jar.currentBalance > 0)
+
+    if (!hasValidExpenseJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ chi tiêu có số dư > 0 để sử dụng tính năng này',
+      )
+      return
+    }
+
+    setIsScanBillModalOpen(true)
+  }
+
   return (
     <motion.div
       variants={container}
@@ -43,13 +87,26 @@ export default function TransactionAIPage() {
       <motion.div variants={item} className="relative overflow-hidden">
         <div className="absolute inset-0 from-primary/10 via-primary/5 to-transparent" />
         <div className="container relative mx-auto py-2">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-              Quản lý giao dịch thông minh hơn
-            </h1>
-            <p className="text-gray-500">
-              AI sẽ tự động phân tích, phân loại và tổ chức chi tiêu của bạn.
-            </p>
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2">
+              <h1
+                id="ai-page-title"
+                className="text-3xl font-bold tracking-tight text-gray-900"
+              >
+                Quản lý giao dịch thông minh hơn
+              </h1>
+              <p className="text-gray-500">
+                AI sẽ tự động phân tích, phân loại và tổ chức chi tiêu của bạn.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={startTour}
+              className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+            >
+              <span className="hidden md:inline">Hướng dẫn</span>
+              <CircleHelp className="h-5 w-5 md:hidden" />
+            </Button>
           </div>
         </div>
       </motion.div>
@@ -58,8 +115,9 @@ export default function TransactionAIPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {/* Voice AI Card - Featured */}
           <Card
+            id="ai-voice-card"
             className="group relative cursor-pointer overflow-hidden border-2 from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
-            onClick={() => setIsVoiceModalOpen(true)}
+            onClick={handleVoiceAIClick}
           >
             <CardHeader className="relative z-10">
               <div className="mb-2 flex items-start justify-between">
@@ -107,8 +165,9 @@ export default function TransactionAIPage() {
 
           {/* Bill AI Card */}
           <Card
+            id="ai-bill-card"
             className="group relative cursor-pointer overflow-hidden border-2 from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
-            onClick={() => setIsScanBillModalOpen(true)}
+            onClick={handleBillAIClick}
           >
             <CardHeader className="relative z-10">
               <div className="mb-2 flex items-start justify-between">

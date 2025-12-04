@@ -57,6 +57,7 @@ interface ActionWalletModalProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   mode: ModalMode
+  onSuccess?: () => void
 }
 
 export function ActionWalletModal({
@@ -64,6 +65,7 @@ export function ActionWalletModal({
   open,
   onOpenChange,
   mode,
+  onSuccess,
 }: ActionWalletModalProps) {
   const [internalOpen, setInternalOpen] = useState(false)
 
@@ -116,6 +118,7 @@ export function ActionWalletModal({
           toast.success('Nạp tiền thành công')
           setIsOpen?.(false)
           depositForm.reset()
+          onSuccess?.()
         },
         onError: () => {
           toast.error('Nạp tiền thất bại')
@@ -214,6 +217,7 @@ export function ActionWalletModal({
                       <FormLabel>Số tiền</FormLabel>
                       <FormControl>
                         <CurrencyInput
+                          id="deposit-amount"
                           value={field.value}
                           onValueChange={field.onChange}
                           autoFocus
@@ -232,6 +236,7 @@ export function ActionWalletModal({
                       <FormLabel>Mô tả</FormLabel>
                       <FormControl>
                         <Input
+                          id="deposit-description"
                           placeholder="Nhập mô tả"
                           {...field}
                           className="shadow-none"
@@ -261,6 +266,7 @@ export function ActionWalletModal({
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
                     <Button
+                      id="deposit-cancel"
                       type="button"
                       variant="outline"
                       className="w-full shadow-none"
@@ -269,6 +275,7 @@ export function ActionWalletModal({
                     </Button>
                   </DialogClose>
                   <Button
+                    id="deposit-submit"
                     type="submit"
                     disabled={depositLoading}
                     className="w-full shadow-none"
@@ -427,6 +434,7 @@ export function ActionWalletModal({
                 <DialogFooter className="gap-2 sm:gap-0">
                   <DialogClose asChild>
                     <Button
+                      id="deposit-cancel"
                       type="button"
                       variant="outline"
                       className="w-full shadow-none"

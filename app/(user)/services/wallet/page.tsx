@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Mic, Newspaper, RefreshCw } from 'lucide-react'
+import { RefreshCw, CircleHelp } from 'lucide-react'
 import { WalletSummary } from '@/components/wallet/wallet-summary'
 import { WalletActions } from '@/components/wallet/wallet-actions'
 import { MonthlyStats } from './components/monthly-stats'
@@ -23,16 +23,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 import Link from 'next/link'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { useWalletTour } from '@/hooks/useWalletTour'
 
 const WalletPage = () => {
   const { data, isLoading, error, refetch, isFetching } = useMyWallet()
-  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
+  const { startTour } = useWalletTour()
 
   const { mutateAsync: getTransactionStats, data: statsData } =
     useGetTransactionStats()
   const [timeRange, setTimeRange] = useState('monthly')
+
+  const searchParams = useSearchParams()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (searchParams.get('tour') === 'true') {
+      startTour()
+      router.replace('/services/wallet')
+    }
+  }, [searchParams, startTour, router])
 
   useEffect(() => {
     getTransactionStats(timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly')
@@ -99,27 +110,40 @@ const WalletPage = () => {
       {/* Header Section */}
       <motion.div variants={item} className="flex items-center justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          <h1
+            id="wallet-page-title"
+            className="text-3xl font-bold tracking-tight text-gray-900"
+          >
             Ví Của Tôi
           </h1>
           <p className="text-gray-500">Quản lý toàn bộ tài chính của bạn</p>
         </div>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => {
-            refetch()
-            getTransactionStats(
-              timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly',
-            )
-          }}
-          disabled={isFetching || isLoading}
-          className="shadow-none"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
-          />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={startTour}
+            className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+          >
+            <span className="hidden md:inline">Hướng dẫn</span>
+            <CircleHelp className="h-5 w-5 md:hidden" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => {
+              refetch()
+              getTransactionStats(
+                timeRange as 'monthly' | 'weekly' | 'daily' | 'yearly',
+              )
+            }}
+            disabled={isFetching || isLoading}
+            className="shadow-none"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+            />
+          </Button>
+        </div>
       </motion.div>
 
       {/* Summary Cards */}
@@ -130,11 +154,13 @@ const WalletPage = () => {
         currency={'₫'}
       />
 
-      {/* Action Buttons */}
       <WalletActions />
 
       {/* Stats Section */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div
+        id="wallet-transaction-stats"
+        className="flex flex-col justify-between gap-4 md:flex-row md:items-center"
+      >
         <div className="flex items-center gap-4">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Thống kê
@@ -159,12 +185,9 @@ const WalletPage = () => {
           </Link>
         </div>
       </div>
-      <MonthlyStats stats={statsData?.data} />
-
-      <VoiceRecordingModal
-        open={isVoiceModalOpen}
-        onOpenChange={setIsVoiceModalOpen}
-      />
+      <div id="wallet-monthly-stats">
+        <MonthlyStats stats={statsData?.data} />
+      </div>
     </motion.div>
   )
 }
