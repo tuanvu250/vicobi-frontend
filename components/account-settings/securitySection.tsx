@@ -90,7 +90,7 @@ export function SecuritySection() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="space-y-6 p-8"
+      className="h-screen space-y-6 bg-pink-50 p-8"
     >
       <div>
         <h1 className="text-balance text-2xl font-semibold">
@@ -203,7 +203,7 @@ export function SecuritySection() {
         </AnimatePresence>
       </Card>
 
-      <Card>
+      {/* <Card>
         <CardHeader
           className="cursor-pointer transition-colors hover:bg-muted/50"
           onClick={() => toggleSection('delete')}
@@ -244,7 +244,7 @@ export function SecuritySection() {
             </motion.div>
           )}
         </AnimatePresence>
-      </Card>
+      </Card> */}
 
       <Card>
         <CardHeader

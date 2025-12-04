@@ -50,12 +50,14 @@ interface CreateTransactionModalProps {
   jar: Jar
   children?: React.ReactNode
   color?: string
+  onSuccess?: () => void
 }
 
 export function CreateTransactionModal({
   jar,
   children,
   color,
+  onSuccess,
 }: CreateTransactionModalProps) {
   const [open, setOpen] = useState(false)
 
@@ -96,6 +98,7 @@ export function CreateTransactionModal({
           toast.success('Tạo giao dịch thành công')
           setOpen(false)
           form.reset()
+          onSuccess?.()
         },
         onError: () => {
           toast.error('Tạo giao dịch thất bại')

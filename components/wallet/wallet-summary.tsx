@@ -22,9 +22,16 @@ export const WalletSummary = ({
   }
 
   return (
-    <motion.div variants={item} className="grid gap-4 md:grid-cols-3">
+    <motion.div
+      id="wallet-summary"
+      variants={item}
+      className="grid gap-4 md:grid-cols-3"
+    >
       {/* Total Money - Pink */}
-      <Card className="rounded-2xl bg-pink-500 text-white shadow-none">
+      <Card
+        id="wallet-total-balance"
+        className="rounded-2xl bg-pink-500 text-white shadow-none"
+      >
         <CardContent className="flex flex-col justify-center p-6">
           <p className="text-base font-medium text-pink-100">Tổng Tiền</p>
           <h3 className="mt-2 text-2xl font-bold">
@@ -36,7 +43,10 @@ export const WalletSummary = ({
       </Card>
 
       {/* Allocated Money - Purple */}
-      <Card className="rounded-2xl border-none bg-purple-500 text-white shadow-none">
+      <Card
+        id="wallet-allocated-balance"
+        className="rounded-2xl border-none bg-purple-500 text-white shadow-none"
+      >
         <CardContent className="flex flex-col justify-center p-6">
           <p className="text-base font-medium text-purple-100">
             Tiền Đã Phân Bổ
@@ -50,7 +60,10 @@ export const WalletSummary = ({
       </Card>
 
       {/* Actual/Available Money - Cyan */}
-      <Card className="rounded-2xl border-none bg-cyan-500 text-white shadow-none">
+      <Card
+        id="wallet-available-balance"
+        className="rounded-2xl border-none bg-cyan-500 text-white shadow-none"
+      >
         <CardContent className="flex flex-col justify-center p-6">
           <p className="text-base font-medium text-cyan-100">
             Tiền Hiện Tại Thực Tế

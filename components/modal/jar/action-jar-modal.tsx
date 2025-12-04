@@ -65,6 +65,7 @@ export function ActionJarModal({
   mode,
   jarId,
   color,
+  isSuccess,
 }: ActionJarModalProps) {
   const [internalOpen, setInternalOpen] = useState(false)
 
@@ -124,6 +125,7 @@ export function ActionJarModal({
         onSuccess: () => {
           toast.success('Nạp tiền thành công')
           onClose()
+          isSuccess?.()
         },
         onError: (error) => {
           toast.error(error?.message || 'Nạp tiền thất bại')
@@ -146,6 +148,7 @@ export function ActionJarModal({
         onSuccess: () => {
           toast.success('Rút tiền thành công')
           onClose()
+          isSuccess?.()
         },
         onError: (error) => {
           toast.error(error?.message || 'Rút tiền thất bại')
@@ -168,6 +171,7 @@ export function ActionJarModal({
         onSuccess: () => {
           toast.success('Đồng bộ số dư thành công')
           onClose()
+          isSuccess?.()
         },
         onError: (error) => {
           toast.error(error?.message || 'Đồng bộ số dư thất bại')

@@ -16,7 +16,12 @@ import {
 } from '@/lib/api/services/fetchTransaction'
 import { vi } from 'date-fns/locale'
 import { formatInTimeZone } from 'date-fns-tz'
-import { ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CircleQuestionMark,
+  RefreshCw,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,7 +56,7 @@ export const JarTransactionTable = ({
       case EnumJarTransactionType.Reconcile:
         return <RefreshCw className="h-4 w-4 text-blue-500" />
       default:
-        return <RefreshCw className="h-4 w-4 text-gray-500" />
+        return <CircleQuestionMark className="h-4 w-4 text-gray-500" />
     }
   }
 
@@ -108,17 +113,42 @@ export const JarTransactionTable = ({
     }
   }
 
-  const formatAmount = (
-    amount: number,
-    type: EnumJarTransactionType | EnumWalletTransactionType,
-  ) => {
+  const formatJarAmount = (amount: number, type: EnumJarTransactionType) => {
     const isPositive =
       type === EnumJarTransactionType.Income ||
-      type === EnumJarTransactionType.Deposit ||
+      type === EnumJarTransactionType.Deposit
+
+    const isNeutral =
+      type === EnumJarTransactionType.Reconcile ||
+      type === EnumJarTransactionType.Unknown
+
+    if (isNeutral) {
+      return `₫${Math.abs(amount).toLocaleString()}`
+    }
+
+    const prefix = isPositive ? '+' : '-'
+    return `${prefix}₫${Math.abs(amount).toLocaleString()}`
+  }
+
+  const formatWalletAmount = (
+    amount: number,
+    type: EnumWalletTransactionType,
+  ) => {
+    const isPositive =
       type === EnumWalletTransactionType.Deposit ||
       type === EnumWalletTransactionType.Added ||
       type === EnumWalletTransactionType.Refund ||
       type === EnumWalletTransactionType.ReturnFromJar
+
+    const isNeutral =
+      type === EnumWalletTransactionType.Reconcile ||
+      type === EnumWalletTransactionType.ReconcileJar ||
+      type === EnumWalletTransactionType.Unknown
+
+    if (isNeutral) {
+      return `₫${Math.abs(amount).toLocaleString()}`
+    }
+
     const prefix = isPositive ? '+' : '-'
     return `${prefix}₫${Math.abs(amount).toLocaleString()}`
   }
@@ -269,7 +299,15 @@ export const JarTransactionTable = ({
                           : getJarTransactionColor(item.jarTransactionType)
                       }`}
                     >
-                      {formatAmount(transaction.amount, transactionType)}
+                      {'walletTransactionType' in item
+                        ? formatWalletAmount(
+                            item.transactionResponse.amount,
+                            item.walletTransactionType,
+                          )
+                        : formatJarAmount(
+                            item.transactionResponse.amount,
+                            item.jarTransactionType,
+                          )}
                     </TableCell>
                   </TableRow>
                 )
@@ -343,7 +381,15 @@ export const JarTransactionTable = ({
                         : getJarTransactionColor(item.jarTransactionType)
                     }`}
                   >
-                    {formatAmount(transaction.amount, transactionType)}
+                    {'walletTransactionType' in item
+                      ? formatWalletAmount(
+                          item.transactionResponse.amount,
+                          item.walletTransactionType,
+                        )
+                      : formatJarAmount(
+                          item.transactionResponse.amount,
+                          item.jarTransactionType,
+                        )}
                   </div>
                 </div>
 
