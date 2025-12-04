@@ -14,64 +14,67 @@ import { Trash2, Upload, FileText, Plus, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 import { motion, AnimatePresence } from 'framer-motion'
-
-interface ChatbotFile {
-  id: string
-  name: string
-  size: string
-  uploadedAt: Date
-}
-
-const MOCK_FILES: ChatbotFile[] = [
-  {
-    id: '1',
-    name: 'context-v1.pdf',
-    size: '2.5 MB',
-    uploadedAt: new Date('2023-10-27'),
-  },
-  {
-    id: '2',
-    name: 'pricing-policy.docx',
-    size: '1.2 MB',
-    uploadedAt: new Date('2023-10-28'),
-  },
-  {
-    id: '3',
-    name: 'user-guide.pdf',
-    size: '4.8 MB',
-    uploadedAt: new Date('2023-11-01'),
-  },
-]
+import {
+  useCheckHealthChatbot,
+  useDeleteAllFileChatbot,
+  useDeleteFileChatbot,
+  useGetFilesChatbot,
+  useUploadFileChatbot,
+} from '@/hooks/useAIService'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function ChatbotManagementPage() {
-  const [files, setFiles] = useState<ChatbotFile[]>(MOCK_FILES)
-  const [isUploading, setIsUploading] = useState(false)
+  const {
+    data: chatbotData,
+    isLoading,
+    refetch,
+    isFetching,
+  } = useGetFilesChatbot()
+  const { mutateAsync: uploadFile, isPending: isUploading } =
+    useUploadFileChatbot()
+  const { mutateAsync: deleteFile, isPending: isDeletingFile } =
+    useDeleteFileChatbot()
+  const { mutateAsync: deleteAllFiles, isPending: isDeletingAll } =
+    useDeleteAllFileChatbot()
+  const { data: health, isLoading: isLoadingHealth } = useCheckHealthChatbot()
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const [fileToDelete, setFileToDelete] = useState<string | null>(null)
+  const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false)
+
+  const files = chatbotData?.files || []
+
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0]
     if (!file) return
 
-    setIsUploading(true)
-
-    // Simulate upload delay
-    setTimeout(() => {
-      const newFile: ChatbotFile = {
-        id: Math.random().toString(36).substring(7),
-        name: file.name,
-        size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-        uploadedAt: new Date(),
-      }
-
-      setFiles((prev) => [newFile, ...prev])
-      setIsUploading(false)
+    try {
+      await uploadFile(file)
       toast.success('Tải file lên thành công')
-    }, 1000)
+    } catch (error) {
+      toast.error('Tải file lên thất bại')
+    } finally {
+      // Reset input value to allow uploading the same file again if needed
+      event.target.value = ''
+    }
   }
 
-  const handleDelete = (id: string) => {
-    if (confirm('Bạn có chắc chắn muốn xóa file này không?')) {
-      setFiles((prev) => prev.filter((f) => f.id !== id))
+  const handleDelete = (filename: string) => {
+    setFileToDelete(filename)
+  }
+
+  const confirmDeleteFile = async () => {
+    if (!fileToDelete) return
+
+    try {
+      await deleteFile(fileToDelete)
       toast.success('Xóa file thành công')
+    } catch (error) {
+      toast.error('Xóa file thất bại')
+    } finally {
+      setFileToDelete(null)
     }
   }
 
@@ -102,25 +105,22 @@ export default function ChatbotManagementPage() {
     show: { opacity: 1, y: 0 },
   }
 
-  const [isReloading, setIsReloading] = useState(false)
-
   const handleReload = () => {
-    setIsReloading(true)
-    setTimeout(() => {
-      setFiles(MOCK_FILES)
-      setIsReloading(false)
-      toast.success('Đã tải lại danh sách file')
-    }, 1000)
+    refetch()
   }
 
   const handleDeleteAll = () => {
-    if (
-      confirm(
-        'Bạn có chắc chắn muốn xóa TẤT CẢ file không? Hành động này không thể hoàn tác.',
-      )
-    ) {
-      setFiles([])
+    setShowDeleteAllDialog(true)
+  }
+
+  const confirmDeleteAll = async () => {
+    try {
+      await deleteAllFiles()
       toast.success('Đã xóa tất cả file')
+    } catch (error) {
+      toast.error('Xóa tất cả file thất bại')
+    } finally {
+      setShowDeleteAllDialog(false)
     }
   }
 
@@ -129,7 +129,7 @@ export default function ChatbotManagementPage() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="container mx-auto h-screen bg-pink-50 p-8"
+      className="container mx-auto h-screen bg-pink-50 p-4 md:p-8"
     >
       <motion.div
         variants={item}
@@ -146,12 +146,12 @@ export default function ChatbotManagementPage() {
             variant="outline"
             size="icon"
             onClick={handleReload}
-            disabled={isReloading}
+            disabled={isFetching}
             title="Tải lại"
             className="shadow-none"
           >
             <RefreshCw
-              className={`h-4 w-4 ${isReloading ? 'animate-spin' : ''}`}
+              className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
             />
           </Button>
           <Button
@@ -162,7 +162,7 @@ export default function ChatbotManagementPage() {
             className="shadow-none"
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Xóa Tất Cả
+            <span className="hidden lg:inline">Xóa Tất Cả</span>
           </Button>
           <div className="relative">
             <input
@@ -180,7 +180,7 @@ export default function ChatbotManagementPage() {
                 ) : (
                   <>
                     <Plus className="mr-2 h-4 w-4" />
-                    Thêm File Context
+                    <span className="hidden lg:inline">Thêm File Context</span>
                   </>
                 )}
               </label>
@@ -189,19 +189,28 @@ export default function ChatbotManagementPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={item} className="rounded-md border bg-white">
+      <motion.div
+        variants={item}
+        className="hidden rounded-md border bg-white lg:block"
+      >
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Tên File</TableHead>
-              <TableHead>Kích Thước</TableHead>
+              <TableHead>Số Chunks</TableHead>
               <TableHead>Ngày Tải Lên</TableHead>
               <TableHead className="text-right">Hành Động</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <AnimatePresence mode="popLayout">
-              {files.length === 0 ? (
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-24 text-center">
+                    Đang tải dữ liệu...
+                  </TableCell>
+                </TableRow>
+              ) : files.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     Chưa có file nào được tải lên.
@@ -210,7 +219,7 @@ export default function ChatbotManagementPage() {
               ) : (
                 currentFiles.map((file) => (
                   <motion.tr
-                    key={file.id}
+                    key={file.filename}
                     layout
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -220,18 +229,22 @@ export default function ChatbotManagementPage() {
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4 text-blue-500" />
-                        {file.name}
+                        {file.filename}
                       </div>
                     </TableCell>
-                    <TableCell>{file.size}</TableCell>
+                    <TableCell>{file.chunks_count}</TableCell>
                     <TableCell>
-                      {format(file.uploadedAt, 'dd/MM/yyyy HH:mm')}
+                      {file.uploaded_at
+                        ? format(new Date(file.uploaded_at), 'dd/MM/yyyy HH:mm')
+                        : 'N/A'}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleDelete(file.id)}
+                        onClick={() =>
+                          file.filename && handleDelete(file.filename)
+                        }
                         className="text-red-500 hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -245,8 +258,99 @@ export default function ChatbotManagementPage() {
         </Table>
       </motion.div>
 
+      {/* Mobile View */}
+      <motion.div variants={item} className="flex flex-col gap-4 lg:hidden">
+        <AnimatePresence mode="popLayout">
+          {isLoading ? (
+            <div className="py-8 text-center text-muted-foreground">
+              Đang tải dữ liệu...
+            </div>
+          ) : files.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">
+              Chưa có file nào được tải lên.
+            </div>
+          ) : (
+            currentFiles.map((file) => (
+              <motion.div
+                key={file.filename}
+                layout
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+              >
+                <Card>
+                  <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
+                    <div className="flex items-center gap-2 font-medium">
+                      <FileText className="h-4 w-4 text-blue-500" />
+                      <span className="line-clamp-1 break-all">
+                        {file.filename}
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="-mr-2 -mt-2 h-8 w-8 text-red-500 hover:bg-red-50 hover:text-red-600"
+                      onClick={() =>
+                        file.filename && handleDelete(file.filename)
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+                      <div className="flex justify-between">
+                        <span>Số chunks:</span>
+                        <span className="font-medium text-foreground">
+                          {file.chunks_count}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Ngày tải lên:</span>
+                        <span className="font-medium text-foreground">
+                          {file.uploaded_at
+                            ? format(
+                                new Date(file.uploaded_at),
+                                'dd/MM/yyyy HH:mm',
+                              )
+                            : 'N/A'}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      <ConfirmDialog
+        open={!!fileToDelete}
+        onOpenChange={(open) => !open && setFileToDelete(null)}
+        title="Xác nhận xóa file"
+        description={`Bạn có chắc chắn muốn xóa file "${fileToDelete}" không? Hành động này không thể hoàn tác.`}
+        onConfirm={confirmDeleteFile}
+        isLoading={isDeletingFile}
+        variant="destructive"
+        confirmText="Xóa"
+        cancelText="Hủy"
+      />
+
+      <ConfirmDialog
+        open={showDeleteAllDialog}
+        onOpenChange={setShowDeleteAllDialog}
+        title="Xác nhận xóa TẤT CẢ file"
+        description="Bạn có chắc chắn muốn xóa TẤT CẢ file không? Hành động này không thể hoàn tác và chatbot sẽ mất toàn bộ context."
+        onConfirm={confirmDeleteAll}
+        isLoading={isDeletingAll}
+        variant="destructive"
+        confirmText="Xóa Tất Cả"
+        cancelText="Hủy"
+      />
+
       {/* Pagination Controls */}
-      {files.length > itemsPerPage && (
+      {/* {files.length > itemsPerPage && (
         <motion.div
           variants={item}
           className="flex items-center justify-end space-x-2 py-4"
@@ -271,7 +375,7 @@ export default function ChatbotManagementPage() {
             Sau
           </Button>
         </motion.div>
-      )}
+      )} */}
     </motion.div>
   )
 }

@@ -221,6 +221,7 @@ export function CustomSidebar() {
                   isCollapsed && 'lg:h-10 lg:w-10 lg:justify-center lg:p-2',
                   'flex-col text-xs lg:flex-row lg:text-base',
                   'flex-1 lg:flex-none',
+                  'hidden lg:flex',
                 )}
                 title={isCollapsed ? 'Quản lý Chatbot' : undefined}
               >
@@ -265,6 +266,18 @@ export function CustomSidebar() {
                       <History className="h-6 w-6" />
                       <span className="text-base">Lịch Sử Giao Dịch</span>
                     </Link>
+                    <Link
+                      href="/services/chatbot-management"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-4 py-3 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground',
+                        pathname === '/services/chatbot-management' &&
+                          'bg-black text-white hover:bg-black/90 hover:text-white',
+                      )}
+                    >
+                      <FileText className="h-6 w-6" />
+                      <span className="text-base">Quản Lý Chatbot</span>
+                    </Link>
                     {userMenuItems.map((item) => {
                       const isActive =
                         pathname === item.url ||
@@ -287,6 +300,24 @@ export function CustomSidebar() {
                         </Link>
                       )
                     })}
+
+                    {false && user?.['custom:role'] === 'admin' && (
+                      <Link
+                        href="/services/chatbot-management"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={cn(
+                          'flex items-center gap-3 rounded-lg px-4 py-3 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground',
+                          (pathname === '/services/chatbot-management' ||
+                            pathname?.startsWith(
+                              '/services/chatbot-management/',
+                            )) &&
+                            'bg-black text-white hover:bg-black/90 hover:text-white',
+                        )}
+                      >
+                        <FileText className="h-6 w-6" />
+                        <span className="text-base">Quản lý Chatbot</span>
+                      </Link>
+                    )}
 
                     {/* Logout */}
                     <button

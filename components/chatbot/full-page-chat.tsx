@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { ChatContent } from './chat-content'
 import { ChatMessageProps } from './chat-message'
 import { motion } from 'framer-motion'
+import { useAskChatbot, useCheckHealthChatbot } from '@/hooks/useAIService'
+import { cn } from '@/lib/utils'
 
 interface FullPageChatProps {
   initialMessages?: ChatMessageProps[]
@@ -14,11 +16,16 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
     initialMessages || [
       {
         role: 'bot',
-        content: 'Hello! How can I help you today?',
+        content: 'Xin chào! Tôi có thể giúp gì cho bạn?',
         timestamp: new Date().toLocaleTimeString(),
       },
     ],
   )
+
+  const { mutate: askChatbot, isPending } = useAskChatbot()
+  const { data: healthData, isLoading: isCheckingHealth } =
+    useCheckHealthChatbot()
+  const isHealthy = healthData?.status === 'healthy'
 
   const handleSendMessage = (content: string) => {
     const newMessage: ChatMessageProps = {
@@ -28,15 +35,31 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
     }
     setMessages((prev) => [...prev, newMessage])
 
-    // Simulate bot response
-    setTimeout(() => {
-      const botResponse: ChatMessageProps = {
-        role: 'bot',
-        content: 'This is a dummy response. API integration coming soon!',
-        timestamp: new Date().toLocaleTimeString(),
-      }
-      setMessages((prev) => [...prev, botResponse])
-    }, 1000)
+    askChatbot(
+      { question: content },
+      {
+        onSuccess: (data) => {
+          if (data.answer) {
+            const botResponse: ChatMessageProps = {
+              role: 'bot',
+              content: data.answer,
+              timestamp: new Date().toLocaleTimeString(),
+            }
+            setMessages((prev) => [...prev, botResponse])
+          }
+        },
+        onError: () => {
+          const errorResponse: ChatMessageProps = {
+            role: 'bot',
+            content:
+              'Xin lỗi, tôi không thể trả lời câu hỏi của bạn. Hãy thử lại sau.',
+            timestamp: new Date().toLocaleTimeString(),
+            isError: true,
+          }
+          setMessages((prev) => [...prev, errorResponse])
+        },
+      },
+    )
   }
 
   const container = {
@@ -63,7 +86,7 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
     >
       <motion.div variants={item} className="relative overflow-hidden">
         <div className="absolute inset-0 from-primary/10 via-primary/5 to-transparent" />
-        <div className="container relative mx-auto px-6 pt-4">
+        <div className="container relative mx-auto px-2 pt-4 md:px-6">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-2 pl-2 pt-4">
               <h1 className="text-3xl font-bold tracking-tight text-gray-900">
@@ -76,8 +99,23 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
             <div className="flex items-center gap-2">
               <div className="mr-4 flex items-center gap-2 text-sm opacity-90">
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
-                  <span className="text-muted-foreground">Online</span>
+                  <span
+                    className={cn(
+                      'h-2 w-2 rounded-full',
+                      isCheckingHealth
+                        ? 'animate-pulse bg-yellow-500'
+                        : isHealthy
+                          ? 'animate-pulse bg-green-500'
+                          : 'bg-red-500',
+                    )}
+                  />
+                  <span className="text-muted-foreground">
+                    {isCheckingHealth
+                      ? 'Checking...'
+                      : isHealthy
+                        ? 'Online'
+                        : 'Offline'}
+                  </span>
                 </span>
               </div>
             </div>
@@ -90,6 +128,9 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
           messages={messages}
           onSendMessage={handleSendMessage}
           className="h-full bg-pink-50"
+          isLoading={isPending}
+          disabled={!isHealthy || isCheckingHealth}
+          maintenanceMode={!isHealthy && !isCheckingHealth}
         />
       </motion.div>
     </motion.div>
