@@ -43,10 +43,13 @@ export const useUserProfile = () => {
         error.error.message === 'Người dùng không tồn tại.'
       ) {
         router.push('/auth/create-profile')
+        toast.success('Đăng nhập thành công!', {
+          description: 'Vui lòng tạo hồ sơ người dùng',
+        })
         return false
       }
 
-      return failureCount < 2 // Retry up to 2 times for other errors
+      return failureCount < 0
     },
   })
 }

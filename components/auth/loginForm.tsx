@@ -14,6 +14,7 @@ import { useUserProfile } from '@/hooks/useUsers'
 import { useRouter } from 'next/navigation'
 import { REGEX_EMAIL } from '@/utils/const/regex'
 import { FieldDescription } from '../ui/field'
+import { toast } from 'sonner'
 
 const LoginSchema = z.object({
   email: z
@@ -27,7 +28,15 @@ type LoginFormData = z.infer<typeof LoginSchema>
 
 export default function LoginPage() {
   const router = useRouter()
-  const { data: UserProfileResponse, refetch } = useUserProfile()
+  const [isLoggined, setIsLoggined] = useState(false)
+  const {
+    data: UserProfileResponse,
+    isLoading: isUserLoading,
+    isFetching: isUserFetching,
+    refetch,
+    isError: isUserError,
+    error: userError,
+  } = useUserProfile()
 
   const { login, isLoggingIn, clearError } = useAuth()
 
@@ -41,9 +50,28 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (UserProfileResponse?.isSuccess) {
+      toast.success('Đăng nhập thành công!')
       router.push('/services/wallet')
     }
   }, [UserProfileResponse, router])
+
+  useEffect(() => {
+    if (isUserError && isLoggined) {
+      const error = userError as unknown
+      const isUserNotFoundError =
+        error &&
+        typeof error === 'object' &&
+        'error' in error &&
+        error.error &&
+        typeof error.error === 'object' &&
+        'message' in error.error &&
+        error.error.message === 'Người dùng không tồn tại.'
+
+      if (!isUserNotFoundError) {
+        toast.error('Đăng nhập thất bại vui lòng kiểm tra máy chủ')
+      }
+    }
+  }, [isUserError, isLoggined, userError])
 
   const onSubmit = async (data: LoginFormData) => {
     clearError()
@@ -51,6 +79,7 @@ export default function LoginPage() {
       { email: data.email, password: data.password },
       {
         onSuccess: () => {
+          setIsLoggined(true)
           refetch()
         },
       },
@@ -103,8 +132,18 @@ export default function LoginPage() {
                   </p>
                 )}
               </div>
-              <Button type="submit" className="w-full" disabled={isLoggingIn}>
-                {isLoggingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={
+                  isLoggingIn ||
+                  (isLoggined && (isUserLoading || isUserFetching))
+                }
+              >
+                {isLoggingIn ||
+                (isLoggined && (isUserLoading || isUserFetching))
+                  ? 'Đang đăng nhập...'
+                  : 'Đăng nhập'}
               </Button>
             </div>
             {/* Button */}

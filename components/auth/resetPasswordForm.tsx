@@ -103,7 +103,6 @@ function ResetPasswordFormContent() {
     }
 
     try {
-      console.log('Resetting password for', email, 'with OTP', otp)
       await renewPassword({
         email,
         code: otp,
