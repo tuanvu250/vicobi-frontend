@@ -55,6 +55,17 @@ export const useJarTour = () => {
           },
         },
         {
+          element: '#jar-toolbar-create-transaction-btn',
+          disableActiveInteraction: true,
+          popover: {
+            title: 'Tạo Giao Dịch',
+            description:
+              'Ghi lại các khoản thu chi mới cho hũ này một cách nhanh chóng.',
+            side: 'left',
+            align: 'start',
+          },
+        },
+        {
           element: '#jar-transaction-table',
           disableActiveInteraction: true,
           popover: {

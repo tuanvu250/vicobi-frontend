@@ -2,23 +2,21 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Mic, Receipt, Sparkles, CircleHelp } from 'lucide-react'
 import { VoiceRecordingModal } from '@/components/modal/voice-to-text/voice-recording-modal'
 import { ScanBillModal } from '@/components/modal/scan-bill/scan-bill-modal'
 import { useAIServiceTour } from '@/hooks/useAIServiceTour'
+import { useJars } from '@/hooks/useJars'
+import { EnumJarType } from '@/lib/api/services/fetchJars'
+import { toast } from 'sonner'
 
 export default function TransactionAIPage() {
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
   const [isScanBillModalOpen, setIsScanBillModalOpen] = useState(false)
   const { startTour } = useAIServiceTour()
+  const { data: jarsData } = useJars()
 
   const container = {
     hidden: { opacity: 0 },
@@ -33,6 +31,50 @@ export default function TransactionAIPage() {
   const item = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
+  }
+
+  const handleVoiceAIClick = () => {
+    if (!jarsData?.jars) return
+
+    const expenseJars = jarsData.jars.Expense || []
+    const incomeJars = jarsData.jars.Income || []
+
+    const hasValidExpenseJar = expenseJars.some((jar) => jar.currentBalance > 0)
+    const hasValidIncomeJar = incomeJars.some(
+      (jar) => jar.isDefault || jar.currentBalance < jar.targetAmount,
+    )
+
+    if (!hasValidExpenseJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ chi tiêu có số dư > 0 để sử dụng tính năng này',
+      )
+      return
+    }
+
+    if (!hasValidIncomeJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ thu nhập chưa đạt mục tiêu để sử dụng tính năng này',
+      )
+      return
+    }
+
+    setIsVoiceModalOpen(true)
+  }
+
+  const handleBillAIClick = () => {
+    if (!jarsData?.jars) return
+
+    const expenseJars = jarsData.jars.Expense || []
+    const hasValidExpenseJar = expenseJars.some((jar) => jar.currentBalance > 0)
+
+    if (!hasValidExpenseJar) {
+      toast.error(
+        'Bạn cần có ít nhất một hũ chi tiêu có số dư > 0 để sử dụng tính năng này',
+      )
+      return
+    }
+
+    setIsScanBillModalOpen(true)
   }
 
   return (
@@ -75,7 +117,7 @@ export default function TransactionAIPage() {
           <Card
             id="ai-voice-card"
             className="group relative cursor-pointer overflow-hidden border-2 from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
-            onClick={() => setIsVoiceModalOpen(true)}
+            onClick={handleVoiceAIClick}
           >
             <CardHeader className="relative z-10">
               <div className="mb-2 flex items-start justify-between">
@@ -125,7 +167,7 @@ export default function TransactionAIPage() {
           <Card
             id="ai-bill-card"
             className="group relative cursor-pointer overflow-hidden border-2 from-card to-card/80 transition-all duration-300 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 md:row-span-2"
-            onClick={() => setIsScanBillModalOpen(true)}
+            onClick={handleBillAIClick}
           >
             <CardHeader className="relative z-10">
               <div className="mb-2 flex items-start justify-between">
