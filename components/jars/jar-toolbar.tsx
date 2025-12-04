@@ -91,6 +91,7 @@ export const JarToolbar = ({
               onSuccess={onTransactionCreated}
             >
               <Button
+                id="jar-toolbar-create-transaction-btn"
                 className="w-full text-white shadow-none hover:opacity-90 md:w-auto"
                 style={{ backgroundColor: color || '#ec4899' }}
                 disabled={checkExpired}

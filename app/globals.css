@@ -136,7 +136,9 @@
       3px 3px 0px 0px hsl(206.7692 38.9222% 32.7451% / 1),
       3px 8px 10px -1px hsl(206.7692 38.9222% 32.7451% / 1);
     --shadow-2xl: 3px 3px 0px 0px hsl(206.7692 38.9222% 32.7451% / 2.5);
-    --sidebar-background: 240 5.9% 10%;
+    --tracking-normal: 0em;
+    --spacing: 0.25rem;
+    --sidebar-background: 0 0% 98%;
   }
 
   @theme inline {
@@ -227,5 +229,52 @@
   .custom-table-border td {
     border-color: var(--table-border-color);
   }
+}
 
+.driverjs-theme {
+  background-color: #ffffff;
+  color: #1f2937;
+  border-radius: 1rem;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.driverjs-theme .driver-popover-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #db2777;
+  /* Pink-600 */
+}
+
+.driverjs-theme .driver-popover-description {
+  font-size: 0.875rem;
+  color: #4b5563;
+  /* Gray-600 */
+  line-height: 1.5;
+}
+
+.driverjs-theme .driver-popover-footer button {
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.driverjs-theme .driver-popover-next-btn {
+  background-color: #ec4899 !important;
+  /* Pink-500 */
+  color: white !important;
+  text-shadow: none !important;
+  border: none !important;
+}
+
+.driverjs-theme .driver-popover-next-btn:hover {
+  background-color: #db2777 !important;
+  /* Pink-600 */
+}
+
+.driverjs-theme .driver-popover-prev-btn {
+  border: 1px solid #e5e7eb !important;
+  color: #4b5563 !important;
 }

@@ -16,7 +16,12 @@ import {
 } from '@/lib/api/services/fetchTransaction'
 import { vi } from 'date-fns/locale'
 import { formatInTimeZone } from 'date-fns-tz'
-import { ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CircleQuestionMark,
+  RefreshCw,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,7 +56,7 @@ export const JarTransactionTable = ({
       case EnumJarTransactionType.Reconcile:
         return <RefreshCw className="h-4 w-4 text-blue-500" />
       default:
-        return <RefreshCw className="h-4 w-4 text-gray-500" />
+        return <CircleQuestionMark className="h-4 w-4 text-gray-500" />
     }
   }
 

@@ -49,8 +49,12 @@ export function JarSelectionView({
   const [incomeJarId, setIncomeJarId] = useState<string>('')
   const [expenseJarId, setExpenseJarId] = useState<string>('')
 
-  const incomeJars = jarsData?.jars?.Income || []
-  const expenseJars = jarsData?.jars?.Expense || []
+  const incomeJars =
+    jarsData?.jars?.Income?.filter(
+      (jar) => jar.isDefault || jar.currentBalance < jar.targetAmount,
+    ) || []
+  const expenseJars =
+    jarsData?.jars?.Expense?.filter((jar) => jar.currentBalance > 0) || []
 
   // Initialize with default jars if available
   useEffect(() => {
