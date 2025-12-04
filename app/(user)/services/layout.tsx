@@ -17,7 +17,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
       <CustomSidebar />
       <main
         className={cn(
-          'mb-16 flex-1 transition-all duration-300 lg:mb-0',
+          'mb-16 flex flex-1 flex-col transition-all duration-300 lg:mb-0',
           isCollapsed ? 'lg:ml-16' : 'lg:ml-64',
         )}
       >
