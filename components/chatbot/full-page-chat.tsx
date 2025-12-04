@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ChatContent } from './chat-content'
 import { ChatMessageProps } from './chat-message'
 import { motion } from 'framer-motion'
 import { useAskChatbot, useCheckHealthChatbot } from '@/hooks/useAIService'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 
 interface FullPageChatProps {
@@ -12,6 +13,7 @@ interface FullPageChatProps {
 }
 
 export function FullPageChat({ initialMessages }: FullPageChatProps) {
+  const { user } = useAuth()
   const [messages, setMessages] = useState<ChatMessageProps[]>(
     initialMessages || [
       {
@@ -21,6 +23,29 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
       },
     ],
   )
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  // Load messages from localStorage on mount
+  useEffect(() => {
+    if (!user?.sub) return
+
+    const savedMessages = localStorage.getItem(`chat_history_${user.sub}`)
+    if (savedMessages) {
+      try {
+        setMessages(JSON.parse(savedMessages))
+      } catch (error) {
+        console.error('Failed to parse chat history:', error)
+      }
+    }
+    setIsLoaded(true)
+  }, [user?.sub])
+
+  // Save messages to localStorage whenever they change
+  useEffect(() => {
+    if (isLoaded && messages.length > 0 && user?.sub) {
+      localStorage.setItem(`chat_history_${user.sub}`, JSON.stringify(messages))
+    }
+  }, [messages, isLoaded, user?.sub])
 
   const { mutate: askChatbot, isPending } = useAskChatbot()
   const { data: healthData, isLoading: isCheckingHealth } =
@@ -82,13 +107,13 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
       variants={container}
       initial="hidden"
       animate="show"
-      className="flex h-[calc(100dvh-4rem)] flex-col bg-pink-50 lg:h-[100dvh]"
+      className="flex h-[calc(100dvh-4rem)] flex-col bg-pink-50 lg:h-[100vh]"
     >
       <motion.div variants={item} className="relative overflow-hidden">
         <div className="absolute inset-0 from-primary/10 via-primary/5 to-transparent" />
         <div className="container relative mx-auto px-2 pt-4 md:px-6">
           <div className="flex items-center justify-between">
-            <div className="flex flex-col gap-2 pl-2 pt-4">
+            <div className="flex flex-col gap-2 pl-2 pt-2">
               <h1 className="text-3xl font-bold tracking-tight text-gray-900">
                 Trợ lý ảo AI
               </h1>
@@ -123,11 +148,14 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
         </div>
       </motion.div>
 
-      <motion.div variants={item} className="flex-1 overflow-hidden bg-muted/5">
+      <motion.div
+        variants={item}
+        className="flex-1 overflow-hidden bg-muted/5 p-3 md:p-6"
+      >
         <ChatContent
           messages={messages}
           onSendMessage={handleSendMessage}
-          className="h-full bg-pink-50"
+          className="h-full rounded-xl bg-white shadow-[0_0_20px_hsl(var(--primary)/0.1)]"
           isLoading={isPending}
           disabled={!isHealthy || isCheckingHealth}
           maintenanceMode={!isHealthy && !isCheckingHealth}

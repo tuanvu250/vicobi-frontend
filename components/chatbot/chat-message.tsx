@@ -56,7 +56,7 @@ export function ChatMessage({
           'flex max-w-[80%] flex-col gap-1 rounded-lg px-3 py-2 text-sm',
           role === 'user'
             ? 'bg-primary text-primary-foreground'
-            : 'bg-muted text-foreground',
+            : 'bg-muted text-foreground shadow-[0_0_5px_rgba(0,0,0,0.1)]',
           isError && 'bg-destructive/10 text-destructive',
         )}
       >
