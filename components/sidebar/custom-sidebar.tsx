@@ -14,6 +14,7 @@ import {
   MessagesSquareIcon,
   UserCircle,
   Menu,
+  FileText,
 } from 'lucide-react'
 import {
   Sheet,
@@ -50,7 +51,7 @@ const menuItems = [
   {
     name: 'Trợ Lý AI',
     shortName: 'Trợ Lý',
-    url: '#',
+    url: '/services/chatbot',
     icon: MessagesSquareIcon,
   },
   {
@@ -120,7 +121,7 @@ export function CustomSidebarProvider({
 export function CustomSidebar() {
   const { isCollapsed, setIsCollapsed } = useSidebarState()
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
 
   const toggleSidebar = () => {
@@ -200,20 +201,38 @@ export function CustomSidebar() {
                   {!isCollapsed && (
                     <span className="hidden text-base font-medium lg:inline">
                       {item.name}
-                      {item.name === 'Trợ Lý AI' && (
-                        <p className="text-xs text-amber-500">
-                          * Đang phát triển
-                        </p>
-                      )}
                     </span>
                   )}
-
                   <span className="text-[10px] lg:hidden">
                     {item.shortName}
                   </span>
                 </Link>
               )
             })}
+
+            {user?.['custom:role'] === 'admin' && (
+              <Link
+                href="/services/chatbot-management"
+                className={cn(
+                  'flex items-center justify-center gap-3 rounded-lg px-2 py-2 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98] lg:justify-start lg:px-4 lg:py-3',
+                  (pathname === '/services/chatbot-management' ||
+                    pathname?.startsWith('/services/chatbot-management/')) &&
+                    'bg-black text-white hover:bg-black/90 hover:text-white',
+                  isCollapsed && 'lg:h-10 lg:w-10 lg:justify-center lg:p-2',
+                  'flex-col text-xs lg:flex-row lg:text-base',
+                  'flex-1 lg:flex-none',
+                )}
+                title={isCollapsed ? 'Quản lý Chatbot' : undefined}
+              >
+                <FileText className={cn('h-6 w-6', isCollapsed && 'h-5 w-5')} />
+                {!isCollapsed && (
+                  <span className="hidden text-base font-medium lg:inline">
+                    Quản lý Chatbot
+                  </span>
+                )}
+                <span className="text-[10px] lg:hidden">QL Chatbot</span>
+              </Link>
+            )}
 
             {/* Mobile Menu Trigger */}
             <div className="flex-1 lg:hidden">
