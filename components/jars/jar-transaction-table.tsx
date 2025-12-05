@@ -25,7 +25,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { format } from 'date-fns'
 import { hexToRgba } from '@/lib/utils/color-utils'
 
 interface JarTransactionTableProps {
@@ -244,19 +243,17 @@ export const JarTransactionTable = ({
                 // The API returns transactionResponse as an array of transactions
                 const transaction = item.transactionResponse
 
-                const transactionType =
-                  'walletTransactionType' in item
-                    ? item.walletTransactionType
-                    : item.jarTransactionType
-
                 return (
                   <TableRow key={transaction.id || Math.random()}>
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-medium">
-                          {format(new Date(transaction.date), 'dd/MM/yyyy', {
-                            locale: vi,
-                          })}
+                          {formatInTimeZone(
+                            transaction.date,
+                            'UTC',
+                            'dd/MM/yyyy',
+                            { locale: vi },
+                          )}
                         </span>
                         <span className="text-xs text-gray-500">
                           {formatInTimeZone(
@@ -349,10 +346,6 @@ export const JarTransactionTable = ({
         ) : (
           transactions.map((item) => {
             const transaction = item.transactionResponse
-            const transactionType =
-              'walletTransactionType' in item
-                ? item.walletTransactionType
-                : item.jarTransactionType
             return (
               <div
                 key={transaction.id || Math.random()}
@@ -364,7 +357,7 @@ export const JarTransactionTable = ({
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-sm font-medium text-gray-900">
-                      {format(new Date(transaction.date), 'dd/MM/yyyy', {
+                      {formatInTimeZone(transaction.date, 'UTC', 'dd/MM/yyyy', {
                         locale: vi,
                       })}
                     </span>
