@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { Bot, User } from 'lucide-react'
+import { Bot } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { useUserProfile } from '@/hooks/useUsers'
 import ReactMarkdown from 'react-markdown'

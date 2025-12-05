@@ -15,6 +15,7 @@ import { Menu, X } from 'lucide-react'
 import { useUserProfile } from '@/hooks/useUsers'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const listNav = [
   { title: 'Tính năng', href: '#features' },
@@ -23,7 +24,7 @@ const listNav = [
 ]
 
 export default function LandingHeader() {
-  const { isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, logout, isInitialized } = useAuth()
   const { data: profileResponse } = useUserProfile()
   const user = profileResponse?.profile
   const [isScrolled, setIsScrolled] = useState(false)
@@ -74,10 +75,15 @@ export default function LandingHeader() {
 
         {/* Auth Buttons / User Menu */}
         <div className="hidden items-center gap-4 md:flex">
-          {isAuthenticated && user ? (
+          {!isInitialized ? (
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-28" />
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </div>
+          ) : isAuthenticated && user ? (
             <div className="flex items-center gap-3">
               <Link href="/services/wallet">
-                <Button variant="ghost" className="font-medium">
+                <Button variant="default" className="font-medium">
                   Vào ứng dụng
                 </Button>
               </Link>
@@ -91,6 +97,7 @@ export default function LandingHeader() {
                       <AvatarImage
                         src={user.avatarUrl || '/default-avatar.png'}
                         alt={user.fullName || 'User Avatar'}
+                        className="object-cover"
                       />
                       <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                         {user.fullName
@@ -171,9 +178,17 @@ export default function LandingHeader() {
           {isAuthenticated && user ? (
             <>
               <div className="flex items-center gap-3 px-4 py-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.avatarUrl || '/default-avatar.png'} />
-                  <AvatarFallback>{user.fullName?.charAt(0)}</AvatarFallback>
+                <Avatar className="rounded-full border">
+                  <AvatarImage
+                    src={profileResponse?.profile.avatarUrl || ''}
+                    alt={profileResponse?.profile.fullName || 'User'}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-pink-100 text-xl text-pink-500">
+                    {profileResponse?.profile.fullName
+                      ? profileResponse.profile.fullName.charAt(0).toUpperCase()
+                      : 'U'}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col">
                   <span className="font-medium">{user.fullName}</span>
