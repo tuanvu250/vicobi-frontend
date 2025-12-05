@@ -15,6 +15,7 @@ import {
 import {
   useCreateJarTransactionAIIcomes,
   useCreateJarTransactionAIExpenses,
+  useCreateJarTransactionAIBill,
 } from '@/hooks/useTransactions'
 import { toast } from 'sonner'
 import { Card, CardContent } from '@/components/ui/card'
@@ -42,8 +43,10 @@ export default function TransactionResultPage() {
     useCreateJarTransactionAIIcomes()
   const { mutateAsync: createExpense, isPending: isCreatingExpense } =
     useCreateJarTransactionAIExpenses()
+  const { mutateAsync: createBill, isPending: isCreatingBill } =
+    useCreateJarTransactionAIBill()
 
-  const isSubmitting = isCreatingIncome || isCreatingExpense
+  const isSubmitting = isCreatingIncome || isCreatingExpense || isCreatingBill
 
   useEffect(() => {
     const storedResult = sessionStorage.getItem('transaction_ai_result')
@@ -93,6 +96,8 @@ export default function TransactionResultPage() {
     assignments: TransactionJarAssignment[],
   ) => {
     try {
+      if (!result) return
+
       const incomeAssignments = assignments.filter((a) => a.type === 'income')
       const expenseAssignments = assignments.filter((a) => a.type === 'expense')
 
@@ -114,38 +119,58 @@ export default function TransactionResultPage() {
 
       const promises = []
 
-      // Create incomes
-      for (const [key, items] of Object.entries(incomesByJar)) {
-        const jarId = key === 'default' ? null : key
-        const transactionItems = items.map((i) => i.transaction)
-        const totalAmount = transactionItems.reduce(
-          (sum, item) => sum + item.amount,
-          0,
-        )
-        promises.push(
-          createIncome({
-            jarId,
-            items: transactionItems,
-            totalAmount,
-          }),
-        )
-      }
+      if (result.source === 'bill') {
+        // Handle Bill Transaction (Only Expenses)
+        for (const [key, items] of Object.entries(expensesByJar)) {
+          const jarId = key === 'default' ? null : key
+          const transactionItems = items.map((i) => i.transaction)
+          const totalAmount = transactionItems.reduce(
+            (sum, item) => sum + item.amount,
+            0,
+          )
+          promises.push(
+            createBill({
+              jarId,
+              items: transactionItems,
+              totalAmount,
+            }),
+          )
+        }
+      } else {
+        // Handle Voice Transaction (Income & Expenses)
+        // Create incomes
+        for (const [key, items] of Object.entries(incomesByJar)) {
+          const jarId = key === 'default' ? null : key
+          const transactionItems = items.map((i) => i.transaction)
+          const totalAmount = transactionItems.reduce(
+            (sum, item) => sum + item.amount,
+            0,
+          )
+          promises.push(
+            createIncome({
+              jarId,
+              items: transactionItems,
+              totalAmount,
+            }),
+          )
+        }
 
-      // Create expenses
-      for (const [key, items] of Object.entries(expensesByJar)) {
-        const jarId = key === 'default' ? null : key
-        const transactionItems = items.map((i) => i.transaction)
-        const totalAmount = transactionItems.reduce(
-          (sum, item) => sum + item.amount,
-          0,
-        )
-        promises.push(
-          createExpense({
-            jarId,
-            items: transactionItems,
-            totalAmount,
-          }),
-        )
+        // Create expenses
+        for (const [key, items] of Object.entries(expensesByJar)) {
+          const jarId = key === 'default' ? null : key
+          const transactionItems = items.map((i) => i.transaction)
+          const totalAmount = transactionItems.reduce(
+            (sum, item) => sum + item.amount,
+            0,
+          )
+          promises.push(
+            createExpense({
+              jarId,
+              items: transactionItems,
+              totalAmount,
+            }),
+          )
+        }
       }
 
       await Promise.all(promises)
@@ -158,9 +183,10 @@ export default function TransactionResultPage() {
       sessionStorage.removeItem('transaction_ai_result')
       router.push('/services/transaction-ai')
     } catch (error) {
-      console.error(error)
+      console.error(error as Error)
       toast.error('Lỗi', {
-        description: 'Có lỗi xảy ra khi tạo giao dịch.',
+        description:
+          (error as Error).message || 'Có lỗi xảy ra khi tạo giao dịch.',
       })
     }
   }

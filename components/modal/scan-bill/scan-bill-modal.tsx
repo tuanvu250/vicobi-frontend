@@ -76,7 +76,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
     data: healthCheck,
     isLoading: isCheckingHealth,
     error,
-  } = useHealthCheckBill()
+  } = useHealthCheckBill({ enabled: open })
 
   const { mutate: scanBill, isPending: isScanning } = useScanBill()
 
@@ -273,7 +273,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-[350px] flex-col overflow-hidden p-0 sm:max-w-[600px]">
+      <DialogContent className="flex max-h-[90vh] max-w-[350px] flex-col overflow-hidden rounded-lg p-0 sm:max-w-[600px]">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="text-left text-xl font-bold">
             Quét hóa đơn
@@ -289,7 +289,7 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
               <Alert className="mt-2 border-blue-200 bg-blue-50 text-blue-800">
                 <CircleQuestionMarkIcon className="h-4 w-4 text-blue-600" />
                 <div className="flex items-start justify-between gap-2">
-                  <AlertDescription className="text-blue-800">
+                  <AlertDescription className="text-left text-blue-800">
                     Vui lòng cắt ảnh vào các vùng hiển thị rõ mặt hàng và giá cả
                     để dễ dàng trích xuất thông tin
                   </AlertDescription>
@@ -413,34 +413,46 @@ export function ScanBillModal({ open, onOpenChange }: ScanBillModalProps) {
         </div>
 
         {!isCameraOpen && (
-          <div className="flex justify-end gap-2 p-6 pt-2">
+          <div>
             {preview && (
-              <button
-                onClick={openDropzone}
-                className="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
-              >
-                <Upload className="h-4 w-4" />
-                Chọn ảnh khác
-              </button>
+              <div className="flex justify-end gap-2 px-6">
+                <Button
+                  variant="secondary"
+                  className="w-full shadow-none"
+                  onClick={openDropzone}
+                >
+                  Chọn ảnh khác
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full shadow-none"
+                  onClick={startCamera}
+                  disabled={!isHealthy || isScanning}
+                >
+                  Chụp ảnh khác
+                </Button>
+              </div>
             )}
-            <button
-              onClick={() => onOpenChange(false)}
-              className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
-            >
-              Hủy
-            </button>
-            <button
-              onClick={handleProcess}
-              disabled={!isHealthy || !file || isScanning}
-              className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-            >
-              {isScanning ? (
-                <Spinner className="h-4 w-4" />
-              ) : (
-                <FileText className="h-4 w-4" />
-              )}
-              {isScanning ? 'Đang xử lý...' : 'Xử lý hóa đơn'}
-            </button>
+            <div className="flex justify-end gap-2 p-6">
+              <button
+                onClick={() => onOpenChange(false)}
+                className="rounded-md px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleProcess}
+                disabled={!isHealthy || !file || isScanning}
+                className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              >
+                {isScanning ? (
+                  <Spinner className="h-4 w-4" />
+                ) : (
+                  <FileText className="h-4 w-4" />
+                )}
+                {isScanning ? 'Đang xử lý...' : 'Xử lý hóa đơn'}
+              </button>
+            </div>
           </div>
         )}
       </DialogContent>

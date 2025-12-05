@@ -6,6 +6,7 @@ import {
   ParamsTransactionJars,
   TransactionService,
 } from '@/lib/api/services/fetchTransaction'
+import { toast } from 'sonner'
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value)
@@ -267,6 +268,24 @@ export function useCreateJarTransactionAIExpenses() {
     },
     onError: (error) => {
       console.error('Error creating jar transaction AI expenses:', error)
+    },
+  })
+}
+
+export function useCreateJarTransactionAIBill() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CreateJarTransactionAIPayload) =>
+      TransactionService.createJarTransactionAIBill(payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['jar', variables.jarId] })
+      queryClient.invalidateQueries({
+        queryKey: ['jar-transactions', variables.jarId],
+      })
+      queryClient.invalidateQueries({ queryKey: ['jars'] })
+    },
+    onError: (error: Error) => {
+      console.error('Error creating jar transaction bill:', error)
     },
   })
 }
