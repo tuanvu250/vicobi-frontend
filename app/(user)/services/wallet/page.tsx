@@ -40,8 +40,10 @@ const WalletPage = () => {
 
   useEffect(() => {
     if (searchParams.get('tour') === 'true') {
-      startTour()
       router.replace('/services/wallet')
+      setTimeout(() => {
+        startTour()
+      }, 1000)
     }
   }, [searchParams, startTour, router])
 
@@ -122,7 +124,7 @@ const WalletPage = () => {
           <Button
             variant="outline"
             onClick={startTour}
-            className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+            className="h-9 w-9 p-0 shadow-none md:w-auto md:px-4"
           >
             <span className="hidden md:inline">Hướng dẫn</span>
             <CircleHelp className="h-5 w-5 md:hidden" />

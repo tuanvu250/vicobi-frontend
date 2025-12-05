@@ -36,21 +36,18 @@ export const JarSummary = ({ jar }: JarSummaryProps) => {
         <CardContent className="flex flex-col justify-center p-6">
           <div className="flex items-center gap-2 text-gray-500">
             <Target className="h-4 w-4" />
-            <p className="text-base font-medium">Tiền đã phân bổ</p>
-          </div>
-          {jar.isDefault ? (
-            <div className="flex items-center">
-              <p className="mt-1 text-2xl font-bold">₫</p>
-              <p className="mt-1 text-5xl font-bold">∞</p>
-            </div>
-          ) : (
-            <h3 className="mt-2 text-2xl font-bold text-gray-900">
-              ₫
+            <p className="text-base font-medium">
               {jar.jarType === EnumJarType.Income
-                ? jar.targetAmount.toLocaleString()
-                : jar.allocatedAmount.toLocaleString()}
-            </h3>
-          )}
+                ? 'Tiền mục tiêu'
+                : 'Tiền đã phân bổ'}
+            </p>
+          </div>
+          <h3 className="mt-2 text-2xl font-bold text-gray-900">
+            ₫
+            {jar.jarType === EnumJarType.Income
+              ? jar.targetAmount.toLocaleString()
+              : jar.allocatedAmount.toLocaleString()}
+          </h3>
           <p className="mt-1 text-sm text-gray-500">Trong hũ {jar.name}</p>
         </CardContent>
       </Card>

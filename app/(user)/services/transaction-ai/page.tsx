@@ -85,9 +85,8 @@ export default function TransactionAIPage() {
       className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
       <motion.div variants={item} className="relative overflow-hidden">
-        <div className="absolute inset-0 from-primary/10 via-primary/5 to-transparent" />
         <div className="container relative mx-auto py-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-8">
             <div className="flex flex-col gap-2">
               <h1
                 id="ai-page-title"
@@ -102,7 +101,7 @@ export default function TransactionAIPage() {
             <Button
               variant="outline"
               onClick={startTour}
-              className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
+              className="h-10 w-10 shadow-none md:w-24"
             >
               <span className="hidden md:inline">Hướng dẫn</span>
               <CircleHelp className="h-5 w-5 md:hidden" />

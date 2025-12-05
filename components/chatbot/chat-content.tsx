@@ -6,7 +6,7 @@ import { ChatInput } from './chat-input'
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Bot } from 'lucide-react'
 
 interface ChatContentProps {
   messages: ChatMessageProps[]
@@ -42,9 +42,14 @@ export function ChatContent({
           ))}
           {isLoading && (
             <div className="flex items-center gap-2 p-4">
-              <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.3s]"></div>
-              <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.15s]"></div>
-              <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400"></div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border">
+                <Bot className="h-4 w-4" />
+              </div>
+              <div className="flex items-center gap-2 p-4">
+                <div className="h-1 w-1 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.4s]"></div>
+                <div className="h-1 w-1 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.2s]"></div>
+                <div className="h-1 w-1 animate-bounce rounded-full bg-gray-400"></div>
+              </div>
             </div>
           )}
           <div ref={scrollRef} />
@@ -54,9 +59,9 @@ export function ChatContent({
         <div className="p-4">
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Bảo trì</AlertTitle>
+            <AlertTitle>Không thể kết nối</AlertTitle>
             <AlertDescription>
-              Dịch vụ hiện đang bảo trì, vui lòng thử lại sau.
+              Dịch vụ hiện không thể kết nối, vui lòng thử lại sau.
             </AlertDescription>
           </Alert>
         </div>
