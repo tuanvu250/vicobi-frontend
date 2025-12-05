@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
@@ -7,6 +9,15 @@ export interface CurrencyInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   value: number
   onValueChange: (value: number) => void
+}
+
+const formatNumberWithSeparator = (num: string): string => {
+  if (!num) return ''
+  // Xóa tất cả ký tự không phải số
+  const cleanNum = num.replace(/[^0-9]/g, '')
+  if (!cleanNum) return ''
+  // Thêm dấu chấm cách 3 số từ phải sang trái
+  return cleanNum.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
 const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
@@ -44,14 +55,14 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const inputValue = e.target.value.replace(/[^0-9]/g, '')
 
-      // Update display ngay lập tức với giá trị user đang gõ
-      setDisplayValue(inputValue)
+      const formattedValue = formatNumberWithSeparator(inputValue)
+      setDisplayValue(formattedValue)
 
       if (inputValue === '') {
         onValueChange(0)
         setSuggestions([])
       } else {
-        const numberValue = parseInt(inputValue, 10)
+        const numberValue = Number.parseInt(inputValue, 10)
 
         if (!isNaN(numberValue) && numberValue <= Number.MAX_SAFE_INTEGER) {
           onValueChange(numberValue)
@@ -62,9 +73,9 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
 
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
       setIsFocused(true)
-      // Khi focus, chuyển về dạng số thuần
       if (value !== 0) {
-        setDisplayValue(value.toString())
+        const formattedValue = formatNumberWithSeparator(value.toString())
+        setDisplayValue(formattedValue)
         calculateSuggestions(value)
       }
       props.onFocus?.(e)
@@ -83,7 +94,10 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
 
     const handleSuggestionClick = (suggestion: number) => {
       onValueChange(suggestion)
-      setDisplayValue(suggestion.toString())
+      const formattedSuggestion = formatNumberWithSeparator(
+        suggestion.toString(),
+      )
+      setDisplayValue(formattedSuggestion)
       setSuggestions([])
       // Keep focus
     }
