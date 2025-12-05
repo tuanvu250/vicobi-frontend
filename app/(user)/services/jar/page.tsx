@@ -99,7 +99,11 @@ function JarPageContent() {
       animate="show"
       className="mx-auto min-h-screen w-full space-y-8 bg-pink-50 p-4 md:p-8"
     >
-      <motion.div variants={item} className="flex items-center justify-between">
+      {/* Header */}
+      <motion.div
+        variants={item}
+        className="flex items-center justify-between gap-8 md:gap-4"
+      >
         <div className="flex flex-col gap-2" id="jar-list-header">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
             Quản Lý Hũ
@@ -108,32 +112,34 @@ function JarPageContent() {
             Theo dõi và quản lý các hũ chi tiêu của bạn
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={startTour}
-            className="h-10 w-10 p-0 shadow-none md:w-auto md:px-4"
-          >
-            <span className="hidden md:inline">Hướng dẫn</span>
-            <CircleHelp className="h-5 w-5 md:hidden" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => refetch()}
-            disabled={isFetching || isLoading}
-            className="shadow-none"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
-            />
-          </Button>
+        <div className="flex flex-col gap-2 md:flex-row">
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={startTour}
+              className="h-9 w-9 p-0 shadow-none md:w-auto md:px-4"
+            >
+              <span className="hidden md:inline">Hướng dẫn</span>
+              <CircleHelp className="h-5 w-5 md:hidden" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => refetch()}
+              disabled={isFetching || isLoading}
+              className="shadow-none"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+              />
+            </Button>
+          </div>
           <CreateJarModal existingJars={allJars} onSuccess={() => refetch()}>
             <Button
               id="jar-list-add-btn"
-              className="bg-pink-500 text-white shadow-none hover:bg-pink-600"
+              className="bg-pink-500 p-2 text-white shadow-none hover:bg-pink-600"
             >
-              <Plus className="mr-2 h-4 w-4" /> Thêm Hũ
+              <Plus className="hidden h-4 w-4 md:inline" /> Thêm Hũ
             </Button>
           </CreateJarModal>
         </div>

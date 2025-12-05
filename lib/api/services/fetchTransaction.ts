@@ -207,7 +207,7 @@ export const TransactionService = {
     return response.data
   },
 
-  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Incomes
+  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Incomes (Voices)
   createJarTransactionAIIcomes: async (
     payload: CreateJarTransactionAIPayload,
   ): Promise<ActionTransactionResponse> => {
@@ -218,7 +218,7 @@ export const TransactionService = {
     return response.data
   },
 
-  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Expenses
+  // Tạo giao dịch liên quan đến hũ tiền từ dữ liệu AI Expenses (Voices)
   createJarTransactionAIExpenses: async (
     payload: CreateJarTransactionAIPayload,
   ): Promise<ActionTransactionResponse> => {
@@ -226,6 +226,17 @@ export const TransactionService = {
       ActionTransactionResponse,
       CreateJarTransactionAIPayload
     >(`/api/v1/transactions/jars/ai/voice/expenses`, payload)
+    return response.data
+  },
+
+  //Tạo giao dịch liên quan đến hũ tiền (bill)
+  createJarTransactionAIBill: async (
+    payload: CreateJarTransactionAIPayload,
+  ): Promise<ActionTransactionResponse> => {
+    const response = await apiService.post<
+      ActionTransactionResponse,
+      CreateJarTransactionAIPayload
+    >(`/api/v1/transactions/jars/ai/bill`, payload)
     return response.data
   },
 

@@ -34,10 +34,11 @@ export function useProcessAudioFile() {
   })
 }
 
-export function useHealthCheckBill() {
+export function useHealthCheckBill(options?: { enabled?: boolean }) {
   const { isLoading, isError, data, error, refetch, isFetching } = useQuery({
     queryKey: ['ai-service-health-bill'],
     queryFn: () => AIService.fetchHealthCheckBill(),
+    enabled: options?.enabled,
   })
   return {
     isLoading,
