@@ -174,7 +174,7 @@ export function CustomSidebar() {
         </div>
 
         {/* Content */}
-        <div className="no-scrollbar flex-1 overflow-x-auto p-2 lg:overflow-y-auto lg:p-4">
+        <div className="no-scrollbar flex-1 overflow-x-auto overflow-y-hidden p-1 lg:overflow-y-auto lg:p-4">
           <nav className="flex h-full w-full flex-row items-center justify-between gap-1 lg:flex-col lg:items-stretch lg:justify-start lg:gap-2">
             {menuItems.map((item) => {
               const isActive =
@@ -186,7 +186,7 @@ export function CustomSidebar() {
                   key={item.url}
                   href={item.url}
                   className={cn(
-                    'flex items-center justify-center gap-3 rounded-lg px-2 py-2 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98] lg:justify-start lg:px-4 lg:py-3',
+                    'flex items-center justify-center gap-1 rounded-lg px-2 py-1 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98] lg:justify-start lg:gap-3 lg:px-4 lg:py-3',
                     isActive &&
                       'bg-black text-white hover:bg-black/90 hover:text-white',
                     isCollapsed && 'lg:h-10 lg:w-10 lg:justify-center lg:p-2',
@@ -214,7 +214,7 @@ export function CustomSidebar() {
               <Link
                 href="/services/chatbot-management"
                 className={cn(
-                  'flex items-center justify-center gap-3 rounded-lg px-2 py-2 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98] lg:justify-start lg:px-4 lg:py-3',
+                  'flex items-center justify-center gap-1 rounded-lg px-2 py-1 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98] lg:justify-start lg:gap-3 lg:px-4 lg:py-3',
                   (pathname === '/services/chatbot-management' ||
                     pathname?.startsWith('/services/chatbot-management/')) &&
                     'bg-black text-white hover:bg-black/90 hover:text-white',
@@ -241,7 +241,7 @@ export function CustomSidebar() {
                 <SheetTrigger asChild>
                   <button
                     className={cn(
-                      'flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-2 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98]',
+                      'flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 font-medium transition-all hover:bg-sidebar-primary/10 hover:text-sidebar-foreground active:scale-[0.98]',
                       'w-full text-xs',
                     )}
                   >
