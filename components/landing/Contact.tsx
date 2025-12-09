@@ -34,7 +34,7 @@ export default function Contact() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold">Email</h3>
-                <p className="text-muted-foreground">support@vicobi.com</p>
+                <p className="text-muted-foreground">vicobigcteam@gmail.com</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Chúng tôi thường phản hồi trong vòng 24 giờ.
                 </p>
@@ -47,7 +47,7 @@ export default function Contact() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold">Hotline</h3>
-                <p className="text-muted-foreground">1900 xxxx</p>
+                <p className="text-muted-foreground">0387883041</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Thứ 2 - Thứ 6, từ 8:00 đến 17:00.
                 </p>
@@ -61,8 +61,8 @@ export default function Contact() {
               <div>
                 <h3 className="text-lg font-semibold">Văn phòng</h3>
                 <p className="text-muted-foreground">
-                  Tầng xx, Tòa nhà ABC, <br />
-                  Quận 9, TP.HCM, Việt Nam.
+                  S9.01 Vinhomes Grand Park, <br />
+                  Phường Long Bình, Quận 9, TP.HCM.
                 </p>
               </div>
             </div>

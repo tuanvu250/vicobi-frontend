@@ -11,6 +11,7 @@ import { AlertCircle, Bot } from 'lucide-react'
 interface ChatContentProps {
   messages: ChatMessageProps[]
   onSendMessage: (message: string) => void
+  onClearMessages?: () => void
   className?: string
   isLoading?: boolean
   disabled?: boolean
@@ -20,6 +21,7 @@ interface ChatContentProps {
 export function ChatContent({
   messages,
   onSendMessage,
+  onClearMessages,
   className,
   isLoading,
   disabled,
@@ -66,7 +68,11 @@ export function ChatContent({
           </Alert>
         </div>
       ) : (
-        <ChatInput onSend={onSendMessage} disabled={isLoading || disabled} />
+        <ChatInput
+          onSend={onSendMessage}
+          onClear={onClearMessages}
+          disabled={isLoading || disabled}
+        />
       )}
     </div>
   )

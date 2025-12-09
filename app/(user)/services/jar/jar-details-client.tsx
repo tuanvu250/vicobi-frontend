@@ -314,24 +314,22 @@ export default function JarDetailsClient({ jarId }: JarDetailsClientProps) {
         <JarSummary jar={jar} />
       </div>
 
-      {/* Actions */}
-      {!jar.isDefault && (
-        <motion.div variants={item} className="space-y-2">
-          <div className="flex justify-between text-sm font-medium text-gray-700">
-            <span>Tiến độ</span>
-            <span>{jar.progressPercent}%</span>
-          </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
-            <div
-              className="h-full transition-all duration-500 ease-in-out"
-              style={{
-                width: `${Math.min(jar.progressPercent, 100)}%`,
-                backgroundColor: jar.color || '#ec4899',
-              }}
-            />
-          </div>
-        </motion.div>
-      )}
+      {/* Progress */}
+      <motion.div variants={item} className="space-y-2">
+        <div className="flex justify-between text-sm font-medium text-gray-700">
+          <span>Tiến độ</span>
+          <span>{jar.progressPercent}%</span>
+        </div>
+        <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
+          <div
+            className="h-full transition-all duration-500 ease-in-out"
+            style={{
+              width: `${Math.min(jar.progressPercent, 100)}%`,
+              backgroundColor: jar.color || '#ec4899',
+            }}
+          />
+        </div>
+      </motion.div>
 
       {/* Actions */}
       <motion.div
