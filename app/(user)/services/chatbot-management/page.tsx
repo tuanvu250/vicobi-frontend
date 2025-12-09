@@ -129,14 +129,14 @@ export default function ChatbotManagementPage() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="container mx-auto h-screen bg-pink-50 p-4 md:p-8"
+      className="container mx-auto min-h-screen bg-pink-50 p-4 pb-24 md:p-8 md:pb-8"
     >
       <motion.div
         variants={item}
         className="mb-8 flex items-center justify-between"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">Quản lý Chatbot Context</h1>
+          <h1 className="text-3xl font-bold">Quản lý Chatbot</h1>
           <p className="text-muted-foreground">
             Quản lý các file context cho chatbot
           </p>
@@ -161,8 +161,8 @@ export default function ChatbotManagementPage() {
             title="Xóa tất cả"
             className="shadow-none"
           >
-            <Trash2 className="mr-2 h-4 w-4" />
-            <span className="hidden lg:inline">Xóa Tất Cả</span>
+            <Trash2 className="h-4 w-4" />
+            <span className="hidden md:inline">Xóa Tất Cả</span>
           </Button>
           <div className="relative">
             <input
@@ -173,14 +173,18 @@ export default function ChatbotManagementPage() {
               accept=".pdf,.doc,.docx,.txt"
               disabled={isUploading}
             />
-            <Button asChild disabled={isUploading} className="shadow-none">
+            <Button
+              asChild
+              disabled={isUploading}
+              className="h-9 px-3 shadow-none md:h-10 md:px-4"
+            >
               <label htmlFor="file-upload" className="cursor-pointer">
                 {isUploading ? (
                   'Đang tải...'
                 ) : (
                   <>
-                    <Plus className="mr-2 h-4 w-4" />
-                    <span className="hidden lg:inline">Thêm File Context</span>
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden md:inline">Thêm File</span>
                   </>
                 )}
               </label>
@@ -278,18 +282,16 @@ export default function ChatbotManagementPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
               >
-                <Card>
+                <Card className="border-border bg-white shadow-none">
                   <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                    <div className="flex items-center gap-2 font-medium">
-                      <FileText className="h-4 w-4 text-blue-500" />
-                      <span className="line-clamp-1 break-all">
-                        {file.filename}
-                      </span>
+                    <div className="flex min-w-0 flex-1 items-center gap-2 font-medium">
+                      <FileText className="h-4 w-4 shrink-0 text-blue-500" />
+                      <span className="truncate text-sm">{file.filename}</span>
                     </div>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="-mr-2 -mt-2 h-8 w-8 text-red-500 hover:bg-red-50 hover:text-red-600"
+                      className="-mr-2 -mt-2 h-8 w-8 shrink-0 text-red-500 hover:bg-red-50 hover:text-red-600"
                       onClick={() =>
                         file.filename && handleDelete(file.filename)
                       }
