@@ -100,11 +100,11 @@ export default function LandingFooter() {
             <div className="mt-6 space-y-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <span>support@vicobi.com</span>
+                <span>vicobigcteam@gmail.com</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <span>+84 123 456 789</span>
+                <span>0387883041</span>
               </div>
             </div>
           </div>

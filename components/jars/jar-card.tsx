@@ -129,7 +129,9 @@ export const JarCard = ({ jar, onSuccess }: JarCardProps) => {
                 <div className="flex justify-between text-xs text-white/80">
                   <span>
                     {jar.progressPercent}% của ₫
-                    {jar.targetAmount.toLocaleString()}
+                    {jar.jarType === 0
+                      ? jar.targetAmount.toLocaleString()
+                      : jar.allocatedAmount.toLocaleString()}
                   </span>
                 </div>
               </div>

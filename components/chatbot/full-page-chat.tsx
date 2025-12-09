@@ -87,6 +87,18 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
     )
   }
 
+  const handleClearMessages = () => {
+    const initialMessage: ChatMessageProps = {
+      role: 'bot',
+      content: 'Xin chào! Tôi có thể giúp gì cho bạn?',
+      timestamp: new Date().toLocaleTimeString(),
+    }
+    setMessages([initialMessage])
+    if (user?.sub) {
+      localStorage.removeItem(`chat_history_${user.sub}`)
+    }
+  }
+
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -155,6 +167,7 @@ export function FullPageChat({ initialMessages }: FullPageChatProps) {
         <ChatContent
           messages={messages}
           onSendMessage={handleSendMessage}
+          onClearMessages={handleClearMessages}
           className="h-full rounded-xl bg-white shadow-[0_0_20px_hsl(var(--primary)/0.1)]"
           isLoading={isPending}
           disabled={!isHealthy || isCheckingHealth}
